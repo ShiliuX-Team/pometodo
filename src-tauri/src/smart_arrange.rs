@@ -41,7 +41,7 @@ fn snapshot(storage: &LocalStorage) -> Result<SmartArrangeSnapshot, String> {
         (false, "智能整理已关闭".into())
     } else {
         match selected_user_key(storage) {
-            Ok(_) => (true, "使用自带 Key，消耗所选服务商账户额度".into()),
+            Ok(_) => (true, "使用自有 Key，消耗所选服务商账户额度".into()),
             Err(message) => (false, message),
         }
     };

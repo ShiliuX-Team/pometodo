@@ -1,0 +1,6 @@
+{
+  "identifier":"selection-capture-local",
+  "description":"Local selection toolbar and card; feature commands verify session and calling window",
+  "windows":["selection-toolbar","selection-card"],
+  "permissions":["core:event:default","core:window:allow-start-dragging"]
+}

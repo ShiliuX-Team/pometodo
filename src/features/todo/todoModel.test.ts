@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_TODO_QUICK_DUE_OPTIONS,
+  appendTodoRecognitionAttachments,
   applyTodoRecognitionDraft,
+  categoryKey,
+  countTasksByCategory,
+  taskMatchesCategory,
+  formatTodoArchivedLabel,
   formatTodoReceivedLabel,
   getFilteredTodoTasks,
   getTodoDeferOptions,
   getTodoDueInfo,
+  getTodoDisplayGroups,
   getTodoListSlice,
   getTodoStatusCounts,
+  filterWaitingTasks,
   getTodoWorkflowActions,
   normalizeTodoRecognitionDueAt,
   normalizeTodoQuickDueOptions,
@@ -18,7 +25,9 @@ import {
   matchTodoSearch,
   shouldShowTodoNote,
   toTodoDateInputValue,
+  toTodoDateTimeInputValue,
   toTodoIsoDate,
+  toTodoIsoDateTime,
   type TodoTask,
 } from "./todoModel";
 
@@ -36,15 +45,81 @@ const noDueTask: TodoTask = {
 };
 
 describe("独立待办规则", () => {
-  it("无交付日期的未完成任务仍在今日，且不显示逾期", () => {
+
+  it("待回复是标记不是状态：已完成的不算，进行中的算", () => {
+    const stamp = "2026-09-05T09:00:00+08:00";
+    const waiting = { ...noDueTask, id: "w", status: "in_progress" as const, waitingAt: stamp };
+    const done = { ...waiting, id: "d", status: "completed" as const };
+    const plain = { ...noDueTask, id: "p" };
+    // 计数、筛选、列表三处共用这一条口径，所以只在这里断言一次。
+    expect(filterWaitingTasks([waiting, done, plain]).map((t) => t.id)).toEqual(["w"]);
+    // 标记不改变任务本身的状态——它仍在「进行中」，只是暂时卡在别人手上。
+    expect(waiting.status).toBe("in_progress");
+  });
+  it("已搁置任务显示搁置日期，缺失日期回退为状态文字", () => {
+    expect(formatTodoArchivedLabel("2026-09-03T12:00:00.000Z")).toBe("于9月3日止");
+    expect(formatTodoArchivedLabel(null)).toBe("已搁置");
+  });
+
+  it("无交付日期的任务不进今日，留在未开始里等安排", () => {
+    // 「今日」= 加急 + 已逾期 + 今天到期。没设交付时间说明还没被安排到哪一天，
+    // 它该待在「未开始」里。以前这类任务被算进今日，于是今日变成"所有没做完的事"。
     const now = new Date("2026-09-05T12:00:00+08:00");
-    expect(getFilteredTodoTasks([noDueTask], "today", now)).toEqual([noDueTask]);
+    expect(getFilteredTodoTasks([noDueTask], "today", now)).toEqual([]);
+    expect(getFilteredTodoTasks([noDueTask], "pending", now)).toEqual([noDueTask]);
     expect(getTodoDueInfo(noDueTask, now)).toBeNull();
+  });
+
+  it("没设交付时间但标了加急的，仍然进今日", () => {
+    // 加急是用户明确说了"这个要紧"，没有日期也算今天要处理。
+    const now = new Date("2026-09-05T12:00:00+08:00");
+    const urgent: TodoTask = { ...noDueTask, urgentAt: "2026-09-05T09:00:00+08:00" };
+    expect(getFilteredTodoTasks([urgent], "today", now)).toEqual([urgent]);
+  });
+
+  it("昨天和今天开始的未结束任务进入今日，交付日期可以为空或在未来", () => {
+    const now = new Date(2026, 9, 5, 10);
+    const tasks: TodoTask[] = [
+      { ...noDueTask, id: "yesterday", startAt: new Date(2026, 9, 4, 9).toISOString(), dueAt: new Date(2026, 9, 9).toISOString() },
+      { ...noDueTask, id: "today", status: "in_progress", startAt: new Date(2026, 9, 5, 23).toISOString() },
+      { ...noDueTask, id: "future", startAt: new Date(2026, 9, 6).toISOString() },
+      { ...noDueTask, id: "invalid", startAt: "bad-date" },
+      { ...noDueTask, id: "done", status: "completed", startAt: new Date(2026, 9, 4).toISOString() },
+      { ...noDueTask, id: "held", startAt: new Date(2026, 9, 4).toISOString(), archivedAt: now.toISOString(), urgentAt: now.toISOString(), dueAt: now.toISOString() },
+    ];
+    expect(getFilteredTodoTasks(tasks, "today", now).map((task) => task.id)).toEqual(["yesterday", "today"]);
+    expect(getTodoStatusCounts(tasks, now).today).toBe(2);
+  });
+
+  it("开始日期无效不影响原有到期规则，本地午夜后今天开始的任务进入今日", () => {
+    const midnight = new Date(2026, 9, 5);
+    const startsToday = { ...noDueTask, startAt: new Date(2026, 9, 5, 23).toISOString() };
+    expect(getFilteredTodoTasks([startsToday], "today", new Date(2026, 9, 4, 23, 59))).toEqual([]);
+    expect(getFilteredTodoTasks([startsToday], "today", midnight)).toEqual([startsToday]);
+    const dueToday = { ...noDueTask, startAt: "bad-date", dueAt: midnight.toISOString() };
+    expect(getFilteredTodoTasks([dueToday], "today", midnight)).toEqual([dueToday]);
   });
 
   it("已完成任务没有记账入口，保留恢复", () => {
     const completed: TodoTask = { ...noDueTask, status: "completed" };
     expect(getTodoWorkflowActions(completed)).toEqual(["restore"]);
+  });
+
+  it("旧版 Safari 缺少 flatMap 时仍能展开搜索分组", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Array.prototype, "flatMap");
+    try {
+      Object.defineProperty(Array.prototype, "flatMap", { configurable: true, value: undefined });
+      const completed: TodoTask = {
+        ...noDueTask,
+        status: "completed",
+        completedAt: "2026-09-05T10:00:00+08:00",
+      };
+      const groups = getTodoDisplayGroups([completed], "today", true, new Date("2026-09-05T12:00:00+08:00"));
+      expect(groups.map((group) => group.tasks.map((task) => task.id))).toEqual([["sample-1"]]);
+    } finally {
+      if (descriptor) Object.defineProperty(Array.prototype, "flatMap", descriptor);
+      else Reflect.deleteProperty(Array.prototype, "flatMap");
+    }
   });
 });
 
@@ -115,6 +190,47 @@ describe("todoModel", () => {
     ];
 
     expect(getVisibleTodoTasks(tasks).map((task) => task.id)).toEqual(["1", "2", "3"]);
+  });
+
+  it("按添加时间排序：未完成的新的在前，加急仍在最前，已完成仍按完成时间", () => {
+    const base = { customerName: "", title: "", note: "", attachmentPaths: [] as string[], completedAt: null };
+    const tasks: TodoTask[] = [
+      { ...base, id: "old-soon", status: "pending", receivedAt: "2026-10-01T08:00:00.000Z", dueAt: "2026-10-10T08:00:00.000Z" },
+      { ...base, id: "new-later", status: "pending", receivedAt: "2026-10-09T08:00:00.000Z", dueAt: "2026-12-01T08:00:00.000Z" },
+      { ...base, id: "mid", status: "in_progress", receivedAt: "2026-10-05T08:00:00.000Z", dueAt: null },
+      { ...base, id: "urgent-old", status: "pending", receivedAt: "2026-09-01T08:00:00.000Z", dueAt: null, urgentAt: "2026-10-09T09:00:00.000Z" },
+      { ...base, id: "done", status: "completed", receivedAt: "2026-10-09T10:00:00.000Z", dueAt: null, completedAt: "2026-10-09T11:00:00.000Z" },
+    ];
+    const withCreationTimes = tasks.map((task) => ({ ...task, createdAt: task.receivedAt }));
+    expect(getVisibleTodoTasks(withCreationTimes, "added").map((task) => task.id)).toEqual(["urgent-old", "new-later", "mid", "old-soon", "done"]);
+    // 默认仍按交付时间：近的在前
+    expect(getVisibleTodoTasks(tasks).map((task) => task.id).slice(0, 3)).toEqual(["urgent-old", "old-soon", "new-later"]);
+  });
+
+  it("同日添加的任务按真实创建时间倒序，不被交付日期或收到日期影响", () => {
+    const base = { customerName: "", title: "虚构任务", note: "", attachmentPaths: [], completedAt: null, status: "pending" as const };
+    const old = { ...base, id: "old", receivedAt: "2026-10-10T00:00:00+08:00", createdAt: "2026-10-10T09:00:00+08:00", dueAt: "2026-10-12T00:00:00+08:00" };
+    const fresh = { ...base, id: "new", receivedAt: old.receivedAt, createdAt: "2026-10-10T10:00:00+08:00", dueAt: "2026-10-14T00:00:00+08:00" };
+    expect(getVisibleTodoTasks([old, fresh], "added").map((task) => task.id)).toEqual(["new", "old"]);
+    // 智能整理可能带入历史收到日期，但录入先后仍按创建时间。
+    expect(getVisibleTodoTasks([old, { ...fresh, receivedAt: "2026-09-01T00:00:00+08:00" }], "added").map((task) => task.id)).toEqual(["new", "old"]);
+    expect(getVisibleTodoTasks([old, fresh], "due").map((task) => task.id)).toEqual(["old", "new"]);
+  });
+
+  it("编辑、修改收到日期或交付日期不会改变添加顺序", () => {
+    const base = { customerName: "", title: "虚构任务", note: "", attachmentPaths: [], completedAt: null, status: "pending" as const, dueAt: null };
+    const old = { ...base, id: "old", receivedAt: "2026-10-10T00:00:00+08:00", createdAt: "2026-10-10T09:00:00+08:00", updatedAt: "2026-10-11T15:00:00+08:00" };
+    const fresh = { ...base, id: "new", receivedAt: old.receivedAt, createdAt: "2026-10-10T10:00:00+08:00", updatedAt: "2026-10-10T10:00:00+08:00" };
+    expect(getVisibleTodoTasks([fresh, old], "added").map((task) => task.id)).toEqual(["new", "old"]);
+    expect(getVisibleTodoTasks([{ ...old, receivedAt: "2026-12-01T00:00:00+08:00", dueAt: "2026-10-10T00:00:00+08:00" }, fresh], "added").map((task) => task.id)).toEqual(["new", "old"]);
+  });
+
+  it("相同毫秒创建的任务也不退回交付或修改时间排序", () => {
+    const base = { customerName: "", title: "虚构任务", note: "", attachmentPaths: [], completedAt: null, status: "pending" as const, receivedAt: "2026-10-10T00:00:00+08:00", createdAt: "2026-10-10T09:00:00.123+08:00" };
+    const a = { ...base, id: "a", dueAt: "2026-10-14T00:00:00+08:00", updatedAt: "2026-10-10T09:00:00+08:00" };
+    const b = { ...base, id: "b", dueAt: "2026-10-12T00:00:00+08:00", updatedAt: "2026-10-11T09:00:00+08:00" };
+    expect(getVisibleTodoTasks([b, a], "added").map((task) => task.id)).toEqual(["a", "b"]);
+    expect(getVisibleTodoTasks([{ ...b, dueAt: null }, { ...a, dueAt: b.dueAt }], "added").map((task) => task.id)).toEqual(["a", "b"]);
   });
 
   it("orders urgent active cards before normal cards by latest urgent time", () => {
@@ -308,7 +424,7 @@ describe("todoModel", () => {
         note: "",
         status: "pending",
         receivedAt: "2026-06-24T09:00:00.000Z",
-        dueAt: null,
+        dueAt: "2026-06-24T00:00:00.000Z",
         completedAt: null,
         attachmentPaths: [],
       },
@@ -347,15 +463,17 @@ describe("todoModel", () => {
       },
     ];
 
+    // 今日只数"加急 + 已逾期 + 今天到期"：1 号已逾期算一条；
+    // 2 号（进行中）和 4 号（未来到期）没设当天日期，不算。
     expect(getTodoStatusCounts(tasks, new Date("2026-06-25T10:00:00.000Z"))).toEqual({
-      today: 2,
+      today: 1,
       pending: 2,
       in_progress: 1,
       completed: 1,
     });
   });
 
-  it("filters today's attention list without showing future or completed work", () => {
+  it("filters today's attention list without showing future, completed or unscheduled work", () => {
     const tasks: TodoTask[] = [
       {
         id: "overdue",
@@ -414,11 +532,17 @@ describe("todoModel", () => {
       },
     ];
 
+    // 没设交付时间的"无截止"不进今日——它还没被安排到哪一天，该待在「未开始」里。
     expect(
       getFilteredTodoTasks(tasks, "today", new Date("2026-06-25T10:00:00.000Z")).map(
         (task) => task.id,
       ),
-    ).toEqual(["overdue", "today", "unscheduled"]);
+    ).toEqual(["overdue", "today"]);
+    expect(
+      getFilteredTodoTasks(tasks, "pending", new Date("2026-06-25T10:00:00.000Z")).map(
+        (task) => task.id,
+      ),
+    ).toEqual(["overdue", "unscheduled", "future"]);
   });
 
   it("includes urgent future work in today's attention list", () => {
@@ -562,7 +686,7 @@ describe("todoModel", () => {
   });
 
   it("formats received dates as compact month/day labels", () => {
-    expect(formatTodoReceivedLabel("2026-06-17T00:00:00.000Z")).toBe("收 6月17日");
+    expect(formatTodoReceivedLabel("2026-06-17T00:00:00.000Z")).toBe("6月17日");
   });
 
   it("normalizes AI-recognized due dates for datetime-local inputs", () => {
@@ -600,6 +724,23 @@ describe("todoModel", () => {
       receivedAt: "",
       dueAt: "2026-06-26T00:00",
       attachmentPaths: ["I:\existing.png", "I:\shot.png"],
+    });
+  });
+
+  it("仅附件识别只追加附件，保留当前已经整理出的待办字段", () => {
+    const current = {
+      customerName: "小潘",
+      title: "结账",
+      note: "对方提到单子已发，新增了海纳威丽，之后威丽结了。",
+      receivedAt: "",
+      dueAt: "",
+      reminderAt: "",
+      attachmentPaths: ["wechat.png"],
+    };
+
+    expect(appendTodoRecognitionAttachments(current, { attachmentPaths: ["report.doc"] })).toEqual({
+      ...current,
+      attachmentPaths: ["wechat.png", "report.doc"],
     });
   });
 
@@ -673,5 +814,37 @@ describe("todoModel", () => {
     const iso = toTodoIsoDate("2026-06-26");
     expect(iso).not.toBeNull();
     expect(toTodoDateInputValue(iso)).toBe("2026-06-26");
+    const reminderIso = toTodoIsoDateTime("2026-06-26T09:30");
+    expect(reminderIso).not.toBeNull();
+    expect(toTodoDateTimeInputValue(reminderIso)).toBe("2026-06-26T09:30");
+    expect(toTodoDateTimeInputValue(null)).toBe("");
+    expect(toTodoIsoDateTime("bad")).toBeNull();
+  });
+});
+
+describe("分类匹配只有一个口径", () => {
+  const tasks = [
+    { category: "Work" },
+    { category: "work" },
+    { category: " 工作 " },
+    { category: "" },
+    { category: undefined },
+  ];
+
+  it("同一分类的不同大小写写法算同一个分类", () => {
+    expect(categoryKey("  Work ")).toBe("work");
+    expect(countTasksByCategory(tasks)["work"]).toBe(2);
+    expect(countTasksByCategory(tasks)["工作"]).toBe(1);
+    // 空分类和缺字段都是「未分类」。
+    expect(countTasksByCategory(tasks)[""]).toBe(2);
+  });
+
+  it("侧栏写的条数与点进去看到的任务数永远相等", () => {
+    // 之前计数忽略大小写、筛选却按原样比，于是会出现"行上 2 条、点进去 1 条"。
+    for (const sourceId of ["Work", "work", "WORK", "工作", ""]) {
+      const counted = countTasksByCategory(tasks)[categoryKey(sourceId)] ?? 0;
+      const listed = tasks.filter((task) => taskMatchesCategory(task, sourceId)).length;
+      expect(`${sourceId}:${counted}/${listed}`).toBe(`${sourceId}:${listed}/${listed}`);
+    }
   });
 });

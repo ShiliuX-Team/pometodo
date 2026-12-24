@@ -1,18 +1,34 @@
 /* 外观以旧 WPF 的 Themes/Light、Dark 和 TwinToolShell 字体/尺寸为基准。
  * 独立 CSS 令牌供全应用使用，不引入旧工程依赖；保留 sltool 的交互动效。 */
 :root {
-  --font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font: "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-ui: var(--font);
   --font-mono: "SF Mono", "Menlo", "Consolas", monospace;
   --text-xs: 11.5px; --text-sm: 12.5px; --text-base: 14px; --text-md: 15px; --text-lg: 17px;
-  --weight-light: 300; --weight-normal: 400; --weight-medium: 500; --weight-semibold: 600;
+  --weight-light: 300; --weight-normal: 400; --weight-medium: 400; --weight-semibold: 700;
+  --text-heading-weight: var(--weight-semibold); --text-task-weight: var(--weight-normal); --text-action-weight: var(--weight-medium); --text-body-weight: var(--weight-normal);
+  --control-radius: 6px; --card-radius: 8px;
   --page-header-inset: 16px; --page-action-width: 86px; --page-action-height: 35px;
-  --page-action-bg: var(--button-solid-bg); --page-action-text: var(--button-solid-text); --page-action-hover: var(--button-solid-hover);
+  --page-action-bg: var(--input-bg); --page-action-text: var(--text-primary); --page-action-hover: var(--chip-hover-bg);
   --bg-primary: #f9fafb; --bg-card: #fff; --bg-card-hover: #fff;
   --text-primary: #181b1f; --text-secondary: #52565b; --text-muted: #83868b; --text-tertiary: #acaeb1;
-  --separator: #e2e5e8; --accent: #026fd7; --accent-bg: #e7f3ff; --accent-border: #b4d0f5; --danger: #d74745;
+  --separator: #e2e5e8; --accent: #026fd7; --accent-bg: #e7f3ff; --accent-border: #b4d0f5; --status-accent: #026fd7; --danger: #d74745;
   --panel-bg: #fff; --card-inner-bg: #fff; --card-border: #e2e5e8;
   --input-bg: #f5f7f9; --input-focus-bg: #fff;
   --chip-bg: #f5f7f9; --chip-hover-bg: #e5e8eb;
+  --task-neutral-bg: rgb(0 0 0 / 4.5%);
+  /* 任务交付角标与完成按钮：面板和浮球共用同一组业务颜色。 */
+  --task-due-red-rgb: 217,138,130; --task-due-amber-rgb: 220,184,125;
+  --task-due-overdue-bg: rgba(var(--task-due-red-rgb),.18);
+  --task-due-overdue-hover: rgba(var(--task-due-red-rgb),.25);
+  --task-due-overdue-text: #b85f53;
+  --task-due-today-bg: rgba(var(--task-due-amber-rgb),.27);
+  --task-due-today-hover: rgba(var(--task-due-amber-rgb),.35);
+  --task-due-today-text: #a57b2b;
+  --task-due-neutral-text: #6e6e6e; --task-due-neutral-hover-text: #5f5f5f;
+  --task-due-neutral-hover: rgba(53,99,184,.09);
+  --task-complete-bg: rgba(52,199,89,.12); --task-complete-border: rgba(52,199,89,.2); --task-complete-text: #36a653;
+  --task-complete-hover-bg: rgba(52,199,89,.24); --task-complete-hover-border: var(--task-complete-border); --task-complete-hover-text: #18883a;
   --tool-btn-bg: rgba(0,0,0,.06); --tool-btn-color: rgba(60,60,67,.7);
   --tool-btn-hover-bg: rgba(0,0,0,.1); --tool-btn-hover-color: rgba(60,60,67,.9);
   --close-btn-bg: rgba(0,0,0,.05); --close-btn-color: rgba(60,60,67,.6);
@@ -24,18 +40,26 @@
   --red: #d74745; --red-soft: #ffe8e4; --red-border: #fdc9c4;
   --amber: #ce871b; --amber-text: #8e5400; --amber-soft: #ffefd4; --amber-border: #f3d9a8;
   --blue: #0085c5; --blue-soft: #dff6ff; --blue-border: #b2d7ee;
-  --green: #4e9a52; --green-soft: #e2fae2; --green-border: #bfe3c2; --green-hover: #d4f1d4;
-  --stripe-normal: #ced1d4;
+  --green: #4e9a52; --green-muted: #6f9d73; --green-soft: #e2fae2; --green-border: #bfe3c2; --green-hover: #d4f1d4;
+  --stripe-normal: #ced1d4; --group-dot: #b4b8bc;
   --card-hover-shadow: 28,37,53; --card-hover-border: #d4d8db; --tray-hover: #f5f7f9;
   color-scheme: light;
 }
+/* 只引用本机字体；macOS 保持其系统 UI 字体，不优先使用另行安装的雅黑。 */
+:root[data-platform="macos"] { --font: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
 :root[data-theme="dark"] {
   --bg-primary: #15191e; --bg-card: #1d2228; --bg-card-hover: #242930;
   --text-primary: #eff2f5; --text-secondary: #babec3; --text-muted: #888d92; --text-tertiary: #5f6469;
-  --separator: #31363d; --accent: #547ead; --accent-bg: #273444; --accent-border: #425c79; --danger: #f66d67;
+  --separator: #31363d; --accent: #547ead; --accent-bg: #273444; --accent-border: #425c79; --status-accent: #547ead; --danger: #f66d67;
   --panel-bg: #1d2228; --card-inner-bg: #1d2228; --card-border: #31363d;
   --input-bg: #242930; --input-focus-bg: #1d2228;
   --chip-bg: #242930; --chip-hover-bg: #33383f;
+  --task-neutral-bg: rgb(255 255 255 / 6%);
+  --task-due-overdue-text: #f0a49c; --task-due-today-text: #e8c78d;
+  --task-due-neutral-text: rgb(255 255 255 / 50%); --task-due-neutral-hover-text: rgb(255 255 255 / 56%);
+  --task-due-neutral-hover: rgba(75,134,255,.09);
+  --task-complete-bg: rgba(52,199,89,.14); --task-complete-border: rgba(52,199,89,.24); --task-complete-text: #8bdc98;
+  --task-complete-hover-bg: rgba(52,199,89,.2); --task-complete-hover-border: rgba(52,199,89,.32); --task-complete-hover-text: #7ee08f;
   --tool-btn-bg: rgba(255,255,255,.08); --tool-btn-color: rgba(255,255,255,.6);
   --tool-btn-hover-bg: rgba(255,255,255,.14); --tool-btn-hover-color: rgba(255,255,255,.9);
   --close-btn-bg: rgba(255,255,255,.06); --close-btn-color: rgba(255,255,255,.5);
@@ -46,13 +70,45 @@
   --red: #f66d67; --red-soft: #572220; --red-border: #7d3734;
   --amber: #eca851; --amber-text: #f4c582; --amber-soft: #492f0e; --amber-border: #6b4b1d;
   --blue: #578aa6; --blue-soft: #223641; --blue-border: #3a5668;
-  --green: #6dc272; --green-soft: #1e3b1f; --green-border: #356d38; --green-hover: #284e2a;
-  --stripe-normal: #494d53;
+  --green: #6dc272; --green-muted: #79ad7e; --green-soft: #1e3b1f; --green-border: #356d38; --green-hover: #284e2a;
+  --stripe-normal: #494d53; --group-dot: #7d8389;
   --card-hover-shadow: 154,164,178; --card-hover-border: #5f6b7a; --tray-hover: #2c3137;
   color-scheme: dark;
 }
-html { font: var(--text-base) var(--font); -webkit-font-smoothing: antialiased; }
-button, input, textarea { font-family: var(--font); }
+html { font: var(--text-base) var(--font-ui); -webkit-font-smoothing: antialiased; }
+/* 旧WebKit保留上面的可解析底色；支持混色时，中性交付悬停跟随装饰配色。 */
+@supports (background: color-mix(in srgb, black, transparent)) {
+  :root { --task-due-neutral-hover: color-mix(in srgb, var(--theme-accent, #3563b8) 9%, transparent); }
+  :root[data-theme="dark"] { --task-due-neutral-hover: color-mix(in srgb, var(--theme-accent, #4b86ff) 9%, transparent); }
+}
+/* 预设只覆盖装饰与交互强调色；状态、分类与浮球外观仍独立。默认不覆写旧令牌。 */
+:root[data-panel-palette]:not([data-panel-palette="default"]) {
+  --theme-accent: var(--theme-accent-light);
+  --theme-hover: var(--theme-hover-light);
+  --theme-soft: var(--theme-soft-light);
+  --theme-contrast: var(--theme-contrast-light);
+  --accent: var(--theme-accent);
+  --accent-bg: var(--theme-soft);
+  --accent-border: color-mix(in srgb, var(--theme-accent) 35%, var(--theme-soft));
+  --focus-ring: var(--theme-accent);
+  /* 装饰底色、悬停、选中分层；独立菜单和反馈窗口也共用这组令牌。 */
+  --control-surface: color-mix(in srgb, var(--theme-accent) 5%, var(--panel-bg));
+  --interaction-hover: color-mix(in srgb, var(--theme-accent) 10%, transparent);
+  --interaction-selected: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+  --chip-hover-bg: var(--interaction-hover);
+  --tool-btn-hover-bg: var(--interaction-hover);
+  --tray-hover: var(--interaction-hover);
+  --button-solid-bg: var(--theme-accent);
+  --button-solid-text: var(--theme-contrast);
+  --button-solid-hover: var(--theme-hover);
+}
+:root[data-panel-palette]:not([data-panel-palette="default"])[data-theme="dark"] {
+  --theme-accent: var(--theme-accent-dark);
+  --theme-hover: var(--theme-hover-dark);
+  --theme-soft: var(--theme-soft-dark);
+  --theme-contrast: var(--theme-contrast-dark);
+}
+button, input, textarea { font-family: var(--font-ui); }
 button { font-size: var(--text-sm); }
 /* 中文字形的视觉中心略低于行框中心；顶部主按钮统一作 1px 光学补偿。 */
 .page-action-label { position: relative; top: -1px; }

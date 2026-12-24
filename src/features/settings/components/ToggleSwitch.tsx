@@ -9,7 +9,7 @@ interface ToggleSwitchProps {
 export default function ToggleSwitch({ checked, disabled = false, label, onToggle }: ToggleSwitchProps) {
   return (
     <button
-      className={`settings-switch${checked ? " on" : ""}`}
+      className={`toggle${checked ? " is-checked" : ""}`}
       type="button"
       role="switch"
       aria-checked={checked}
@@ -17,7 +17,7 @@ export default function ToggleSwitch({ checked, disabled = false, label, onToggl
       disabled={disabled}
       onClick={() => onToggle(!checked)}
     >
-      <span className="settings-switch-thumb" aria-hidden="true" />
+      <span aria-hidden="true" />
     </button>
   );
 }

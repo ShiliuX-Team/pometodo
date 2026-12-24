@@ -3,6 +3,7 @@ import type { TodoTask } from "../../../contracts/todo";
 import type { TodoDueInfo, TodoWorkflowAction } from "../todoModel";
 import {
   dueWordsFor,
+  formatTodoArchivedLabel,
   formatTodoReceivedLabel,
   getTodoWorkflowActions,
   shouldShowTodoNote,
@@ -23,12 +24,19 @@ function workflowActionIcon(action: TodoWorkflowAction) {
   return todoIcons.check;
 }
 
-function workflowActionLabel(action: TodoWorkflowAction) {
+function workflowActionLabel(action: TodoWorkflowAction, restorable: boolean) {
   if (action === "defer") return todoTexts.defer;
   if (action === "start") return todoTexts.start;
   if (action === "rollback") return todoTexts.rollback;
-  if (action === "restore") return todoTexts.restore;
+  if (action === "restore") return restorable ? todoTexts.resume : todoTexts.restore;
   return todoTexts.complete;
+}
+
+function formatReminderLabel(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "已设提醒";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}提醒`;
 }
 
 interface TodoCardProps {
@@ -37,6 +45,8 @@ interface TodoCardProps {
   dueInfo: TodoDueInfo | null;
   todayContext?: boolean;
   archived?: boolean;
+  /** 归档列表中的任务卡片：只提供恢复操作，点击仍可打开编辑查看原内容。 */
+  restorable?: boolean;
   highlighted: boolean;
   busy: boolean;
   wordPack?: TodoWordPack;
@@ -53,6 +63,7 @@ export default function TodoCard({
   dueInfo,
   todayContext,
   archived = false,
+  restorable = false,
   highlighted,
   busy,
   wordPack = wordPackFor(undefined),
@@ -63,14 +74,24 @@ export default function TodoCard({
   onOpenAttachment,
 }: TodoCardProps) {
   const hasAttachments = task.attachmentPaths.length > 0;
-  const workflowActions = archived ? [] : getTodoWorkflowActions(task);
+  const workflowActions = restorable
+    ? (["restore"] as TodoWorkflowAction[])
+    : archived
+      ? []
+      : getTodoWorkflowActions(task);
   const dueWords = dueWordsFor(wordPack.dueWord);
-  const todayLabel = todayContext && task.dueAt ? dueInfo?.tone === "overdue" ? "逾期" : task.status === "in_progress" ? "进行中" : dueInfo?.label === dueWords.today ? dueWords.expiringToday : null : null;
+  // Today 页的底部到期徽章已经承载“逾期/今天”信息，顶栏只保留独立的“进行中”状态。
+  const todayLabel = todayContext && task.status === "in_progress" ? "进行中" : null;
+  // 已搁置不是完成：不能拿搁置时间伪装成完成时间，避免显示“按时/逾期交付”。
+  const cardDueInfo = restorable ? null : dueInfo;
   const sourceName = task.customerName || wordPack.noCustomer;
+  const dueIsReadonly = task.status === "completed" || restorable;
+  const reminderDisplayAt = task.reminderNextAt ?? task.reminderAt;
+  const reminderWasDeferred = Boolean(task.reminderAt && task.reminderNextAt && task.reminderAt !== task.reminderNextAt);
 
   return (
     <article
-      className={`notification todo-card status-${task.status}${task.urgentAt ? " urgent" : ""}${dueInfo ? ` tone-${dueInfo.tone}` : ""}${highlighted ? " floating-highlight" : ""}${busy ? " busy" : ""}`}
+      className={`notification task-card todo-card status-${task.status}${task.urgentAt ? " urgent" : ""}${cardDueInfo ? ` tone-${cardDueInfo.tone}` : ""}${restorable ? " restorable" : ""}${highlighted ? " floating-highlight" : ""}${busy ? " busy" : ""}`}
       data-task-id={task.id}
       style={{ "--enter-delay": enterIndex } as CSSProperties}
       onClick={() => onOpenEdit(task)}
@@ -80,10 +101,12 @@ export default function TodoCard({
         <div className="notititle todo-card-header">
           <div className="todo-card-source">
             {sourceName && <span className="todo-card-person">{sourceName}</span>}
-            <span className="todo-card-received">{sourceName ? "· " : ""}{formatTodoReceivedLabel(task.receivedAt)}</span>
+            <span className="todo-card-received">{formatTodoReceivedLabel(task.receivedAt)}</span>
           </div>
-          {todayLabel && <span className={`todo-card-status-pill ${todayLabel === "逾期" ? "overdue" : todayLabel === "进行中" ? "upcoming" : "today"}`}><span className="todo-control-label">{todayLabel}</span></span>}
-          {task.urgentAt && (
+          {restorable
+            ? <span className="todo-card-status-pill archived"><span className="todo-control-label">{formatTodoArchivedLabel(task.archivedAt ?? null)}</span></span>
+            : todayLabel && <span className={`todo-card-status-pill ${todayLabel === "进行中" ? "upcoming" : "today"}`}><span className="todo-control-label">{todayLabel}</span></span>}
+          {!restorable && task.urgentAt && (
             <button
               className="todo-card-urgent-badge"
               type="button"
@@ -105,35 +128,40 @@ export default function TodoCard({
         </div>
         <div className="notititle todo-card-footer">
           <div className="todo-card-meta">
-            {dueInfo && (
+            {cardDueInfo && (
             <button
-              className={`todo-card-due-badge${task.status === "completed" ? " readonly" : ""}`}
+              className={`todo-card-due-badge${dueIsReadonly ? " readonly" : ""}`}
               type="button"
               disabled={busy}
               onClick={(event) => {
                 stopCardAction(event);
-                if (task.status !== "completed") onOpenDeferPicker(task);
+                if (!dueIsReadonly) onOpenDeferPicker(task);
               }}
-              title={task.status === "completed" ? dueInfo.label : todoTexts.defer}
-              aria-label={task.status === "completed" ? dueInfo.label : todoTexts.defer}
+              title={dueIsReadonly ? cardDueInfo.label : todoTexts.defer}
+              aria-label={dueIsReadonly ? cardDueInfo.label : todoTexts.defer}
             >
-              {todoIcons.calendar}<span className="todo-control-label">{dueInfo.label}</span>
+              {!dueIsReadonly && todoIcons.calendar}<span className="todo-control-label">{cardDueInfo.label}</span>
             </button>
           )}
+            {!restorable && task.status !== "completed" && reminderDisplayAt && (
+              <span className="todo-card-due-badge readonly" title={reminderWasDeferred ? `原定 ${formatReminderLabel(task.reminderAt ?? "")}，已顺延` : formatReminderLabel(reminderDisplayAt)}>
+                {todoIcons.calendar}<span className="todo-control-label">{reminderWasDeferred ? `顺延至 ${formatReminderLabel(reminderDisplayAt)}` : formatReminderLabel(reminderDisplayAt)}</span>
+              </span>
+            )}
             {hasAttachments && (
               <button
                 className="todo-card-attachment-badge"
                 type="button"
                 onClick={(event) => { stopCardAction(event); onOpenAttachment(task.attachmentPaths[0]); }}
-                title={todoTexts.viewScreenshots}
-                aria-label={`查看 ${task.attachmentPaths.length} 张截图`}
+                title={todoTexts.viewScreenshots(task.attachmentPaths.length)}
+                aria-label={todoTexts.viewScreenshots(task.attachmentPaths.length)}
               >
-                {todoIcons.image}<span className="todo-control-label">查看 {task.attachmentPaths.length} 张截图</span>
+                {todoIcons.image}<span className="todo-control-label">{task.attachmentPaths.length}</span>
               </button>
             )}
           </div>
           <div className="todo-card-actions">
-            {task.status !== "completed" && !task.urgentAt && (
+            {!restorable && task.status !== "completed" && !task.urgentAt && (
               <button
                 className="todo-workflow-action todo-urgent-action"
                 type="button"
@@ -159,11 +187,11 @@ export default function TodoCard({
                   stopCardAction(event);
                   onWorkflowAction(task, action);
                 }}
-                title={workflowActionLabel(action)}
-                aria-label={workflowActionLabel(action)}
+                title={workflowActionLabel(action, restorable)}
+                aria-label={workflowActionLabel(action, restorable)}
               >
                 {workflowActionIcon(action)}
-                <span className="todo-control-label">{workflowActionLabel(action)}</span>
+                <span className="todo-control-label">{workflowActionLabel(action, restorable)}</span>
               </button>
             ))}
           </div>

@@ -1,0 +1,62 @@
+.pometodo-app,.pometodo-portal,.pome-floating-shell {--steps-green:#5c9578;--steps-track:rgb(0 0 0 / 13%);}
+:root[data-theme="dark"] .pometodo-app,:root[data-theme="dark"] .pometodo-portal,:root[data-theme="dark"] .pome-floating-shell {--steps-green:#89bc9d;--steps-track:rgb(255 255 255 / 18%);}
+.task-step-ring {display:inline-grid;place-items:center;width:28px;height:28px;flex:none;padding:0;border:0;border-radius:7px;background:transparent;cursor:pointer;}
+.task-step-ring circle {fill:none;stroke:var(--steps-track);stroke-width:2;stroke-linecap:round;}
+.task-step-ring circle.is-done {stroke:var(--steps-green);}
+.task-step-ring:hover {background:var(--hover-fill);}
+.task-step-ring:disabled {cursor:default;}
+.task-card .ordinary-task-top-actions {position:absolute;top:10px;right:16px;display:flex;align-items:center;gap:4px;}
+.task-card .ordinary-task-top-actions .task-urgent-badge {position:static;display:inline-grid;place-items:center;width:24px;height:28px;}
+.task-card .task-urgent-badge.as-button {display:inline-grid;place-items:center;width:24px;height:28px;padding:0;border:0;border-radius:6px;cursor:pointer;}
+.task-card .task-urgent-badge.as-button:not(:disabled):hover,.task-card .task-urgent-badge.as-button:focus-visible {background:var(--hover-fill);}
+.task-card.has-steps:not(.has-overview-top-actions) .task-meta,.task-card.has-steps:not(.has-overview-top-actions) .task-card-content>h2 {padding-right:60px;}
+.pometodo-portal .date-dialog-mask.steps-dialog-mask {z-index:1800;padding:16px;grid-template-columns:minmax(0,1fr);}
+.pometodo-portal .date-dialog.steps-dialog {display:flex;flex-direction:column;min-width:0;max-width:100%;max-height:calc(100dvh - 32px);overflow:hidden;color:var(--text);font-family:inherit;}
+.steps-dialog header {gap:12px;flex:none;}
+.steps-dialog header button {flex:none;}
+.steps-dialog h2 {margin:0;min-width:0;line-height:1.5;overflow-wrap:anywhere;}
+.pometodo-portal .steps-dialog .quick-date-dialog-head h2 {font-weight:600;}
+.steps-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;}
+.steps-count {margin:0;color:var(--text-muted);font-size:12px;}
+.steps-dialog .steps-edit {min-height:28px;padding:4px 6px;border:0;border-radius:5px;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;line-height:20px;cursor:pointer;}
+.steps-dialog .steps-edit:hover:not(:disabled),.steps-dialog .steps-edit:focus-visible {background:var(--hover-fill);color:var(--text);}
+/* Keep the shared 3px input halo inside the scrollport without moving rows. */
+.steps-list {display:flex;flex-direction:column;gap:2px;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:4px;margin:-4px;scroll-padding:4px;}
+.steps-list.is-editing {gap:4px;}
+.steps-row {position:relative;display:flex;align-items:center;gap:10px;min-height:34px;flex:none;transition:transform .18s ease;}
+.steps-list:not(.is-editing) .steps-row {padding:5px 0;}
+.steps-row.is-dragging {border-radius:8px;background:var(--surface-raised);box-shadow:var(--shadow-popover);transition:none;}
+.steps-list.is-settling .steps-row {transition:none;}
+.steps-check {display:grid;place-items:center;width:18px;height:18px;flex:none;}
+.steps-dialog .steps-check input {grid-area:1/1;appearance:none;width:18px;height:18px;margin:0;padding:0;border:1.5px solid var(--text-muted);border-radius:50%;background:transparent;cursor:pointer;}
+.steps-check svg {grid-area:1/1;color:var(--accent-contrast);opacity:0;pointer-events:none;}
+.steps-dialog .steps-check input:checked {border-color:var(--steps-green);background:var(--steps-green);}
+.steps-check input:checked+svg {opacity:1;}
+.steps-dialog .steps-check input:disabled {cursor:default;}
+.steps-row label {flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;}
+.steps-row.is-done label {color:var(--text-muted);}
+.pometodo-portal .steps-dialog .steps-row textarea {flex:1;width:0;min-width:0;min-height:34px;resize:none;overflow:hidden;overflow-wrap:anywhere;border:1px solid transparent;border-radius:6px;padding:7px 8px;background:transparent;color:var(--text);font:inherit;line-height:1.5;}
+.pometodo-portal .steps-dialog .steps-row:hover textarea,.pometodo-portal .steps-dialog .steps-row textarea:focus {border-color:var(--border);background:var(--surface);}
+.steps-row-actions {display:flex;align-items:center;flex:none;gap:2px;}
+.steps-row-actions .drag-handle {width:28px;height:28px;}
+.steps-dialog .steps-delete:hover:not(:disabled) {color:var(--danger);}
+@media(hover:hover) and (pointer:fine) {
+  .steps-row-actions {opacity:0;pointer-events:none;transition:opacity .12s ease;}
+  .steps-row:hover .steps-row-actions,.steps-row:focus-within .steps-row-actions,.steps-list.is-sorting .steps-row-actions {opacity:1;pointer-events:auto;}
+}
+.steps-dialog .steps-icon {display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer;}
+.steps-dialog .steps-icon:hover {background:var(--hover-fill);}
+.steps-icon:disabled {opacity:.35;cursor:default;}
+.steps-dialog .steps-add {display:flex;align-items:center;align-self:flex-start;gap:6px;flex:none;min-height:28px;margin:0;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer;}
+.steps-add:hover:not(:disabled),.steps-add:focus-visible {background:var(--hover-fill);color:var(--text);}
+.steps-dialog footer {flex:none;}
+.steps-save:disabled,.steps-cancel:disabled,.steps-add:disabled {opacity:.45;cursor:default;}
+.steps-error {margin:10px 0 0;color:var(--danger);overflow-wrap:anywhere;}
+.steps-error-actions {display:inline-flex;align-items:center;gap:4px;margin-left:5px;}
+.pometodo-app .editor-steps-trigger {display:inline-flex;align-items:center;gap:4px;flex:none;height:24px;min-height:24px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--text-muted);font:inherit;font-size:12.5px;line-height:20px;cursor:pointer;}
+.editor-steps-count {color:var(--accent);font-variant-numeric:tabular-nums;}
+.pometodo-app .quick-editor .editor-steps-trigger {color:var(--text-secondary);font-size:12px;}
+.pometodo-app .editor-steps-trigger:hover:not(:disabled),.pometodo-app .editor-steps-trigger:focus-visible {background:var(--hover-fill);color:var(--text);}
+.editor-steps-trigger:disabled {opacity:.45;cursor:default;}
+@media(min-width:760px) {.pometodo-portal .date-dialog.steps-dialog {width:400px;}}
+@media(prefers-reduced-motion:reduce) {.steps-row,.steps-row-actions {transition:none;}}

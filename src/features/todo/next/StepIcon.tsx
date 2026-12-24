@@ -1,0 +1,6 @@
+import type {ReactElement} from "react";
+
+/** Author supplied 步骤条.svg. The tight viewBox removes only surrounding whitespace. */
+export function StepIcon({size=18}:{size?:number}):ReactElement {
+  return <svg className="task-steps-icon" width={size} height={size} viewBox="128 384 768 288" fill="currentColor" aria-hidden="true" focusable="false"><path d="M768 433.230769a98.461538 98.461538 0 1 1-96.492308 118.153846h-63.015384a98.461538 98.461538 0 0 1-192.984616 0h-63.015384a98.461538 98.461538 0 1 1 0-39.384615h63.015384a98.461538 98.461538 0 0 1 192.984616 0h63.015384a98.461538 98.461538 0 0 1 96.492308-78.769231z m-512 39.384616a59.076923 59.076923 0 1 0 0 118.153846 59.076923 59.076923 0 0 0 0-118.153846z m256 0a59.076923 59.076923 0 1 0 0 118.153846 59.076923 59.076923 0 0 0 0-118.153846z m256 0a59.076923 59.076923 0 1 0 0 118.153846 59.076923 59.076923 0 0 0 0-118.153846z"/></svg>;
+}

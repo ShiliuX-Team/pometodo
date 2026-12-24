@@ -57,14 +57,18 @@ interface TodoDialogProps {
   attachmentThumbs: Record<string, string>;
   saving: boolean;
   addingAttachment: boolean;
+  /** 编辑未完成任务时允许归档；新建与已完成任务不显示归档按钮。 */
+  canArchive?: boolean;
   onCustomerInput: (value: string) => void;
   onTitleInput: (value: string) => void;
   onNoteInput: (value: string) => void;
   onReceivedInput: (value: string) => void;
   onDueInput: (value: string) => void;
+  onReminderInput: (value: string) => void;
   onClose: () => void;
   onSave: () => void;
   onDelete: () => void;
+  onArchive: () => void;
   onRecognize: () => void;
   onImportAttachments: (files: File[]) => void;
   onRemoveAttachment: (path: string) => void;
@@ -87,14 +91,17 @@ export default function TodoDialog({
   attachmentThumbs,
   saving,
   addingAttachment,
+  canArchive = false,
   onCustomerInput,
   onTitleInput,
   onNoteInput,
   onReceivedInput,
   onDueInput,
+  onReminderInput,
   onClose,
   onSave,
   onDelete,
+  onArchive,
   onRecognize,
   onImportAttachments,
   onRemoveAttachment,
@@ -220,7 +227,7 @@ export default function TodoDialog({
 
   const renderAttachments = () => {
     return (
-      <div className={`todo-dialog-attachment-section${draggingFiles ? " drag-over" : ""}`}
+      <div className={`todo-dialog-attachment-section${draggingFiles ? " drag-over" : ""}${draft.attachmentPaths.length > 0 ? " has-attachments" : ""}`}
         onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDraggingFiles(true); }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDraggingFiles(false); }}
         onDrop={event => { event.preventDefault(); setDraggingFiles(false); onImportAttachments(Array.from(event.dataTransfer.files)); }}
@@ -286,7 +293,6 @@ export default function TodoDialog({
         {showingAccount && <div className="todo-editor-account-view">{accountView}</div>}
         <div className="todo-editor-form-view" hidden={showingAccount} inert={showingAccount || undefined}>
         <div className="todo-dialog-header">
-          <h3 className="dialog-title">{editing ? "编辑待办" : "新增待办"}</h3>
           <div className="todo-dialog-header-actions">
             <button ref={recognizeButton} className={`todo-recognize-btn ${smartArrangeToneClass(smartArrangeTone)}`} type="button" onClick={onRecognize} disabled={recognizing || saving || addingAttachment} aria-label={recognitionLabel} title={smartArrangeAvailable ? "读取剪贴板中的文字或截图，自动填写待办" : recognitionLabel}>
               {recognizing ? todoIcons.spinner : todoIcons.clipboard}<span>{recognitionLabel}</span>
@@ -294,24 +300,39 @@ export default function TodoDialog({
           </div>
         </div>
         <div className="todo-dialog-form">
-          <label className="todo-dialog-label">{pack.customerLabel}</label>
-          <CustomerInput value={draft.customerName} suggestions={customerSuggestions} error={false} onChange={onCustomerInput} placeholder={pack.customerPlaceholder} ariaLabel={pack.customerAria} />
           <label className="todo-dialog-field">
             <span className="todo-dialog-label">{pack.titleLabel}</span>
             <input
-              className={`dialog-input todo-dialog-input ${titleError || !draft.title.trim() ? "error" : ""}`}
+              className={`dialog-input todo-dialog-input ${titleError ? "error" : ""}`}
               aria-required="true"
-              aria-invalid={!draft.title.trim()}
+              aria-invalid={titleError}
               placeholder=""
               aria-label={pack.titleLabel}
               value={draft.title}
               onChange={(event) => onTitleInput(event.target.value)}
             />
           </label>
+          <label className="todo-dialog-label">{pack.customerLabel}</label>
+          <CustomerInput value={draft.customerName} suggestions={customerSuggestions} error={false} onChange={onCustomerInput} placeholder={pack.customerPlaceholder} ariaLabel={pack.customerAria} />
           <div className="todo-dialog-date-grid">
             {renderDateField("receivedAt", "")}
             {renderDateField("dueAt", "")}
           </div>
+          <label className="todo-dialog-field todo-dialog-reminder-field">
+            <span className="todo-dialog-label">提醒时间</span>
+            <div className="todo-dialog-reminder-control">
+              <input
+                type="datetime-local"
+                value={draft.reminderAt ?? ""}
+                onChange={(event) => onReminderInput(event.currentTarget.value)}
+                aria-label="单条任务提醒时间"
+              />
+              {(draft.reminderAt ?? "") && (
+                <button type="button" onClick={() => onReminderInput("")} aria-label="清除提醒时间">清除</button>
+              )}
+            </div>
+            <small>一次提醒；22:00—07:00 到点会顺延到早上 07:00</small>
+          </label>
           <div className="todo-dialog-date-shortcuts">
             {quickDueOptions.map((shortcut) => (
               <button
@@ -352,12 +373,23 @@ export default function TodoDialog({
                 {todoIcons.delete}
               </button>
             )}
+            {canArchive && (
+              <button
+                className="todo-dialog-archive-icon-btn card-archive-btn"
+                type="button"
+                onClick={onArchive}
+                title={todoTexts.archive}
+                aria-label={todoTexts.archive}
+              >
+                {todoIcons.archiveReturn}
+              </button>
+            )}
           </div>
           <div className="dialog-actions">
             <button className="dialog-btn secondary" type="button" onClick={onClose}>
               <span className="todo-control-label">{todoTexts.cancel}</span>
             </button>
-            <button className="dialog-btn save" type="button" onClick={onSave} disabled={saving || recognizing || addingAttachment || !draft.title.trim()}>
+            <button className="dialog-btn save" type="button" onClick={onSave} disabled={saving || recognizing || addingAttachment}>
               <span className="todo-control-label">{saving ? todoTexts.savingLabel : editing ? "保存修改" : "添加任务"}</span>
             </button>
           </div>

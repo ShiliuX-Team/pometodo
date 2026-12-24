@@ -1,0 +1,1 @@
+Synthetic OCR fixtures for local tests. Rendered from fictitious text using Windows installed font, no user screenshots or records. local-ocr.png contains the fictitious customer label and sample digits; local-chat.png a fabricated conversation. Neither contains real account/user data. OCR accuracy requires a Windows Chinese OCR component.

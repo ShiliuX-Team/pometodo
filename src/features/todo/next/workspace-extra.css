@@ -1,0 +1,4769 @@
+/* 全界面使用 theme.css 的本机系统字体，不再加载随包字体。 */
+.pometodo-app,
+.pometodo-portal {
+  font-family: var(--font-ui);
+}
+
+/**
+ * 产品侧补充样式：不属于 4173 原型移植的部分，手工维护。
+ * 原型样式由 prototype/scripts/port-workspace-css.mjs 生成到 workspace.css，不要写在那里。
+ */
+
+/* 工作台列表轻量收紧：保留字号、信号命中和快捷面板／看板原有密度。 */
+.pometodo-app.is-workbench .main-panel .task-list .task-card { margin-bottom: 10px; }
+.pometodo-app.is-workbench .main-panel .task-list .task-card-content { padding-top: 14px; padding-bottom: 10px; }
+.pometodo-app.is-workbench .main-panel .task-list .task-card h2 { margin-top: 5px; margin-bottom: 4px; }
+.pometodo-app.is-workbench .main-panel .task-list .task-bottom-row { margin-top: 6px; }
+.pometodo-app.is-workbench .main-panel .task-list .task-category-bar { top: 12px; bottom: 12px; }
+.pometodo-app.is-workbench .main-panel .task-list .task-group + .task-group { margin-top: 10px; }
+.pometodo-app.is-workbench .main-panel .task-list .group-header { min-height: 28px; margin-bottom: 6px; }
+
+/* 缩略图整体可点击：用系统看图工具打开原图（原型的缩略图只支持移除）。 */
+.pometodo-app .attachment-thumb-open,
+.pometodo-portal .attachment-thumb-open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.pometodo-app .attachment-thumb-open:focus-visible,
+.pometodo-portal .attachment-thumb-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* 状态显示设置浮层：入口在侧栏「状态」标题右侧，与 4173 的齿轮位置一致。 */
+.pometodo-app .status-manager,
+.pometodo-portal .status-manager {
+  position: absolute;
+  z-index: 40;
+  top: 122px;
+  left: 12px;
+  width: 216px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.pometodo-app .workspace.is-sidebar-collapsed .status-manager {
+  display: none;
+}
+
+.pometodo-app .status-manager-hint {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pometodo-app .status-manager-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.pometodo-app .status-manager-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .status-manager-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.pometodo-app .status-manager-move {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.pometodo-app .status-manager-move button {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .status-manager-move button:hover:not(:disabled) {
+  background: var(--card-hover-bg);
+  color: var(--text);
+}
+
+.pometodo-app .status-manager-move button:disabled {
+  opacity: .35;
+}
+
+.pometodo-app .status-manager-fixed {
+  flex: 0 0 auto;
+  padding-right: 4px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.pometodo-app .status-manager-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.pometodo-app .status-manager-actions .primary-button {
+  height: 30px;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+
+/* 设置页：沿用 4173 的分组卡片结构，产品侧只补少量适配。 */
+.pometodo-app .settings-groups {
+  /* 旧包装层保留 DOM 但不再参与布局，避免与 4173 的 settings-scroll 双重留白。 */
+  display: contents;
+}
+
+/* 设置页的白**不在这里定义**：它复用主页那同一块白色容器（`.main-surface`，
+   挂在设置页的根元素上）。前几轮在这里给滚动容器、给分组各加过一层白，
+   结果变成"两套白"：圆角、留白、边距都得各维护一份，也一直对不齐。
+   容器的白与圆角只在最外层设一次——这条原则本来就在下面那条注释里写着。 */
+
+.pometodo-app .settings-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* 白色主面板已经提供底色，这里不再铺第二层灰。 */
+  background: transparent;
+}
+
+/* 设置页右栏使用的就是主页那同一块白色容器（`.settings-page` 上挂了 `.main-surface`，
+   白与圆角由上面那条共用规则提供）。所以这里不再写任何与"白、圆角、留白、高度"
+   相关的补丁——那些补丁之所以存在，是因为当时白挂在了错误的元素上。
+   滚动容器只管滚动；分页标题与选项区保持各自的原样。 */
+.pometodo-app .settings-page .settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 分页标题（「通用」「智能整理」…）与内容**同一左边缘**。
+   做法：两者用完全相同的左右内边距，并且标题不加自己的 margin——
+   之前给标题加了 12px 外边距，于是它比下方的灰块右移了 12px，看着"没跟内容对齐"。 */
+.pometodo-app .settings-page .mode-header {
+  margin: 0 !important;
+  /* 标题与下方内容区留出一段呼吸：10px 时标题几乎贴在卡片上。 */
+  padding: 0 var(--content-gutter, 18px) 18px !important;
+}
+
+/* 宽窗下内容区会加一段居中内边距，标题必须用同一条公式才算对齐。 */
+@media (min-width: 1000px) {
+  .pometodo-app .settings-page .mode-header {
+    padding-inline: max(var(--content-gutter, 18px), calc((100% - 1000px) / 2)) !important;
+  }
+}
+
+/* 选项区（分页内容）带一层浅灰圆角底，只包住自己那组设置——与高保真一致。
+   `align-self: start` 是关键：`.settings-scroll` 是 **grid 容器**，
+   而网格项默认 `align-self: stretch`，会被自动拉伸到整行高度——
+   灰块于是从第一项一直撑到最底部，看着像"占满了整个页面"。
+   改成按自身内容高度对齐到顶部，灰块就只包住那几条设置。 */
+.pometodo-app .settings-scroll.is-paged .settings-pane {
+  align-self: start;
+  background: var(--group-surface) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+/* 高度交给共用的白容器自己（它就是主页那块面板，天然撑满），
+   这里不再补任何高度链——那套补丁只在我把白挂错元素时才需要。 */
+
+.pometodo-app .settings-group-header.is-static {
+  cursor: default;
+}
+
+.pometodo-app .settings-group-header.is-static:hover {
+  background: transparent;
+}
+
+.pometodo-app .settings-group-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pometodo-app .settings-group-chevron {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
+.pometodo-app .settings-row.is-stacked {
+  display: block;
+}
+
+.pometodo-app .settings-row.is-stacked > div:first-child {
+  margin-bottom: 8px;
+}
+
+.pometodo-app.settings-root {
+  height: 100%;
+  min-height: 0;
+  background: var(--canvas);
+}
+
+/* 更新页：跟随新版界面的底色、卡片与按钮。 */
+.pometodo-app.update-panel {
+  height: 100%;
+  min-height: 0;
+  padding: 24px clamp(20px, 5vw, 48px) 32px;
+  overflow-y: auto;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.pometodo-app .update-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.pometodo-app .update-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.pometodo-app .update-content {
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+}
+
+.pometodo-app .update-version {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pometodo-app .update-version span {
+  margin-left: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.pometodo-app .update-date,
+.pometodo-app .update-hint {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pometodo-app .update-notes {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--group-surface);
+  color: var(--text-secondary);
+  font: 13px/1.7 var(--font-ui, inherit);
+  white-space: pre-wrap;
+}
+
+.pometodo-app .update-error {
+  margin: 0 0 12px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.pometodo-app .update-progress-track {
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: var(--group-surface);
+  overflow: hidden;
+}
+
+.pometodo-app .update-progress-text {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* 确认弹窗：与 4173 的日期弹窗同一套遮罩与卡片。
+   宽度原来写成 min(100%, 380px)——`100%` 在居中布局里会取满可用宽度，
+   于是弹窗被撑得又宽又空。这里和日期弹窗用同一档固定上限。 */
+.pometodo-portal .confirm-dialog {
+  width: min(360px, calc(100vw - 48px));
+}
+
+/* 确认框只需要回答两件事：删的是哪个、删了会怎样。
+   所以任务名从小字正文里拎出来加重，其余说明保持次级。 */
+.pometodo-portal .confirm-dialog-target {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pometodo-portal .confirm-dialog-message {
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.pometodo-portal .date-dialog-footer .primary-button.is-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+/* 设置页底部：版本号与检查更新入口。 */
+.pometodo-app .settings-footer {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 16px;
+}
+
+.pometodo-app .settings-footer .text-button {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* ---- 对齐修正：侧栏与弹出菜单统一左对齐，底部工具贴底 ---- */
+
+/* 侧栏项目与弹出菜单条目：图标与文字一律从左边开始排。
+   注意挂到 body 的弹层走 .pometodo-portal 作用域，两套都要写，否则弹层里仍然居中。 */
+.pometodo-app .sidebar-navigation .sidebar-category,
+.pometodo-app .sidebar-navigation .status-tab,
+.pometodo-app .sidebar-back,
+.pometodo-app .category-menu button,
+.pometodo-app .mini-select-item,
+.pometodo-app .quick-category-menu button,
+.pometodo-portal .category-menu button,
+.pometodo-portal .mini-select-item,
+.pometodo-portal .quick-category-menu button {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* 分类选择菜单：向下展开，宽度自适应内容，不占满整行。 */
+/* 分类选择菜单：右对齐到触发按钮。
+   移植层写的是 left:0（向右展开），在窄窗里菜单会伸出窗口、被边缘裁掉一半。
+   改成锚在右侧——菜单的右边与胶囊按钮的右边对齐，就永远在窗口内。 */
+.pometodo-app .quick-category-menu,
+.pometodo-portal .quick-category-menu {
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: auto !important;
+  right: 0 !important;
+  width: max-content;
+  min-width: 148px;
+  max-width: min(240px, calc(100vw - 24px));
+}
+
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-category,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .status-tab,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-back {
+  justify-content: center;
+}
+
+/* 条目外层多了一层用于右键菜单的行容器，这一层也要跟着居中；
+   否则里面的条目会按 flex 撑满整行，折叠后反而比折叠前更宽。 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-category-row {
+  justify-content: center;
+}
+
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-category-row .sidebar-category,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-category-row .status-tab {
+  flex: 0 0 auto;
+}
+
+/* 「新增待办」的文字与下方「今日／未开始…」左对齐。
+   状态条目是：左内边距 9 + 图标 18 + 间距 12 = 文字从 39 开始；
+   这个按钮的图标是 20（比状态图标宽 2），所以左内边距取 9、间距取 10，
+   文字同样从 39 开始——两个数字一起定，才能真的对齐。图标本身不动。 */
+.pometodo-app .sidebar-new-task {
+  padding-left: 9px;
+  gap: 10px;
+}
+
+/* ===== 侧栏滚动容器：贴右缘 + 位置恒定（一处定义，勿再另写一套） =====
+   贴边：移植层给侧栏留了 margin-right:-6px; padding-right:6px（折叠态 -2px/2px），
+   那是给滚动条预留的槽位，于是它停在离边 6px 的地方、看得见一条白缝。
+   这里把槽位去掉，滚动条真正贴着容器右缘；内容留白由内层自己给。
+
+   位置恒定：**不需要额外写法**。滚动条已交回系统（见移植脚本里的说明），
+   系统滚动条是浮动的、不占布局空间，所以"有没有滚动条"都不会改变按钮宽度。
+   这里先前用过 overflow-y: scroll 与 scrollbar-gutter: stable，都是为了让
+   经典滚动条不挤压内容——那个问题随经典滚动条一起消失了，两行都已删除。
+   （原先同一条规则在本文件里写了两遍，一并合并。） */
+.pometodo-app .sidebar-navigation,
+.pometodo-portal .sidebar-navigation,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation,
+.pometodo-portal .workspace.is-sidebar-collapsed .sidebar-navigation {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 内容自己留出与滚动条之间的呼吸，滚动条不再被挤离边缘。 */
+.pometodo-app .sidebar-navigation .sidebar-scroll,
+.pometodo-portal .sidebar-navigation .sidebar-scroll {
+  padding-right: 0 !important;
+}
+
+/* 右侧呼吸只给"标题行"。
+   以前这里写的是 `> *`，于是所有直接子元素都被缩进 8px——分类按钮是直接子元素，
+   背景被缩进后自认倒霉也照样撑满，而状态按钮躲在 .status-nav 里，
+   容器缩进 8px 就等于按钮背景短了 8px。结果就是作者看到的
+   "分类按钮比状态按钮长"。只给标题留白，按钮类容器一律不缩进。 */
+.pometodo-app .sidebar-navigation .sidebar-scroll > .sidebar-label,
+.pometodo-app .sidebar-navigation .sidebar-scroll > .sidebar-label-row,
+.pometodo-portal .sidebar-navigation .sidebar-scroll > .sidebar-label,
+.pometodo-portal .sidebar-navigation .sidebar-scroll > .sidebar-label-row {
+  padding-right: 8px;
+}
+
+/* 编辑栏：右侧内边距归零，滚动条才能贴住容器右缘。
+   容器原本是 padding: 22px 20px 40px，右面那 20px 就是看得见的那条白缝
+   （滚动区在它内部，滚动条自然停在 20px 处）。
+   内容与滚动条之间的呼吸由内层给（见下一条的 padding-right）。 */
+.pometodo-app :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel,
+.pometodo-portal :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel,
+.pometodo-app[data-layout] .workspace.has-detail > .inline-editor {
+  padding-right: 0 !important;
+}
+
+/* 编辑栏同理。 */
+.pometodo-app .task-detail-panel .editor-scroll,
+.pometodo-portal .task-detail-panel .editor-scroll {
+  padding-right: 0 !important;
+}
+
+/* 呼吸规则要赢过移植层那条 `.main-surface > .task-detail-panel .task-form
+   { padding: 0 !important }`（它把表单清成左右贴边），所以提权到 5 类并带 !important。 */
+.pometodo-app :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel.inline-editor .editor-scroll > *,
+.pometodo-portal :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel.inline-editor .editor-scroll > * {
+  padding-right: 16px !important;
+  /* 左侧与右侧对称留 16px：滚动容器必然横向裁剪，而表单内容原本贴着左缘，
+     输入框聚焦时那圈 3px 的淡蓝外环在左边被整条裁掉（作者实测）。
+     有了这 16px，外环完整，左右呼吸也一致。 */
+  padding-left: 16px !important;
+}
+
+/* ===================== 滚动区只覆盖"内容"，头部不参与滚动 =====================
+   列表区的滚动条之所以好看，是因为它的滚动范围只有卡片本身——标题在上面不跟着滚。
+   侧栏和编辑页原本整屏都在滚，滚动条从"新增待办"一直拉到窗口底，又长又重。
+   这里把两处的头部固定住、只让下方内容滚，三处的滚动条长度就一致了。
+
+   做法是**改结构**而不是 sticky：
+   sticky 只是让它视觉上不动，**滚动范围仍然把它算在内**——
+   所以侧栏与编辑栏的滚动条依旧从最顶上拉到最底。
+   列表页之所以一直是对的，就因为它的标题本来就在滚动容器外面。
+
+   现在两侧同样处理：头部留在外面，滚动下移到内容块。
+   这样三处的滚动条都只覆盖内容部分，长度一致。 */
+.pometodo-app .sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: visible;
+}
+
+.pometodo-app .sidebar-pinned {
+  flex: 0 0 auto;
+}
+
+/* 侧栏真正的滚动区：只剩下面的导航列表。 */
+.pometodo-app .sidebar-navigation .sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 编辑栏同理：只有表单滚，顶部工具栏固定在外。 */
+.pometodo-app .task-detail-panel .editor-scroll,
+.pometodo-portal .task-detail-panel .editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pometodo-app .task-detail-panel,
+.pometodo-portal .task-detail-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 编辑栏：右侧内边距归零，滚动条才能贴住容器右缘。
+   容器原本 padding-right 是 20px，滚动区在它内部，滚动条就停在离边 20px 处
+   ——那就是图里看得到的那条白缝。内容与滚动条之间的呼吸由内层给（见下一条）。 */
+/* ⚠ 提权：移植层对同一个元素也写了 padding（带 !important），
+   而手写层在产物里排在它前面，权重相同就是它赢——不重复类名这条又会被吃掉。 */
+
+
+.pometodo-app .task-detail-panel .editor-scroll,
+.pometodo-portal .task-detail-panel .editor-scroll {
+  padding-right: 0 !important;
+}
+
+
+
+/* ===================== 深色主题修正（第三批） ===================== */
+
+/* H. 深色下「右侧圆角容器」要亮于窗口底色。
+   浅色的区分逻辑是：窗口浅灰底 + 内容区白色圆角 → 一亮一暗，边栏自然露出。
+   深色原本是：窗口 #181817 + 内容区 #121212（更暗），只差 6 个色阶，整屏糊成一片。
+   按同一个逻辑把内容区提到亮于底色，区分就出来了，边栏也不用刷任何颜色。 */
+/* ===== 深色下的三层层级（与浅色同一个方向）=====
+   浅色：窗口浅灰底 → 内容圆角容器纯白，容器比底色**亮**。
+   深色照同一个方向来：窗口底色亮一档、内容容器深、卡片最亮，卡片因此浮起来。
+   这也是高保真原本的做法（窗口 #181817、容器 #121212），我先前把方向弄反了。
+
+   窗口/侧栏底： #262626
+   内容容器：   #181817   ← 比底色深
+   卡片/输入框： #1f1f1f   ← 比容器亮，视觉上浮起 */
+
+:root[data-theme="dark"] .pometodo-app.pometodo-app,
+:root[data-theme="dark"] .pometodo-portal.pometodo-portal {
+  --canvas: #262626;
+}
+
+/* 内容容器：工作台的圆角面板、快捷面板的主面板、编辑页，都按容器这一层给深色。
+   直接写在元素上，不绕变量——实测这几个元素用的变量各不相同，
+   绕变量就会出现"改了它不动"的情况。
+   main-surface 必须限定 is-workbench / settings-root：这两种形态下它才是
+   白圆角容器本身；快捷面板下它只是主面板外面的透明垫底——不加限定的话，
+   深色下它会被刷成和主面板同色的直角方块，圆角面板就被"垫"没了。 */
+:root[data-theme="dark"] .pometodo-app.is-workbench .workspace > .main-surface,
+:root[data-theme="dark"] .pometodo-portal.is-workbench .workspace > .main-surface,
+:root[data-theme="dark"] .pometodo-app.settings-root .workspace > .main-surface,
+:root[data-theme="dark"] .pometodo-portal.settings-root .workspace > .main-surface,
+:root[data-theme="dark"] .pometodo-app .main-panel.main-panel,
+:root[data-theme="dark"] .pometodo-portal .main-panel.main-panel,
+:root[data-theme="dark"] .pometodo-app.is-quick .main-panel.main-panel,
+:root[data-theme="dark"] .pometodo-portal.is-quick .main-panel.main-panel,
+:root[data-theme="dark"] .pometodo-app.is-quick .mode-page.add-page.add-page,
+:root[data-theme="dark"] .pometodo-portal.is-quick .mode-page.add-page.add-page,
+:root[data-theme="dark"] .pometodo-app .quick-editor.quick-editor,
+:root[data-theme="dark"] .pometodo-portal .quick-editor.quick-editor {
+  background: #181817 !important;
+}
+
+/* 权重必须够高：移植层有一条 .pometodo-app .sidebar-inner{background:var(--sidebar-surface)}，
+   而手写层在产物里排在它前面——同权重就是它赢，改了等于没改。
+   重复类名 .sidebar-inner.sidebar-inner 就是为此提权的。 */
+/* 边栏**不加专属底色**：浅色主题里它本来就是透明的，靠"右侧内容区是白色圆角"
+   来区分。深色同样应该这样——问题从来不在边栏，而在右侧容器不够亮。
+   （下面那条把深色的右侧容器提亮，两边的逻辑就一致了。） */
+
+/* I. 提示框改成浅底深字（作者指定）：原先是深底白字，在深色界面里分不出边界，
+   加描边也不够。浅灰底 + 近黑字在任何背景上都一眼可见，也和产品其他浮层一致。 */
+:root[data-theme="dark"] .pometodo-app .sidebar-tooltip,
+:root[data-theme="dark"] .pometodo-portal .sidebar-tooltip {
+  background: #e8e8e6 !important;
+  color: #1b1b1a !important;
+  border: 0 !important;
+}
+
+:root[data-theme="dark"] .pometodo-app .sidebar-tooltip .tooltip-key,
+:root[data-theme="dark"] .pometodo-portal .sidebar-tooltip .tooltip-key {
+  background: rgb(0 0 0 / 10%) !important;
+  color: #1b1b1a !important;
+}
+
+/* 三角是 :before（不是 ::after），而且用 background 上色、不是 border。
+   先前改了 ::after 的边框色，所以提示框本体变浅了、三角还是深色。 */
+:root[data-theme="dark"] .pometodo-app .sidebar-tooltip:before,
+:root[data-theme="dark"] .pometodo-portal .sidebar-tooltip:before,
+:root[data-theme="dark"] .pometodo-app .sidebar-tooltip::before,
+:root[data-theme="dark"] .pometodo-portal .sidebar-tooltip::before {
+  background: #e8e8e6 !important;
+  border: 0 !important;
+}
+
+/* J. 列表标题（「有 N 项进行中的待办」…）：明确与边栏文字同色。
+   它此前会继承到语义色，一屏里只有标题是彩色的，很跳。 */
+.pometodo-app .main-panel .list-context strong,
+.pometodo-portal .main-panel .list-context strong,
+.pometodo-app .main-panel .list-context p,
+.pometodo-portal .main-panel .list-context p {
+  color: var(--text) !important;
+}
+
+/* K. 「未分类」的圆点：浅灰，深色下也看得见（它此前是内联的黑色半透明）。 */
+:root[data-theme="dark"] .pometodo-app .category-dot.all-dot,
+:root[data-theme="dark"] .pometodo-portal .category-dot.all-dot,
+:root[data-theme="dark"] .pometodo-app .category-dot[style*="rgba(0, 0, 0, .16)"],
+:root[data-theme="dark"] .pometodo-app .category-dot[style*="rgba(0,0,0,.16)"],
+:root[data-theme="dark"] .pometodo-portal .category-dot[style*="rgba(0, 0, 0, .16)"],
+:root[data-theme="dark"] .pometodo-portal .category-dot[style*="rgba(0,0,0,.16)"],
+:root[data-theme="dark"] .pometodo-app .sidebar-category .category-dot.all-dot {
+  background: #8a8a86 !important;
+}
+
+/* L. 「新增待办」按钮：深色下提高视觉权重。
+   两层问题：① 底色 --card-surface（#1f1f1f）与侧栏底只差一档，太弱；
+   ② 悬停色被写成了和常态完全相同的 --card-surface，鼠标放上去毫无变化。
+   这里给常态与悬停各一个明确的值。 */
+:root[data-theme="dark"] .pometodo-app .sidebar-new-task,
+:root[data-theme="dark"] .pometodo-portal .sidebar-new-task {
+  background: var(--control-surface, var(--surface-quiet)) !important;
+  border-color: var(--control-border, var(--border-strong)) !important;
+}
+
+:root[data-theme="dark"] .pometodo-app .sidebar-new-task:hover,
+:root[data-theme="dark"] .pometodo-portal .sidebar-new-task:hover {
+  background: var(--interaction-hover, var(--card-active-bg)) !important;
+  border-color: var(--theme-accent, rgb(255 255 255 / 22%)) !important;
+}
+
+/* ===================== 深色主题修正（第二批） ===================== */
+
+/* F. 工作台右侧编辑区：底色要与快捷面板一致（都是「容器」这一层）。
+   原先用 --canvas（#181817），与输入框的 --surface（#1e1e1e）只差 6 个色阶，
+   于是输入框看着像没有底色；快捷面板那边用的是 --panel-surface（#121212），
+   差 12 个色阶，对比就清楚。两处统一成同一档。 */
+:root[data-theme="dark"] .pometodo-app .task-detail-panel.task-detail-panel,
+:root[data-theme="dark"] .pometodo-portal .task-detail-panel.task-detail-panel {
+  background: var(--panel-surface) !important;
+}
+
+/* G. 「来源」的外层容器要有底色。移植层只给 .task-detail-panel 里的加了，
+   快捷面板的编辑页漏了，于是同一套表单在两边长得不一样。 */
+:root[data-theme="dark"] .pometodo-app .add-page .input-with-icon,
+:root[data-theme="dark"] .pometodo-portal .add-page .input-with-icon,
+.pometodo-app .add-page .input-with-icon,
+.pometodo-portal .add-page .input-with-icon {
+  background: var(--surface) !important;
+}
+
+/* A. 输入框边框统一，并且不再刺眼。
+   手写层给一批输入框写死了 #d6d6d6（浅色主题的灰），而「来源」的外层容器
+   不在那个名单里、用的是 --border——同一个页面两种边框色，深浅不一，
+   在深色下尤其明显（一个发白、一个发灰）。深色下统一成 --border；
+   浅色主题保持原样，所以那条 #d6d6d6 不动。 */
+:root[data-theme="dark"] .pometodo-app input,
+:root[data-theme="dark"] .pometodo-app textarea,
+:root[data-theme="dark"] .pometodo-app select,
+:root[data-theme="dark"] .pometodo-app .input-with-icon,
+:root[data-theme="dark"] .pometodo-app .task-textarea-wrap,
+:root[data-theme="dark"] .pometodo-app .editor-note-input,
+:root[data-theme="dark"] .pometodo-app .attachment-entry,
+:root[data-theme="dark"] .pometodo-portal input,
+:root[data-theme="dark"] .pometodo-portal textarea,
+:root[data-theme="dark"] .pometodo-portal select,
+:root[data-theme="dark"] .pometodo-portal .input-with-icon,
+:root[data-theme="dark"] .pometodo-portal .task-textarea-wrap,
+:root[data-theme="dark"] .pometodo-portal .editor-note-input,
+:root[data-theme="dark"] .pometodo-portal .attachment-entry {
+  border-color: var(--border) !important;
+}
+
+:root[data-theme="dark"] .pometodo-app input:hover,
+:root[data-theme="dark"] .pometodo-app textarea:hover,
+:root[data-theme="dark"] .pometodo-app .input-with-icon:hover,
+:root[data-theme="dark"] .pometodo-app .task-textarea-wrap:hover,
+:root[data-theme="dark"] .pometodo-app .attachment-entry:hover,
+:root[data-theme="dark"] .pometodo-portal input:hover,
+:root[data-theme="dark"] .pometodo-portal textarea:hover,
+:root[data-theme="dark"] .pometodo-portal .input-with-icon:hover,
+:root[data-theme="dark"] .pometodo-portal .task-textarea-wrap:hover,
+:root[data-theme="dark"] .pometodo-portal .attachment-entry:hover {
+  border-color: var(--border-strong) !important;
+}
+
+/* B. 分类胶囊的悬停底色：原来叠的是黑色（浅色主题的做法），深色底上看不出来。 */
+:root[data-theme="dark"] .pometodo-app .quick-category-trigger:hover,
+:root[data-theme="dark"] .pometodo-app .quick-category-trigger:focus-visible,
+:root[data-theme="dark"] .pometodo-app .quick-category-trigger[aria-expanded="true"] {
+  background: rgb(255 255 255 / 10%) !important;
+}
+
+/* C. 「未分类」的圆点：它用的是内联颜色 rgba(0,0,0,.16)——黑色透明白，
+   深色底上等于看不见。这里按内联值匹配后换成浅色。 */
+:root[data-theme="dark"] .pometodo-app .category-dot.all-dot,
+:root[data-theme="dark"] .pometodo-portal .category-dot.all-dot,
+:root[data-theme="dark"] .pometodo-app .category-dot[style*="rgba(0, 0, 0, .16)"],
+:root[data-theme="dark"] .pometodo-app .category-dot[style*="rgba(0,0,0,.16)"],
+:root[data-theme="dark"] .pometodo-portal .category-dot[style*="rgba(0, 0, 0, .16)"],
+:root[data-theme="dark"] .pometodo-portal .category-dot[style*="rgba(0,0,0,.16)"] {
+  background: rgb(255 255 255 / 28%) !important;
+}
+
+/* D. 「开启智能整理」这条：底色要与面板拉开一档才看得出是个可点的条。 */
+:root[data-theme="dark"] .pometodo-app .smart-row,
+:root[data-theme="dark"] .pometodo-portal .smart-row {
+  background: var(--surface-quiet) !important;
+}
+
+:root[data-theme="dark"] .pometodo-app .smart-row:hover,
+:root[data-theme="dark"] .pometodo-portal .smart-row:hover {
+  background: var(--card-hover-bg) !important;
+}
+
+/* 降权那一行不该有"能点"的反馈，深色下同理。 */
+:root[data-theme="dark"] .pometodo-app .smart-row.is-hint:hover,
+:root[data-theme="dark"] .pometodo-portal .smart-row.is-hint:hover {
+  background: var(--surface-quiet) !important;
+}
+
+/* ===================== 深色主题的局部修正 =====================
+   下面这些地方两边变量完全一致，问题是**规则本身用了写死的浅色值或黑色叠加**，
+   于是浅色下正确、深色下失效。统一在这里按深色值修正，浅色主题不受影响。 */
+
+/* 1. 快捷面板状态栏的选中态：浅色下是「淡蓝底 + 蓝字」，深色下蓝底几乎看不见、
+   蓝字又和背景糊在一起。深色改成与高保真一致的灰底白字。 */
+:root[data-theme="dark"] .pometodo-app .narrow-status-nav .status-tab.is-active,
+:root[data-theme="dark"] .pometodo-portal .narrow-status-nav .status-tab.is-active {
+  background: var(--tab-active-bg) !important;
+  color: var(--text) !important;
+}
+
+:root[data-theme="dark"] .pometodo-app .narrow-status-nav .status-tab.is-active .status-count,
+:root[data-theme="dark"] .pometodo-portal .narrow-status-nav .status-tab.is-active .status-count {
+  background: var(--surface-quiet) !important;
+  color: var(--text-secondary) !important;
+}
+
+
+/* 3. 悬停底色用的是黑色叠加（rgb(0 0 0 / x%)），叠在深色底上等于没变化。
+   深色下换成白色叠加，才看得出"鼠标在这儿"。 */
+:root[data-theme="dark"] .pometodo-app .narrow-status-nav .status-tab:hover,
+:root[data-theme="dark"] .pometodo-app .narrow-status-nav .status-tab:hover .status-count,
+:root[data-theme="dark"] .pometodo-app .add-page .quick-date-shortcuts .date-chip:hover,
+:root[data-theme="dark"] .pometodo-app .add-page .quick-date-icon:hover,
+:root[data-theme="dark"] .pometodo-app .add-page .form-label-toggle:hover,
+:root[data-theme="dark"] .pometodo-app .add-page .form-label-switch:hover {
+  background: rgb(255 255 255 / 9%) !important;
+}
+
+/* 「设置提醒」这类入口的悬停同理。 */
+:root[data-theme="dark"] .pometodo-app .add-page .quick-date-shortcuts .reminder-trigger:hover,
+:root[data-theme="dark"] .pometodo-app .add-page .editor-reminder-trigger:hover {
+  background: rgb(255 255 255 / 9%) !important;
+}
+
+/* 4. 「来源」是「外层容器 + 内层输入」两层结构，边框只属于外层。
+   内层输入在**任何状态下**都不能画自己的边框和底色，否则框里套一个框。 */
+.pometodo-app .input-with-icon input,
+.pometodo-portal .input-with-icon input,
+.pometodo-app .source-input input,
+.pometodo-portal .source-input input {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+/* 换主题的那一帧禁用所有过渡（配合 AppShell 里加的 is-theme-switching）。
+   侧栏、卡片各有各的 transition，有的瞬间变、有的慢慢渐，
+   过渡期间画面上会同时出现深浅两套颜色，看着像被撕开。 */
+:root.is-theme-switching *,
+:root.is-theme-switching *::before,
+:root.is-theme-switching *::after {
+  transition: none !important;
+}
+
+/* 侧栏选中态：原来的 #eeeeed 放在同样偏灰的侧栏上几乎看不出选中了哪一项，
+   而悬停色 #f3f3f2 比它还浅——选中反而不如悬停明显。这里加深一档：
+   要的是"一眼能分辨"，不是抢眼，所以只比原来深一档。
+   在侧栏范围内重定义这个变量，别处用到它的地方不受影响。 */
+/* ⚠ 只对浅色主题生效：这是浅色下的修正（原版选中与悬停只差 5 个色阶、肉眼分不出）。
+   不加主题限定时，深色下也会套用这两个浅色值，选中就变成浅灰底 + 白字。 */
+:root:not([data-theme="dark"]) .pometodo-app .sidebar-navigation {
+  --sidebar-hover: var(--interaction-hover, #f0f0ee);   /* 比底色深一档 */
+  --tab-active-bg: var(--interaction-selected, #e9e9e7);   /* 比悬停再深一档 */
+}
+
+/* 深色主题不在这里覆盖：高保真原本的深色就是「底色 #181817 → 悬停 #242423
+   → 选中 #2f2f2e」依次变亮的清楚层级，我先前把后两档改得更亮，反而偏离了原版。
+   浅色那两档（#f0f0ee / #e9e9e7）是因为原版选中与悬停只差 5 个色阶、肉眼分不出，
+   属必要的修正，深色没有这个问题，保持原值。 */
+
+/* 选中项被鼠标划过时要保持选中，不能退回悬停色——否则指针一移过去，
+   选中就"消失"了，用户会以为点丢了。悬停色只对未选中项起效。 */
+.pometodo-app .sidebar-navigation .status-tab.is-active:hover,
+.pometodo-app .sidebar-navigation .status-tab.is-active:focus-visible,
+.pometodo-app .sidebar-navigation .sidebar-category.is-selected:hover {
+  background: var(--tab-active-bg) !important;
+}
+
+/* 「新增待办」按钮的内容明确垂直居中。
+   上面那条组间距规则给它加了 padding-bottom:0，虽然值和它原本的一致，
+   但为了不受任何其它规则影响（按钮内容是否居中只取决于这两条），
+   这里把对齐和上下内边距一起写死。 */
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation .sidebar-new-task {
+  align-items: center !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 侧栏分组之间的距离：**只在这里定义一次**，写在"上一组的末尾"。
+   下面那条按"上一组末尾"给间距的规则同时命中了今日组内部的列表，
+   所以必须把内部那一个清零，否则焦点组到状态组会叠成两份。
+
+   反复踩过的坑：同一件事在文件里出现多条同选择器同权重的规则时，
+   靠文件顺序决胜，后面的把前面的盖掉——"改了没效果"多半是这么来的。
+   这一块请保持单一来源。 */
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation .sidebar-today-entry,
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation .status-nav {
+  margin-bottom: 13px !important;
+  padding-bottom: 0 !important;
+}
+
+/* 「新增待办」下方再拉开 30px（13 → 43，作者要求）。
+   它是动作入口，和下面的导航条目不是一类东西，多留一段把它和列表分开。 */
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation .sidebar-new-task {
+  margin-bottom: 28px !important;
+  padding-bottom: 0 !important;
+}
+
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation .sidebar-today-entry .status-nav {
+  margin-bottom: 0 !important;
+}
+
+/* 标题的上边距清零——**只针对工作台侧栏**。
+   工作台的组间距由上面那条「上一组末尾的 margin-bottom」提供，
+   标题再带 margin-top 就会叠成两份。所以这里清零，只留标题下方的 6px。
+   设置页侧栏没有那些组容器（没有「新增待办」「今日」这些块），
+   它的组间距**只能**来自标题本身，原型给的就是它的规格（上 10 / 下 15）。
+   以前这条不带限定，把设置页的标题间距一起清了，于是设置页越来越挤——
+   行距全靠标题撑的页面，被清成 0 就只剩 6px。
+   用 :has(.sidebar-new-task)（「新增待办」按钮是工作台独有）把范围钉死。 */
+.pometodo-app .sidebar-navigation:has(.sidebar-new-task) .sidebar-label-secondary {
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 6px !important;
+}
+
+/* 折叠态：没有标题把各组分开，组间再留那么宽就显得断开，收到一小段就够。 */
+.pometodo-app .workspace.is-sidebar-collapsed .wide-sidebar {
+  padding-top: 0 !important;
+  /* 底部的 12px 同样是旧几何的残留：内层是 flex 子项且默认可收缩，
+     这 12px 会把它从 calc(100vh - 76px) 压短 4px，底栏（折叠按钮）随之升高，
+     于是"折叠态"和"展开态"的按钮离窗口底不一样高。归零后两态几何完全一致。 */
+  padding-bottom: 0 !important;
+}
+
+/* 折叠态侧栏顶部不需要任何留白。
+   实测（内嵌探针读计算值）显示：不写这条规则时，侧栏本身就已经落在品牌行下面，
+   第一个图标与右侧白色面板顶部相差 0；写了 var(--brand-row-height) 反而又让了一次，
+   把图标顶下去 58px。这里明确归零。 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* 折叠态：组间的目标一样（写在"上一组的末尾"），只是值小一些——
+   没有标题分隔，留一大段反而像断开了。内部列表同样清零。 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner .sidebar-navigation .sidebar-new-task,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner .sidebar-navigation .sidebar-today-entry,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner .sidebar-navigation .status-nav {
+  margin-bottom: 8px !important;
+  padding-bottom: 0 !important;
+}
+
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner .sidebar-navigation .sidebar-today-entry .status-nav {
+  margin-bottom: 0 !important;
+}
+
+/* 隐藏的标题不能留下任何残留 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-label,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-label-row,
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-label-secondary {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+}
+
+/* 折叠态没有标题，它们那条 6px 下留白就不该再算进来 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-navigation .sidebar-label-secondary {
+  padding-bottom: 0 !important;
+}
+
+/* 内容滚到底部时不要硬切：条目在最后 22px 里渐隐，自然消失（作者要求保留的效果）。
+   注意它和"底栏显得很高"无关——那件事的真身是底栏自身占的高度，见下面那条。 */
+.pometodo-app .workspace .sidebar-inner .sidebar-navigation {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+
+/* 底栏**只比按钮高一点点**（作者反复要求："背景高度只需要比图标高两个像素"）。
+   在此之前的构成是：按钮 34px + 上方留白 + 内层下内边距 12px ——
+   最后那 12px 就是"过早挡住导航文字"的多余高度，压到 2px。
+   注意底栏本身没有背景色，作者看到的"实心大方块"其实是
+   「底栏 + 它上方那段露底色的空白」连成的同一片区域，压掉这 12px 它就矮了。 */
+.pometodo-app .workspace .sidebar-inner.sidebar-inner {
+  padding-bottom: 0 !important;
+}
+
+/* 底栏尺寸写死：只包住三个按钮。
+   作者反复说"背后的实心方块太高、过早挡住导航文字"——能加高的只有这里：
+   按钮 34px，上下各留一点点，其余全部收回给列表。
+   （它没有背景色，看到的那块是"底栏 + 它上下的留白"连成的一片。） */
+/* 【2026-09-19 已回退】这里曾试过"把整条高度链改成容器百分比"和
+   "把底栏改成绝对定位钉在底边"。前者的实际效果是把工作台左下角三个图标
+   整个挤出可视区（作者反馈"图标都没有了"），后者也未能消除两态差异。
+   两处一并撤回，恢复为：侧栏内层用视口算式定高、底栏排在 flex 流末尾。
+   结论记在手册里：**这台机器上 100vh 确实比可视区大，但改成百分比会让布局塌陷，
+   此路不通**；后续如需继续排查，请从真机数据入手，不要再动这两条链。 */
+.pometodo-app .sidebar-inner > .sidebar-utilities,
+.pometodo-portal .sidebar-inner > .sidebar-utilities {
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* ===== 侧栏底部工具区：绝对定位钉在内层底边 =====
+   作者反复反馈"展开时和折叠时，这个按钮离窗口底的高度不一样"。
+   原因是它原来排在 flex 流里，位置等于"内层高度 − 自身高度"，
+   而内层高度在两态下只要差一点，它就跟着差一点（历史上反复出现）。
+   改成绝对定位后，它与内层底边的距离**恒为 0**，与内层高度无关——
+   两态必然等高。`.sidebar-navigation` 补 34px 下内边距，内容不会被它压住。
+
+   它只需要**排在内容之后**：`.sidebar-navigation` 是 flex:1 且自己滚动，
+   撑满剩余高度，底栏自然被推到底边。两态底边相同，位置就必然相同。
+
+   这里曾经堆过一堆补丁——绝对定位、margin-top:auto、padding-bottom 52px——
+   全是为了绕开"两态差 12px"。那 12px 的真实来源只有一个：
+   `.sidebar-inner` 的高度在两种状态下不同（下面那条已修正）。
+   定位问题解决后，这些补丁全部撤掉，只留占位高度。 */
+.pometodo-app .sidebar-inner > .sidebar-utilities {
+  min-height: 34px;
+  align-content: center;
+}
+
+.pometodo-app .sidebar-inner > .sidebar-utilities .sidebar-collapse-toggle {
+  min-height: 34px !important;
+}
+
+/* 底栏三个按钮**统一高度**。
+   移植层里先给所有按钮 min-height: 34px，随后一条 `border-radius: 8px; min-height: 32px`
+   把后两个压成 32px，而折叠按钮被上面那条 !important 顶回 34px——
+   三个按钮因此一个 34、两个 32，图标垂直居中的落点就差了两像素，看起来不在一条线上。 */
+.pometodo-app .sidebar-utilities button,
+.pometodo-portal .sidebar-utilities button {
+  min-height: 34px !important;
+}
+
+/* 折叠/展开图标比另外两个略小一点（作者要求"缩小一点点"）。 */
+.pometodo-app .sidebar-utilities .sidebar-collapse-toggle svg,
+.pometodo-portal .sidebar-utilities .sidebar-collapse-toggle svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* ===== 快捷面板：列表页与编辑页的工具栏用同一套上下留白 =====
+   两个主按钮本身一样高（都是 40px），差的是外边距：
+   列表页 上24/下12，编辑页 上20/下11 —— 点「新增」切到编辑页时，
+   「保存」的位置与「新增」不同。
+   这里用**后代选择器**（不是直接子元素）：编辑页是
+   `.main-panel > .mode-page.quick-editor > .quick-task-toolbar`，
+   写成 `.is-quick > .quick-editor` 根本命中不了那一层，改了也不生效。 */
+.pometodo-app.is-quick .main-panel .task-toolbar:not(.quick-task-toolbar),
+.pometodo-app.is-quick .quick-task-toolbar.quick-task-toolbar,
+.pometodo-app.is-quick .task-toolbar.task-toolbar {
+  padding-top: 24px !important;
+  padding-bottom: 12px !important;
+}
+
+/* 编辑页工具栏恒定预留 40px 的按钮行：
+   没输入内容时只有 34px 的「取消」，一输入「保存」（40px）才出现——
+   行高跟着从 34 涨到 40，下方整个表单被推下去，顶部肉眼可见地跳一下。
+   行高钉死 76（24 + 40 + 12）后，无论保存显不显示，顶部纹丝不动；
+   「取消」在这 40px 行内垂直居中，两态外观都不变。 */
+.pometodo-app.is-quick .quick-task-toolbar.quick-task-toolbar {
+  min-height: 76px !important;
+}
+
+/* 编辑页容器自己那 18px 顶部内边距必须清掉。
+   实机截图量出来的差值正好是 19px（白面板顶 98、按钮顶：列表页 140 / 编辑页 159），
+   而 `.mode-page { padding: 18px 0 96px }` 就是 18px 的出处。
+   清它的规则本来就有一条 `.add-page.mode-page`，但权重不够稳，这里提权钉死。 */
+.pometodo-app .mode-page.add-page.mode-page,
+.pometodo-portal .mode-page.add-page.mode-page {
+  padding-top: 0 !important;
+}
+
+/* ===== 快捷面板：编辑页「智能整理」行与列表页状态栏行同位等高 =====
+   列表页状态栏行（工具栏下间距 8、盒高 42）与编辑页智能整理行
+   （工具栏下间距 18、行高 38）在切换时上下不重合。这里编辑页向列表页看齐：
+   工具栏下间距收成 8、行高提到 42，两行的盒上下沿完全重合，切换时不动。 */
+.pometodo-app.is-quick .quick-task-toolbar.quick-task-toolbar {
+  margin-bottom: 8px !important;
+}
+.pometodo-app.is-quick .smart-row.smart-row {
+  min-height: 42px !important;
+}
+/* 智能整理行的左右边缘与状态栏行对齐：编辑页内容的左右内边距
+   与列表页的 gutter（≤700px 面板为 13px）取同一个值，
+   「任务内容」等字段的左缘也随之与列表卡片左缘对齐。 */
+.pometodo-app.is-quick .mode-page.add-page.mode-page {
+  padding-inline: var(--content-gutter, 13px) !important;
+}
+
+/* ===== 侧栏内层：撑满容器，两态同高 =====
+   这是"底栏差 12px"的唯一根因：内层高度两态不同（实测展开 631、折叠 619），
+   而底栏锚在它底部，内层矮多少它就跟着上移多少。
+
+   权重必须写在 5 以上：移植层有一条
+     .pometodo-app > .app-topbar + .workspace > .wide-sidebar > .sidebar-inner
+     { height: calc(100% - 20px) !important }   ← 权重 4
+   手写层在产物里排在移植层**之前**，同权重时后者赢，权重不够就永远被它压着。
+   （重复类名 .sidebar-inner.sidebar-inner 就是为此提权的。）
+
+   高度直接用视口算，不用百分比：两态同一个式子，结果必然相同。
+   用百分比不行——父级内容区在两态下差多少，它就跟着差多少（实测差 12px）。
+
+   数值怎么来的：
+     内层顶 = 56(顶栏)，内层高 = 100vh - X ⇒ 内层底 = 100vh - X + 56
+     按钮底 = 内层底（底栏钉在内层底部，内层自身无下内边距）
+     按钮底到视口底 = X - 56
+   ⇒ 要 20（作者 2026-09-18 定的 20px；2026-09-19 实测 X=64 只剩 8px，
+      作者嫌太近）就取 X = 76。与窗口高度无关，拉高拉低都是 20；
+      展开/折叠两态同式同值，两态依然一致。 */
+.pometodo-app .workspace .wide-sidebar > .sidebar-inner.sidebar-inner {
+  /* 视口算式：不依赖父链高度（2026-09-19 曾试过"父容器百分比 + 兜底"，
+     工作台左下角三个图标被整个挤出可视区——父链一塌它就塌，故回退）。
+     高度链与底栏定位仍保持这对组合，改动前先看上面两条推导。 */
+  height: calc(100vh - 76px) !important;
+  position: relative;
+}
+
+/* 点完按钮还留着一圈高饱和的蓝色实线（Chromium 在用过键盘之后，
+   鼠标点击也会画这个 focus-visible 圈），在左上角那个形态切换按钮上尤其扎眼。
+   产品以鼠标操作为主，这一圈整体去掉；输入框的聚焦反馈保留在上面那一档里。 */
+.pometodo-app :focus-visible,
+.pometodo-portal :focus-visible {
+  outline: none !important;
+}
+
+/* 「待回复」角标：中性灰（2026-10-06 角标三色规则）。它不是需要你马上处理的事，
+   原先的灰蓝和提醒的蓝、日期的淡蓝挤在一张卡上成了三种蓝，是噪点。颜色取 workspace.css 的 --pill-neutral-*。 */
+.pometodo-app .due-pill.is-waiting {
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-text);
+}
+
+/* 已隐藏的条目：眼睛图标用主色标出来。
+   之前隐藏与未隐藏的眼睛都是灰色，只差一道斜杠，一眼看不出哪几个被收起来了。 */
+.pometodo-app .category-manager .visibility-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* 折叠态底部**只留「展开导航」一个图标**。
+   折叠后侧栏只有 58px 宽：图标并排会挤成一团，竖排又会把整组拉长、
+   纵向位置和展开态对不上。只留最必要的那个，它就是这一行本身——
+   所以纵向位置与展开态**完全一致**（同一行、同一底线）。
+
+   选择器写到 `.sidebar-utilities.sidebar-utilities`（重复类名提权到 6）：
+   另有一条 `.is-workbench … .sidebar-utilities`（权重 5，带 !important，
+   且在产物里更靠后）定义了折叠态的两列布局，权重不够就会被它盖回去。 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-inner > .sidebar-utilities.sidebar-utilities,
+.pometodo-portal .workspace.is-sidebar-collapsed .sidebar-inner > .sidebar-utilities.sidebar-utilities {
+  grid-template-columns: auto !important;
+  grid-template-rows: auto !important;
+  gap: 0 !important;
+  justify-content: center;
+}
+
+/* 折叠后设置图标没有位置可用，直接不显示（主题图标已随按钮一起移除）。 */
+.pometodo-app .workspace.is-sidebar-collapsed .sidebar-utilities .sidebar-settings-toggle,
+.pometodo-portal .workspace.is-sidebar-collapsed .sidebar-utilities .sidebar-settings-toggle {
+  display: none !important;
+}
+
+/* 展开态底部两个图标（折叠导航 / 设置）：原来按三个一排定义，
+   删掉主题后第三列会空着，收成两列让整组保持居中。 */
+.pometodo-app .sidebar-utilities.sidebar-utilities,
+.pometodo-portal .sidebar-utilities.sidebar-utilities {
+  grid-template-columns: repeat(2, 36px) !important;
+}
+
+/* 设置页底部版本入口靠左，与高保真一致。 */
+.pometodo-app .settings-footer {
+  justify-content: flex-start;
+  padding-left: 4px;
+}
+
+/* ================= 顶栏按钮（2026-09-19 交互收敛） =================
+   「设置」齿轮是常驻按钮，快捷面板窄窗下也要直接可见——
+   移植层在 ≤700px 时把所有 app-utility 收进"三个点"菜单，
+   而菜单已随交互调整移除，这里把齿轮解放出来。
+   工作台不受影响（is-list 的隐藏规则继续生效，设置入口在侧栏底部）。 */
+.pometodo-app.is-quick .window-actions .app-utility.app-utility,
+.pometodo-portal.is-quick .window-actions .app-utility.app-utility {
+  display: inline-grid !important;
+}
+
+/* 设置页自己就是设置入口，顶栏不再重复放齿轮。 */
+.pometodo-app.settings-root .window-actions .app-utility,
+.pometodo-portal.settings-root .window-actions .app-utility {
+  display: none !important;
+}
+
+
+/* ---- 窄容器下的卡片档位（与 4173 一致，按容器宽度） ----
+   原型在 ≤700 时只把胶囊文案换成短文案；备注、标题字号、按钮文字并不隐藏
+   （原型里那几条窄窗规则被后文覆盖，实际不生效）。 */
+@container app-shell (max-width: 700px) {
+  .pometodo-app .main-panel .task-card .pill-text-full {
+    display: none;
+  }
+
+  .pometodo-app .main-panel .task-card .pill-text-short {
+    display: inline;
+  }
+}
+
+/* ---- 主面板分栏：与 4173 一致用 flex，编辑栏固定 460px ----
+   （此前用 grid 分栏，窗口一窄两栏就叠在一起，出现工具栏压住表单的情况。） */
+.pometodo-app .main-surface {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pometodo-app .main-surface[data-editor-open="true"] {
+  flex-direction: row;
+}
+
+.pometodo-app .main-surface > .main-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
+.pometodo-app .main-surface[data-editor-open="true"] > .main-panel {
+  flex: 0 1 960px;
+}
+
+.pometodo-app :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel {
+  flex: 0 0 auto;
+  width: 460px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+
+/* ---- 拖动收窄过程中的抗挤压 ----
+   标题与工具栏在窄处会互相重叠，编辑栏固定 460 会把列表挤扁；
+   这里给标题留收缩能力、给编辑栏设一个下限比例，保证每一帧都不互相压住。 */
+.pometodo-app .main-panel .list-context {
+  min-width: 0;
+  /* 占满剩余宽度，让搜索与分类始终贴右侧、与列表卡片右对齐。 */
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.pometodo-app .main-panel .list-context strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .main-panel .toolbar-actions {
+  flex: 0 0 auto;
+}
+
+
+
+/* ---- 形态专属元素（重新补回，之前被误删） ----
+   新增按钮与横排状态导航只在快捷面板出现，避免拖动时两种形态的控件同时在场。 */
+.pometodo-app .main-panel .add-button {
+  display: none;
+}
+
+.pometodo-app.is-quick .main-panel .add-button {
+  display: inline-flex !important;
+  flex: 1 1 auto;
+}
+
+.pometodo-app.is-workbench .main-panel .add-button {
+  display: none !important;
+}
+
+.pometodo-app .narrow-status-nav {
+  display: none;
+}
+
+.pometodo-app.is-quick .narrow-status-nav {
+  display: block !important;
+}
+
+.pometodo-app.is-workbench .narrow-status-nav {
+  display: none !important;
+}
+
+/* 快捷面板的工具栏：搜索、分类保持紧凑，新增占满剩余宽度（与 4173 一致）。 */
+.pometodo-app.is-quick .main-panel .toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* 智能整理行在较窄的编辑栏里不要溢出：文字收缩，右侧键帽固定不被压。 */
+.pometodo-app .smart-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .smart-row-keys {
+  flex: 0 0 auto;
+  margin-left: 8px;
+}
+
+.pometodo-app .smart-row {
+  gap: 8px;
+}
+
+
+/* ---- 编辑栏优先变宽 ----
+   编辑任务时内容权重最高，列表可以让位：编辑栏随窗口变宽，
+   但永远不低于 460（原型值），宽窗口下最多到 620。 */
+.pometodo-app .main-surface[data-editor-open="true"] > .task-detail-panel {
+  flex: 0 0 auto;
+  width: clamp(460px, 42%, 620px);
+}
+
+.pometodo-app .main-surface[data-editor-open="true"] > .main-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- 编辑页：两种形态共用同一套组件 ----
+   这些控件在原型里被限定在快捷编辑页；工作台的完整编辑现在也用同一套，
+   所以取消形态限定，只由字段本身决定显示与否（快捷下隐藏来源与提醒）。 */
+.pometodo-app .task-textarea-wrap {
+  position: relative;
+}
+
+.pometodo-app .quick-task-input-actions {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.pometodo-app .quick-category-field {
+  position: relative;
+}
+
+/* 「来源」这类是「外层容器 + 内层输入」的结构，边框只属于外层。
+   内层 input 在**常态**下也要清掉边框与背景：移植层给它写了
+   border:0，但手写层给所有 input 加了 border-color（带 !important），
+   两层叠加就在框里又套了一个框，两条边线深浅也不一致。 */
+.pometodo-app .workspace .add-page .input-with-icon input,
+.pometodo-portal .workspace .add-page .input-with-icon input {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+/* 分类胶囊：悬停只换底色，高度固定不变。
+   之前悬停时它被撑成父容器那么高的圆胶囊（快捷面板里正常，编辑页里不正常）。 */
+.pometodo-app .quick-category-trigger,
+.pometodo-app .quick-category-trigger:hover,
+.pometodo-app .quick-category-trigger:focus-visible,
+.pometodo-app .quick-category-trigger[aria-expanded="true"] {
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  align-self: center !important;
+  border-radius: 999px !important;
+}
+
+.pometodo-app .quick-category-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  /* 未聚焦不铺底色，只有悬停才出现，避免和任务内容抢注意力。 */
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pometodo-app .quick-category-trigger:hover {
+  background: rgb(0 0 0 / 7%);
+  color: var(--text);
+}
+
+.pometodo-app .quick-category-label {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .quick-time-intent-switch {
+  flex: 0 0 auto;
+}
+
+.pometodo-app .quick-date-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pometodo-app .quick-date-tools .date-field,
+.pometodo-app .quick-date-control > .date-field {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+
+/* ---- 快捷面板的状态导航：与下方列表严格左对齐 ----
+   规则是「状态栏左侧与卡片左侧始终对齐、面板宽度按状态栏宽度定死」，
+   所以这里不做居中：导航保持内容宽度并从容器左内边距起步，
+   窗口宽度再由这一行的实测宽度反过来锁定（见 TodoPage 里的测量）。 */
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-nav {
+  width: max-content;
+  /* 关键：绝不被窗口宽度压缩。窗口宽度是照它算出来的，
+     如果它又能被窗口压扁，测量就会越量越窄，最后把最后一个状态裁掉。 */
+  min-width: max-content;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.pometodo-app.is-quick .main-panel .narrow-status-nav {
+  /* 面板宽度由用户拖动决定：状态项放不下时这一行自己横向滚动，
+     既不撑宽窗口，也不裁掉最后一项。 */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab {
+  flex: 0 0 auto;
+}
+
+/* 状态数字徽标：固定高度的 flex 盒，数字在色块里真正垂直居中。
+   原先是行内元素靠字体行盒撑起背景，墨迹位置跟着字体度量走，
+   数字在色块里肉眼可见地偏高（状态栏与状态菜单都受影响）。 */
+.pometodo-app .status-count.status-count,
+.pometodo-portal .status-count.status-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  line-height: 1 !important;
+}
+
+
+/* ---- 编辑页排版收敛：减少成行的“噪点” ---- */
+
+/* 编辑页标题与左侧「今日有 N 项待办」共用同一套标题变量（--title-size / --title-weight），
+   这里只把它们排到同一行：动作按钮在左，标题紧跟其后。 */
+.pometodo-app .add-page .editor-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.pometodo-app .add-page .editor-header > h1 {
+  margin: 0;
+}
+
+.pometodo-app .editor-header-action-row {
+  justify-content: flex-start;
+  min-height: 34px;
+}
+
+/* 备注输入框比任务内容矮，视觉焦点留在任务内容上。 */
+.pometodo-app .editor-note-input {
+  min-height: 46px;
+  height: 46px;
+}
+
+/* 来源与接收时间并排一行，提醒紧随其后，减少整块高度。 */
+.pometodo-app .editor-inline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+
+
+/* ---- 日期区：与 4173 完全同构 ----
+   原型把这一区写成 flex 一行（快捷日期在左、日历在右，用 order 排序），
+   但那套规则限定在快捷编辑页；完整编辑同样要用，所以这里按 .add-page 再声明一次。 */
+.pometodo-app .add-page .quick-date-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.pometodo-app .add-page .quick-date-control > .quick-date-tools {
+  order: 1;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+}
+
+.pometodo-app .add-page .quick-date-control > .date-field {
+  order: 2;
+  flex: 0 0 auto;
+  min-width: 32px;
+}
+
+/* ---- 完整编辑页：与左侧列表对齐、控件尺寸统一 ---- */
+
+/* 工作台内嵌编辑栏：标题与左侧「今日有 N 项待办」用同一套字号、字重、行高，
+   并把顶部留白压到同一条水平线上（左侧列表工具栏的顶部留白就是 9px）。 */
+.pometodo-app .add-page.mode-page {
+  padding-top: 0;
+}
+
+.pometodo-app .add-page .editor-header {
+  align-items: center;
+  min-height: 40px;
+  /* 编辑栏顶边由 --editor-top 决定，实测比左侧列表工具栏高 17px；
+     这里把它抵掉，标题才和「今日有 N 项待办」落在同一条水平线上。 */
+  padding-top: 0;
+  margin-top: -7px;
+  margin-bottom: 22px;
+}
+
+.pometodo-app .add-page .editor-header > h1 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  margin: 0;
+}
+
+/* 交付日期与提醒的控件同高同字号，保证同一行内视觉一致。 */
+.pometodo-app .add-page .quick-time-intent-switch,
+.pometodo-app .add-page .quick-date-tools .quick-date-icon,
+.pometodo-app .add-page .quick-date-shortcuts .date-chip {
+  height: 32px;
+  font-size: 13px;
+}
+
+.pometodo-app .add-page .quick-time-intent-switch {
+  padding-inline: 12px;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip {
+  padding-inline: 12px;
+}
+
+.pometodo-app .add-page .quick-date-tools .quick-date-icon {
+  width: 32px;
+}
+
+
+/* ---- 审美统一：下拉箭头、快捷项配色、顶部标题 ---- */
+
+/* 来源输入框：与其它输入框同高，箭头是线条图标，不再是系统默认的实心三角。 */
+.pometodo-app .source-input {
+  position: relative;
+}
+
+.pometodo-app .source-input input {
+  padding-right: 36px;
+}
+
+.pometodo-app .source-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.pometodo-app .source-toggle:hover {
+  background: var(--card-hover-bg);
+  color: var(--text);
+}
+
+/* 来源候选菜单与分类菜单同一套外观。 */
+.pometodo-app .source-field .quick-category-menu {
+  width: 100%;
+}
+
+/* 附件缩略图里的真实图片：必须被裁进 68×68 的缩略图格子里，
+   否则会按原图尺寸撑开整块区域（原型只有占位图形，没有真实 img）。 */
+.pometodo-app .attachment-thumb-image img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+  display: block;
+}
+
+.pometodo-app .attachment-thumb-image {
+  overflow: hidden;
+}
+
+/* ================= 编辑页「做减法」收敛（2026-09-16） =================
+   作者此轮的要求：顶部只留纯文字的取消与保存；标题与工作台标题同字号字重、
+   无背景无边线；保存按钮直接复用主页「新增任务」那一套（字号、字重、hover 全部一致）；
+   交付时间与提醒不再套圆角灰边线容器；日期与提醒的快捷项属于同一类，字体颜色必须一致；
+   提醒标签与「记录交付时间」同款并排在快捷项前面，五个快捷项排成一行。 */
+
+/* 1+2. 顶部工具栏：取消是纯文字次级出口，标题与工作台标题完全同级。 */
+.pometodo-app .quick-task-toolbar {
+  align-items: center;
+  gap: 10px;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:hover,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+/* 3. 保存动作与主页「新增任务」按钮同源：同样的字号字重、同样的主色与 hover。
+   还没改动任何内容时，它是一个不可点击的状态标签——淡蓝底、黑字，只当标题用。 */
+.pometodo-app .quick-task-toolbar .quick-toolbar-action {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+/* 未改动时，它同时是这一页的标题：与「取消」同一套描边样式，不抢焦点。 */
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-placeholder {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-ready {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-ready:hover,
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-ready:focus-visible {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+/* 4. 交付时间与提醒：撤掉原型套在外面的圆角灰边线容器，只留标签、快捷项和右端图标。 */
+.pometodo-app .add-page .quick-date-control,
+.pometodo-app .add-page.quick-editor .quick-date-control {
+  min-height: 0;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 5. 日期与提醒的快捷项统一成同一类：同样的字体、颜色、尺寸，始终一行排布。 */
+.pometodo-app .add-page .quick-date-shortcuts {
+  flex-wrap: nowrap;
+  /* 快捷项之间留出间距：挤成一排会连成"一团色块"，反而比分开的独立按钮更抢眼。
+     拉开之后每个按钮各自成立，视觉权重才真的低于上面两个入口。 */
+  gap: 6px;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip {
+  /* 快捷面板窗口宽度跟着状态栏走，比常规窗口窄：日期按钮要能收缩，
+     否则「+7天」会被右边缘截断（用户实测）。宽窗下仍按内容排布。 */
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip.is-active {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* 日期与提醒属于同一类快捷标签，未选中的颜色和字重保持完全一致；
+   提醒在没有交付日期时只是点不动，不改变文字颜色。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip:disabled {
+  opacity: 1;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* 6. 日期行的时间类型标签：纯文字，不用底色，视觉权重让给任务内容本身。 */
+.pometodo-app .add-page .quick-date-tools .quick-date-label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pometodo-app .add-page .quick-date-tools .quick-date-label:hover {
+  color: var(--text);
+}
+
+/* 日期行右端：日历与提醒两个图标并排，间距和快捷项一致。 */
+/* 提醒弹窗里的"提前"区块：和"时间"那一行同一套对齐 ——
+   标签固定宽度，后面的控件从同一条竖线开始，整块才看起来整齐。 */
+.pometodo-app .date-dialog-section,
+.pometodo-portal .date-dialog-section,
+.pometodo-app .date-dialog-row,
+.pometodo-portal .date-dialog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pometodo-app .date-dialog-label,
+.pometodo-portal .date-dialog-label {
+  /* 左移 14px，与底部"不设提醒"按钮里的文字起点对齐（按钮自带那个内边距）。 */
+  margin-left: 14px !important;
+  flex: 0 0 auto;
+  min-width: 34px;
+}
+
+/* 提醒被"稍后"改过时，弹窗里说明这次真正会响的是几点：
+   面板里显示的是用户设的那条规则，顺延只是一次性的，两者不同必须讲出来。 */
+.pometodo-app .date-dialog-note,
+.pometodo-portal .date-dialog-note {
+  margin: 8px 0 0;
+  /* 与"时间"那一行的标签、底部「不设提醒」的文字起点同一条竖线（都是 14px）。 */
+  padding-left: 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pometodo-app .date-dialog-section .date-dialog-chips,
+.pometodo-portal .date-dialog-section .date-dialog-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* "今天"只用一个蓝色小点表示：数字本身保持和其它日期一样的颜色，
+   也不再加蓝色边框——框会让人以为它已经被选中了。 */
+.pometodo-app .mini-calendar-day.is-today,
+.pometodo-portal .mini-calendar-day.is-today {
+  position: relative;
+  border-color: transparent !important;
+  color: var(--text-secondary) !important;
+  background: transparent !important;
+}
+
+/* 所有日期都留出底部这点空间，数字才会在同一水平线上；只有今天显示点。
+   点贴着格子底，和数字之间留出间距——之前贴在数字下面，看着像粘在一起。 */
+.pometodo-app .mini-calendar-day,
+.pometodo-portal .mini-calendar-day {
+  padding-bottom: 5px;
+}
+
+.pometodo-app .mini-calendar-day.is-today::after,
+.pometodo-portal .mini-calendar-day.is-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+/* 选中的那一天仍然整块实心（那是"你选的日子"），优先级高于"今天"的点。 */
+.pometodo-app .mini-calendar-day.is-selected,
+.pometodo-portal .mini-calendar-day.is-selected {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+
+.pometodo-app .mini-calendar-day.is-selected::after,
+.pometodo-portal .mini-calendar-day.is-selected::after {
+  background: var(--accent-contrast);
+  bottom: 4px;
+}
+
+/* "时间"后面的两个下拉拉长到和下方快捷项同样的左右边界：等分可用宽度。 */
+.pometodo-app .date-dialog-time-row .date-time,
+.pometodo-portal .date-dialog-time-row .date-time {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pometodo-app .date-dialog-time-row .date-time .mini-select,
+.pometodo-portal .date-dialog-time-row .date-time .mini-select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 弹窗按钮里的文字：中文在固定行高的居中里视觉会偏下 1px。 */
+.pometodo-app .date-clear-button,
+.pometodo-portal .date-clear-button,
+.pometodo-app .date-done-button,
+.pometodo-portal .date-done-button {
+  line-height: 1;
+}
+
+/* 缩略图里的真实图片要**铺满**那个圆角方块（object-fit: cover），
+   否则图片按原始尺寸缩在中间，看着像个"小胶囊"。
+   需要贴满时不能留着骨架线的 10px 内边距——用 .has-image 类判断（不用 :has()，
+   它在当前 WebView 里不可靠）。 */
+.pometodo-app .attachment-thumb-image.has-image,
+.pometodo-portal .attachment-thumb-image.has-image {
+  display: block;
+  padding: 0;
+  /* 留白用极浅底色衬托，外框仍然是整齐的方块。 */
+  background: var(--surface-soft);
+}
+
+.pometodo-app .attachment-thumb-image.has-image > img,
+.pometodo-portal .attachment-thumb-image.has-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  /* 完整显示整张图，不裁切：这是工作附件（报价单、图纸、截图），
+     用户要辨认内容，裁掉边缘可能正好裁掉关键信息。
+     外框保持统一大小，所以整行缩略图仍然对齐。 */
+  object-fit: contain;
+}
+
+/* ---- 文件类附件（PDF、表格、压缩包…）：一行一个，靠名字认 ----
+   图片用缩略图（看内容），文件用这一行（图标 + 文件名 + 大小）。 */
+.pometodo-app .attachment-entry .attachment-files {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.pometodo-app .attachment-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.pometodo-app .attachment-file-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pometodo-app .attachment-file-icon,
+.pometodo-portal .attachment-file-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* 类型色系与原型一致：常见办公格式一眼能认出来。
+   两套前缀都要写——卡片上的附件浮层是挂 body 的 portal，吃不到 .pometodo-app 底下的规则，
+   少写一行就会变成"编辑表单里彩色、浮层里灰掉"。 */
+.pometodo-app .attachment-file-icon.kind-word,
+.pometodo-portal .attachment-file-icon.kind-word { color: #2b579a; }
+.pometodo-app .attachment-file-icon.kind-excel,
+.pometodo-portal .attachment-file-icon.kind-excel { color: #217346; }
+.pometodo-app .attachment-file-icon.kind-slide,
+.pometodo-portal .attachment-file-icon.kind-slide { color: #d24726; }
+.pometodo-app .attachment-file-icon.kind-pdf,
+.pometodo-portal .attachment-file-icon.kind-pdf { color: #d93025; }
+.pometodo-app .attachment-file-icon.kind-archive,
+.pometodo-portal .attachment-file-icon.kind-archive { color: #b8860b; }
+.pometodo-app .attachment-file-icon.kind-md,
+.pometodo-portal .attachment-file-icon.kind-md { color: #4b5563; }
+.pometodo-app .attachment-file-icon.kind-code,
+.pometodo-portal .attachment-file-icon.kind-code { color: #0f766e; }
+.pometodo-app .attachment-file-icon.kind-design,
+.pometodo-portal .attachment-file-icon.kind-design { color: #7c3aed; }
+.pometodo-app .attachment-file-icon.kind-media,
+.pometodo-portal .attachment-file-icon.kind-media { color: #0891b2; }
+
+.pometodo-app .attachment-file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 13px;
+  display: flex;
+}
+
+/* 主体可裁、扩展名钉住：长名掐断后仍然认得出是 .pdf 还是 .txt，
+   掐的位置与卡片附件浮层一致，同一个文件不会在两处断在不同地方。 */
+.pometodo-app .attachment-file-base {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .attachment-file-ext {
+  flex: none;
+  white-space: nowrap;
+}
+
+.pometodo-app .attachment-file-size {
+  flex: none;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.pometodo-app .attachment-file-remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+
+.pometodo-app .attachment-file:hover .attachment-file-remove {
+  opacity: 1;
+}
+
+.pometodo-app .attachment-file-remove:hover {
+  color: var(--danger);
+}
+
+/* 提醒按钮是"图标 + 文字"：图标固定 32px，带文字时按内容变宽，
+   保持和其它快捷按钮同一高度与圆角。外观（底色／描边／文字色）由上面
+   快捷日期那一组规则统一管，这里只管横向布局。 */
+.pometodo-app .add-page .quick-date-icon.is-reminder,
+.pometodo-portal .add-page .quick-date-icon.is-reminder {
+  /* 原型里图标按钮是 inline-grid（单列），一旦带上文字就会上下堆叠；
+     这里明确改成横排，图标在前、文字在后。 */
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pometodo-app .add-page .quick-date-icon.is-reminder > span,
+.pometodo-portal .add-page .quick-date-icon.is-reminder > span {
+  font-size: 13px;
+}
+
+/* ── 字段间距：一处定义，所有字段共用 ─────────────────────────────────
+   编辑页里每个字段的结构都是「.form-label-row（标题行）+ 内容块」，
+   标题到内容的间距只由这里给：**标题行下边距，内容块一律不加 margin-top**。
+
+   以前不统一，是因为结构本身就乱：只有「任务内容」和「交付时间」的标题包在
+   .form-label-row 里，「来源」「备注」「附件」是裸标题；再加上原型给好几个内容块
+   （.quick-date-tools、.quick-date-control、.attachment-entry …）各写了一份 margin-top，
+   和标题行的下边距叠起来就出现 8 / 16 / 24 三种间距。
+   现在标题结构统一、间距收口到这一处，新增字段只要照这个结构写就自动对齐。
+
+   数值 3px：作者先觉得统一到 8px"略大"、6px、4px，最后定为 3px。
+   这里是唯一可调的地方，以后觉得紧或松都只改这一个值。 */
+.pometodo-app .add-page .form-label-row,
+.pometodo-portal .add-page .form-label-row {
+  margin-bottom: 3px !important;
+}
+
+/* 字段块之间的间距：原型里本来就只有一处定义（`.form-grid` 的 row-gap 17px），
+   这里统一收窄到 12px。上面那条 margin-top 是"智能整理行 → 第一个字段"的距离，
+   它也是字段间的节奏，一起收，整列才匀。 */
+.pometodo-app .add-page .form-grid,
+.pometodo-portal .add-page .form-grid {
+  row-gap: 12px !important;
+  margin-top: 12px !important;
+}
+
+.pometodo-app .add-page .task-textarea-wrap,
+.pometodo-app .add-page .source-input,
+.pometodo-app .add-page .editor-note-input,
+.pometodo-app .add-page .quick-date-control,
+.pometodo-app .add-page .quick-date-tools,
+.pometodo-app .add-page .attachment-entry,
+.pometodo-portal .add-page .task-textarea-wrap,
+.pometodo-portal .add-page .source-input,
+.pometodo-portal .add-page .editor-note-input,
+.pometodo-portal .add-page .quick-date-control,
+.pometodo-portal .add-page .quick-date-tools,
+.pometodo-portal .add-page .attachment-entry {
+  margin-top: 0 !important;
+}
+
+/* 字段标题右侧的小切换图标（只在工作台出现）。它比标题文字还轻：
+   切换字段是偶发动作，不该抢标题的注意力。 */
+.pometodo-app .add-page .form-label-switch,
+.pometodo-portal .add-page .form-label-switch {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pometodo-app .add-page .form-label-switch:hover,
+.pometodo-portal .add-page .form-label-switch:hover {
+  background: var(--surface-soft);
+  color: var(--accent);
+}
+
+/* 附件框里的提示文案：右侧的"选择文件"按钮已经去掉，整块区域可点，
+   所以这份文案要自己承担"这里能操作"的信号，用次级文字色而不是更淡的占位色。 */
+.pometodo-app .add-page .attachment-entry-copy,
+.pometodo-portal .add-page .attachment-entry-copy {
+  color: var(--text-secondary);
+}
+
+/* 附件框内容居中：图标 + 文案作为一整句居中显示。
+   右侧原来挂着一个"选择文件"按钮，把这一行撑成"左说明右按钮"，
+   现在没有那个按钮了，居中才是它该有的样子。 */
+.pometodo-app .add-page .attachment-entry-row,
+.pometodo-portal .add-page .attachment-entry-row {
+  justify-content: center !important;
+}
+
+/* 快捷日期／日历／提醒：点击是"立即生效"，不做颜色渐变。
+   作者反馈点下去是一点一点变蓝、手感发黏——这几个是即点即得的小按钮，
+   视觉必须跟手；0.15s 的过渡在这里只会让人觉得慢。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip,
+.pometodo-portal .add-page .quick-date-shortcuts .date-chip,
+.pometodo-app .add-page .quick-date-control .quick-date-icon,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon {
+  transition: none !important;
+}
+
+/* 这一组的悬停：只对"还没选中"的按钮加深一档灰。
+   本文件在构建产物里排在移植层 workspace.css 之前，同权重下会输给它，
+   所以这里必须靠 :not(...) 把权重提到 7，才能压过移植层那条
+   `.date-chip:hover:not(:disabled)`（权重 6）——正是它把选中态的蓝底盖成了灰底，
+   让人感觉"点下去先出现 hover、才切换成选中态"。
+   已选中的不在这里处理，交给下面那条选中态规则。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active),
+.pometodo-portal .add-page .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active),
+.pometodo-app .add-page .quick-date-control .quick-date-icon:hover:not(.is-selected),
+.pometodo-portal .add-page .quick-date-control .quick-date-icon:hover:not(.is-selected) {
+  background: rgb(0 0 0 / 8%) !important;
+  color: var(--text) !important;
+}
+
+/* 带图标的标题横排对齐（没有图标的标题不受影响）。 */
+.pometodo-app .add-page .form-label:has(> .form-label-switch),
+.pometodo-portal .add-page .form-label:has(> .form-label-switch) {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 两个图标都可能带选中底色，贴在一起两块底会连成一片。
+   8px 让它们各自独立成"一颗按钮"，又仍属同一组。
+   注意层级：.date-field 是 .quick-date-control 的直接子元素，
+   原型里那条 `.quick-date-tools .date-field` 其实一直没命中。 */
+.pometodo-app .add-page .quick-date-control > .date-field,
+.pometodo-app .add-page .date-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 7. 原型给快捷编辑页顶部按钮补过一块灰底（.is-quick > .quick-editor 那条），
+   它的选择器比上面一组更深，所以这里按同样深度重新声明，确保顶部只留文字。 */
+/* 返回箭头保留边框，只去掉背景。 */
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action {
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+/* 未改动时保持"状态标签"的外观（淡蓝底、黑字），不能变成灰色提示。 */
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-placeholder,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action:disabled {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action:not(:disabled):hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action:not(:disabled):focus-visible {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-ready {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-ready:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-ready:focus-visible {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--accent-contrast);
+}
+
+/* 标题在原型里是居中容器，这里按左对齐的内容宽度排布，与工作台标题同基线。 */
+.pometodo-app.is-quick > .quick-editor .quick-task-toolbar .quick-toolbar-title {
+  display: block;
+  flex: 0 1 auto;
+  height: auto;
+  justify-content: flex-start;
+}
+
+/* ---- 快捷面板的列表密度：一屏尽量多看到几条待办 ----
+   只压垂直方向的留白（padding-block / margin-block / line-height），
+   左右内边距和状态色条的位置保持不动，避免破坏已有的左对齐关系。 */
+.pometodo-app.is-quick .main-panel .task-list {
+  padding-block: 2px 18px;
+}
+
+/* 快捷面板卡片间距（2026-10-06 作者要求适度压缩：小屏一屏多看几张卡，但不为压缩而压缩）。
+   字号一律不动，只收行高与空隙：卡片间 8→6、客户名行高 19→17、标题 22→21、备注 19→18、
+   文字到角标 7→3（角标行本身留有 2px 余量）、分组标题上方 22→14、导航到首卡 9→6。
+   对照图实测：4 张卡总高 540→495px。 */
+.pometodo-app.is-quick .main-panel .task-card {
+  margin-bottom: 6px;
+}
+
+.pometodo-app.is-quick .main-panel .task-card-content {
+  padding-block: 12px 10px;
+}
+
+.pometodo-app.is-quick .main-panel .task-meta {
+  line-height: 17px;
+}
+
+.pometodo-app.is-quick .main-panel .task-card h2 {
+  margin-block: 4px 3px;
+  line-height: 22px;
+}
+
+.pometodo-app.is-quick .main-panel .task-note {
+  line-height: 18px;
+}
+
+.pometodo-app.is-quick .main-panel .task-bottom-row {
+  margin-top: 3px;
+  min-height: 26px;
+}
+
+.pometodo-app.is-quick .main-panel .task-group + .task-group {
+  margin-top: 8px;
+}
+
+.pometodo-app.is-quick .main-panel .narrow-status-nav {
+  margin-bottom: 6px;
+}
+
+.pometodo-app.is-quick .main-panel .task-actions {
+  min-height: 28px;
+}
+
+
+/* ---- 智能整理行降权：与下方附件行同一套中性配色 ----
+   原型给这一行加了淡蓝底和淡蓝边，视觉权重比内容还高；改成和附件一样的
+   白底 + 常规边框，Ctrl / V 键帽也换成与「交付时间」同款的灰底灰字。 */
+.pometodo-app .smart-row {
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .smart-row:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface-soft) !important;
+  color: var(--text);
+}
+
+.pometodo-app .smart-row .smart-row-icon {
+  color: var(--text-muted);
+}
+
+.pometodo-app .smart-row-keys .shortcut-key {
+  border: 0;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+}
+
+/* 识别成功（「已完成整理」）跟主题强调色走，失败仍用红提示，不参与上面的降权。 */
+.pometodo-app .smart-row.is-on {
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent);
+}
+
+.pometodo-app .smart-row.is-on :is(.smart-row-icon, .smart-row-text) { color: var(--accent); }
+
+.pometodo-app .smart-row.is-on .smart-row-keys .shortcut-key {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.pometodo-app .smart-row.is-error {
+  border-color: color-mix(in srgb, var(--danger) 34%, transparent) !important;
+  background: var(--surface) !important;
+  color: var(--danger);
+}
+
+/* ---- 日期区改成「标题 + 一行快捷项」 ----
+   标题与「任务内容」「附件」同级；它后面的小图标同样能切换开始/交付。 */
+/* 标题与「任务内容」「附件」同一套字号字重。 */
+.pometodo-app .add-page .form-label-row .form-label.is-switchable {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.pometodo-app .add-page .form-label-row .form-label.is-switchable:hover {
+  color: var(--text);
+}
+
+.pometodo-app .add-page .form-label-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pometodo-app .add-page .form-label-toggle:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+/* 标题行：字段名在左，精细操作（具体日期、提醒）靠右；下一行只留等宽的快捷值。 */
+.pometodo-app .add-page .form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.pometodo-app .add-page .form-label-row .date-field {
+  margin-left: auto;
+}
+
+/* 快捷日期项：工作台的编辑栏更宽，给一点间距；快捷面板宽度跟着状态栏走，保持紧凑。 */
+.pometodo-app.is-workbench .add-page .quick-date-shortcuts {
+  gap: 6px;
+}
+
+/* 工作台里左侧栏已经有分类筛选，工具栏上再来一个是同一功能的第二个入口，删掉。 */
+.pometodo-app.is-workbench .main-panel .category-filter-wrap {
+  display: none !important;
+}
+
+/* 编辑栏的工具栏不再往下推内容：右侧第一块内容（开启智能整理）
+   与左侧第一条分组（已逾期）落在同一水平线上。 */
+.pometodo-app .task-detail-panel .quick-task-toolbar,
+.pometodo-app .inline-editor .quick-task-toolbar {
+  margin-bottom: 0 !important;
+}
+
+/* 编辑栏工具栏在原型规则里被压成了 block，"取消"只能贴顶；
+   恢复成 flex 后它才在自己的行里垂直居中，和左侧标题同一条水平线。 */
+.pometodo-app .task-detail-panel .quick-task-toolbar,
+.pometodo-app .inline-editor .quick-task-toolbar {
+  display: flex !important;
+}
+
+/* 筛选按钮上的"清除"：平时不出现，鼠标移到按钮上才淡入（和浏览器标签页的关闭同理）。
+   这样按钮平时是干净的"漏斗 + 分类名"，不会多出一颗看不出是什么的灰点；
+   鼠标落到 × 上时，再给它一层圆底作为"点这里能清除"的反馈。 */
+.pometodo-app .category-filter-wrap .tool-button .filter-clear,
+.pometodo-portal .category-filter-wrap .tool-button .filter-clear {
+  /* 原型里有一条 `.has-category span { display: inline }` 会把这个定位容器压成 inline，
+     那样宽高和居中都不生效，图标就不再是"一颗可点的叉"。这里明确拿回来。 */
+  display: inline-grid !important;
+  position: relative;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+/* 叉自己画：两条 1.5px 的斜线交叉。不依赖图标组件，渲染稳定。 */
+.pometodo-app .category-filter-wrap .tool-button .filter-clear::before,
+.pometodo-app .category-filter-wrap .tool-button .filter-clear::after,
+.pometodo-portal .category-filter-wrap .tool-button .filter-clear::before,
+.pometodo-portal .category-filter-wrap .tool-button .filter-clear::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.pometodo-app .category-filter-wrap .tool-button .filter-clear::before,
+.pometodo-portal .category-filter-wrap .tool-button .filter-clear::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.pometodo-app .category-filter-wrap .tool-button .filter-clear::after,
+.pometodo-portal .category-filter-wrap .tool-button .filter-clear::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.pometodo-app .category-filter-wrap .tool-button:hover .filter-clear,
+.pometodo-portal .category-filter-wrap .tool-button:hover .filter-clear,
+.pometodo-app .category-filter-wrap .filter-clear:focus-visible,
+.pometodo-portal .category-filter-wrap .filter-clear:focus-visible {
+  opacity: 1;
+}
+
+.pometodo-app .category-filter-wrap .filter-clear:hover,
+.pometodo-portal .category-filter-wrap .filter-clear:hover {
+  background: rgb(0 0 0 / 8%);
+  color: var(--text);
+}
+
+/* 分组头（已逾期 / 进行中 …）：结构标识，不是一条可点的卡片。
+   原型的灰底 + 圆角让它比卡片还抢眼，列表里一眼看到的是这条灰带。
+   改成安静的中灰小字——颜色的用量应该和信息的紧急度成正比：
+   真正要立刻处理的是卡片上那枚"逾期 N 天"胶囊，分组名不该跟它抢注意力。 */
+.pometodo-app .main-panel .group-header,
+.pometodo-portal .main-panel .group-header {
+  min-height: auto;
+  margin: 0 0 8px;
+  /* 左对齐、贴着卡片左边缘：和卡片内容同在一条视觉线上。
+     原型把日期分组做成居中，同一列表里"已逾期"靠左、日期居中，这才是
+     "和整体调性不统一"的根源。 */
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100%;
+  padding: 0 2px !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  /* 中文最小 13px：再小在 Windows 上会发虚。原型里被别的规则压到 12.5px。 */
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+/* 可折叠的分组头：常态和静态分组长得一样（无底色、无边框、无阴影），
+   悬停时不铺灰底——只把文字和右侧箭头加深一点，这就是"能点"的全部提示。
+   灰底会让它变成"一条可点的按钮"，和卡片的调性冲突。 */
+.pometodo-app .main-panel .group-header.is-collapsible,
+.pometodo-portal .main-panel .group-header.is-collapsible,
+.pometodo-app .main-panel .group-header.is-collapsible:hover,
+.pometodo-portal .main-panel .group-header.is-collapsible:hover {
+  background: transparent !important;
+}
+
+.pometodo-app .main-panel .group-header.is-collapsible:hover,
+.pometodo-portal .main-panel .group-header.is-collapsible:hover {
+  color: var(--text-secondary);
+}
+
+.pometodo-app .main-panel .group-header.is-collapsible svg,
+.pometodo-portal .main-panel .group-header.is-collapsible svg {
+  color: var(--text-faint);
+  transition: color 150ms ease;
+}
+
+.pometodo-app .main-panel .group-header.is-collapsible:hover svg,
+.pometodo-portal .main-panel .group-header.is-collapsible:hover svg {
+  color: var(--text-secondary);
+}
+
+/* 分组头 = 标题 —— 淡线 —— 条数。
+   条数靠右对齐：多个分组时它们落在同一列，扫视时能直接比较各组的量。
+   中间那条线（原型里本来就有 .group-line，只是被隐藏了）负责把两端连起来，
+   避免出现"文字飘在一大片空白里"的观感。 */
+.pometodo-app .main-panel .group-header .group-count,
+.pometodo-portal .main-panel .group-header .group-count {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.pometodo-app .main-panel .group-header .group-line,
+.pometodo-portal .main-panel .group-header .group-line {
+  display: block;
+  flex: 1 1 auto;
+  align-self: center;
+  height: 1px;
+  min-width: 12px;
+  margin: 0 12px 0 10px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+/* 分组之间留出间隔，分组头则紧贴它标识的那组卡片（上松下紧仍成立，
+   但上方不需要那么大——22px 时分组头上方的留白比它到卡片的距离多太多）。 */
+.pometodo-app .main-panel .task-group + .task-group,
+.pometodo-portal .main-panel .task-group + .task-group {
+  margin-top: 14px;
+}
+
+/* 分组名的语义色圆点：比原型小一档（6px），只在有语义时着色，
+   其余保持浅灰——它的作用是"标记分组"，不是"发警告"。 */
+.pometodo-app .main-panel .group-header .group-dot,
+.pometodo-portal .main-panel .group-header .group-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  /* 和下方卡片的语义色条对齐：那是列表里所有内容的视觉起点，
+     分组标记落在同一条线上，整块内容才不会显得"歪"。
+
+     这个值是**按运行时实测定的，不是推算的**。临时探针读出的是一行 DOM 事实：
+       分组头左边缘 26.0、实际生效的内边距 2px（不是原型里写的 18px）
+       卡片左边缘 26.0、色条中心 = 卡片左 + 13.5 = 39.5
+     两者起点相同，于是圆点左边缘应为 39.5 − 3（半径）= 36.5，
+     margin-left = 36.5 − 26 − 2 = 8.5px。
+     先前按"分组头内边距 18px"推算，而那个值并没有真正生效，
+     结果把圆点推到了卡片左边——这就是为什么必须实测。 */
+  margin-left: 8.5px;
+  margin-right: 4px;
+  background: var(--text-faint);
+}
+
+.pometodo-app .main-panel .group-header .group-dot.tone-overdue,
+.pometodo-portal .main-panel .group-header .group-dot.tone-overdue {
+  background: var(--danger);
+}
+
+.pometodo-app .main-panel .group-header .group-dot.tone-urgent,
+.pometodo-portal .main-panel .group-header .group-dot.tone-urgent {
+  background: var(--warning);
+}
+
+/* "进行中"保持业务蓝，和可换色的交互强调色独立。 */
+.pometodo-app .main-panel .group-header .group-dot.tone-progressing,
+.pometodo-portal .main-panel .group-header .group-dot.tone-progressing {
+  background: var(--status-accent);
+}
+
+/* 工具栏的分工：标题区吃剩余空间（长标题自己截断），动作区固定宽度靠右。
+   原型把两者反过来了——标题按内容占位、动作区去撑剩余空间，
+   于是搜索框被顶在标题旁边，而不是贴着右边缘。 */
+.pometodo-app.is-workbench .main-panel .list-context {
+  flex: 1 1 auto !important;
+}
+
+.pometodo-app.is-workbench .main-panel .toolbar-actions {
+  flex: 0 0 auto !important;
+}
+
+/* 日期弹窗底部两个按钮：主次可以不同，但**高度必须一致**，
+   否则并排时一高一低，整块都显得不平整。 */
+.pometodo-app .date-clear-button,
+.pometodo-portal .date-clear-button,
+.pometodo-app .date-done-button,
+.pometodo-portal .date-done-button {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* "交付时间"这个标签同时是一个可点的开关（点它就在交付/开始之间切换）。
+   给它常驻的活跃底色（淡蓝底 + 主色文字），尺寸与同一行右侧的日历／提醒图标对齐——
+   这样它一眼就是"按钮"，而不是一行说明文字。 */
+/* 原型里还有更具体的规则会给它设成灰色、并压掉内边距（实测 padding 只剩 2px 6px），
+   所以这里用同等具体度 + !important 明确拿回来：文字与图标都是主色，内边距给足。 */
+.pometodo-app .add-page .form-label-row .form-label.is-switchable,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label.is-switchable,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable,
+.pometodo-portal .add-page .form-section > .form-label-row > .form-label.is-switchable {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px !important;
+  border-radius: 8px;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* 交付时间不再按"有没有值"变色：它和"设置提醒"必须长得一样（作者要求），
+   而且字段几乎总是有值，蓝底等于常驻——反而把两个入口的层级说反了。 */
+
+.pometodo-app .add-page .form-label-row .form-label.is-switchable > span,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label.is-switchable > span,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable > span {
+  /* 文字与图标和"设置提醒"保持一致（次级灰）：之前这里单独设成主色，
+     所以按钮改了颜色、文字还一直是蓝的。 */
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+}
+
+.pometodo-app .add-page .form-label-row .form-label.is-switchable svg,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable svg {
+  color: var(--text-secondary) !important;
+}
+
+.pometodo-app .add-page .form-label-row .form-label.is-switchable:hover,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+
+/* 折叠箭头与"N 条"之间留一点距离，现在贴得太紧。 */
+.pometodo-app .main-panel .group-header.is-collapsible svg:last-child,
+.pometodo-portal .main-panel .group-header.is-collapsible svg:last-child {
+  margin-left: 10px;
+}
+
+/* 标题与搜索框的分工：搜索框宽度固定、标题让位。
+   标题超长（搜索词很长、或编辑栏打开后主区变窄）时截断成省略号，
+   而不是把两者挤在一起互相遮挡。悬停可看全文（title 属性由外层提供）。 */
+.pometodo-app .main-panel .list-context,
+.pometodo-portal .main-panel .list-context {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden;
+  padding-right: 8px;
+}
+
+.pometodo-app .main-panel .list-context > p,
+.pometodo-portal .main-panel .list-context > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.pometodo-app .main-panel .list-context strong,
+.pometodo-portal .main-panel .list-context strong {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 搜索命中的词：用主色的浅底而不是红色。
+   红色在这个产品里已经被"逾期"占用（唯一的克制红），再用到搜索命中会让两种语义打架；
+   浅底 + 保持原文字色，既能一眼看到命中位置，又不改变文字的层级和语义。 */
+.pometodo-app mark.search-hit,
+.pometodo-portal mark.search-hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* 来源、备注、附件三个框统一高度，视觉上落在同一条基线。
+   有附件时附件框要按缩略图自动变高，所以只约束"空附件框"。 */
+.pometodo-app .add-page .input-with-icon,
+.pometodo-app .add-page .editor-note-input,
+.pometodo-app .add-page .attachment-entry:not(.has-attachment) {
+  height: 46px;
+  min-height: 46px;
+}
+
+/* 空附件框里的文案要垂直居中：它是"纵向排列 + 内容靠上"的结构，
+   上一行留白比下一行多，所以文字看着发飘。 */
+.pometodo-app .add-page .attachment-entry:not(.has-attachment) {
+  justify-content: center !important;
+}
+
+/* 附件框里的提示文案降到"占位文字"的深度：它和输入框的占位文字是同一类信息
+   （都在说"这里还没内容"），原来的中灰在这张淡色页面上显得比内容还重。
+   右侧的"选择文件"仍是可点入口，靠它承担"这里能操作"的信号。 */
+.pometodo-app .add-page .attachment-entry-copy,
+.pometodo-portal .add-page .attachment-entry-copy {
+  color: var(--text-muted);
+}
+
+/* 图标选中态：淡蓝底 + 稍深的蓝字，与选中的快捷项同一套语言。 */
+.pometodo-app .add-page .quick-date-icon.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 工具栏在两种形态下都是「取消 + 占满剩余宽度的按钮」，与下方智能整理行同一档间距。 */
+.pometodo-app .quick-task-toolbar {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-action {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ================= 易读性基线：像微信那样靠「深浅」分级，不靠「线条」分级 =================
+   规则一 只有能输入、能拖入的容器才画边框；能点的元素不画框，
+         靠底色和文字深浅区分，hover / 选中时才给反馈。
+   规则二 中文正文与标签的最小字号从 13px 提到 14px（13px 的汉字在 Windows 上发虚）。
+   规则三 层级靠三层灰：正文最深、标题中灰、辅助最浅。 */
+
+/* 1. 能点的元素一律去掉边框 */
+.pometodo-app .quick-task-toolbar .quick-toolbar-back,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:hover,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:focus-visible,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:focus-visible {
+  border-color: transparent;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover {
+  background: var(--surface-soft);
+}
+
+/* 保存常驻：没有可保存内容时是灰底灰字的「不可用」按钮，形状与可用时完全一致，
+   填了内容原地变蓝，位置和尺寸都不跳。 */
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-placeholder,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-placeholder,
+.pometodo-app .quick-task-toolbar .quick-toolbar-action.is-placeholder:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-action.is-placeholder:hover {
+  border-color: transparent;
+  background: var(--disabled-surface);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+/* 智能整理横条：去掉描边，改成极浅底色（像系统提示条，不再和输入框抢线）。 */
+.pometodo-app .smart-row {
+  border-color: transparent !important;
+  background: var(--surface-soft) !important;
+}
+
+.pometodo-app .smart-row:hover {
+  border-color: transparent !important;
+  background: var(--card-hover-bg) !important;
+}
+
+/* 日期与提醒的快捷项、两个图标：无框，悬停给底色，选中给淡蓝底。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--surface-soft);
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip.is-active,
+.pometodo-app .add-page .quick-date-icon.is-selected {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pometodo-app .add-page .quick-date-icon {
+  border-color: transparent;
+}
+
+.pometodo-app .add-page .quick-date-icon:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+/* 2. 编辑页的标题、智能整理提示文字统一 14px。 */
+
+/* 快捷日期（今天／明天／后天／+3天／+7天）压到 13px。
+   作者实测反馈：它们的字看着比旁边的「交付时间」「设置提醒」还大，
+   而这两个是"入口"、快捷日期只是"取值"，权重不该反过来。
+   13px 与那两个按钮齐平，配合更淡的底色，整体退到次级。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip,
+.pometodo-app .quick-editor .quick-date-shortcuts .date-chip {
+  font-size: 13px;
+}
+
+.pometodo-app .smart-row-text {
+  font-size: 14px;
+}
+
+/* 3. 列表卡的层次：副信息提到 13px，正文保持最深色，靠深浅而不是字号大小分级。 */
+.pometodo-app .main-panel .task-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pometodo-app .main-panel .task-card h2 {
+  color: var(--text);
+}
+
+.pometodo-app .main-panel .task-note {
+  color: var(--text-secondary);
+}
+
+/* ================= 列表页视觉重心：按内容重要性分配权重 =================
+   主角只有一个——任务标题（最深色 + 中等字重，靠颜色不靠粗体）。
+   其余全部降权：角标去掉色块只留小图标和文字，来源次轻，日期最轻。
+   这是微信那套做法：昵称最深、摘要是灰的、时间最浅，色块只留给极小的未读点。 */
+
+/* 标题字号与行高；字重统一在文件后部「任务名半粗」那一处定。 */
+.pometodo-app .main-panel .task-card h2 {
+  font-size: 16px;
+  line-height: 23px;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+/* 来源与日期：整张卡里最轻的一层，来源比日期略深一点。 */
+.pometodo-app .main-panel .task-source {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.pometodo-app .main-panel .task-date {
+  color: var(--text-faint);
+}
+
+/* 备注：比标题浅一档，行高收一点，不与标题争主次。 */
+.pometodo-app .main-panel .task-note {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* ================= 字体与渲染约束 =================
+   系统字体采用常规与粗体，不靠文字描边模拟中间字重。
+   -webkit-font-smoothing 不能作为 Windows 清晰度修复依据；本机对照未见像素变化。
+   列表整层 mask 的合成影响由独立边缘渐变处理，整窗透明度仍遵守用户设置。 */
+
+/* 三层灰：主文字接近黑、次要中灰、提示浅灰。
+   muted 用于客户名、分组标题、计数等要读的小字，白底对比度需 ≥ 4.5:1，
+   #6e6e6e 为 5.1:1（原 #8c8c8c 只有 3.4:1，看着费眼）。faint 只留给占位提示。 */
+.pometodo-app,
+.pometodo-portal {
+  --text: #191919;
+  --text-secondary: #5f5f5f;
+  --text-muted: #6e6e6e;
+  --text-faint: #b0b0b0;
+}
+
+.pometodo-app .main-panel .task-card h2 {
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--text);
+}
+
+/* 角标：配色交还原型（danger=红、warning=黄、success=绿），这里只收尺寸与字重。
+   上一版把语义类名写成了 tone-*，导致所有角标都落到灰底，这次按真实类名放行。 */
+/* 2026-10-06 收小一档（作者：角标偏大）：高 22→20、字 12→11.5、图标 13→12、左右内边距 7→6。
+   当时 MiSans 11.5 与雅黑 12 观感相当；2026-10-09 换回系统雅黑后取 12，并用整数字号避免小字发虚。 */
+.pometodo-app .main-panel .due-pill {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* 图标不参与挤压：否则角标被压窄时是图标先缩成一个点，文字看似放得下，
+   「放不下才压缩」的判断会被骗过（2026-10-06 极窄面板实测日历图标消失、铃铛变成点）。 */
+.pometodo-app .main-panel .due-pill svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+
+/* 表单标题与快捷项：同样只用真实字重。 */
+.pometodo-app .form-section > .form-label,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* 1. 滚动条常驻预留：列表无论有没有滚动条，卡片右边缘都不再跳动，
+      始终与上方「新增」按钮的右边缘对齐。 */
+.pometodo-app .main-panel .task-list,
+.pometodo-app .settings-scroll {
+  scrollbar-gutter: stable;
+}
+
+/* 2. 状态栏文字提到 14px（中文的清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容是 16，导航是 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab-label,
+.pometodo-app .narrow-status-nav .status-tab {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强：底色明显一档，文字用最深色。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+.pometodo-app .narrow-status-nav .status-tab.is-active .status-count {
+  color: var(--text-secondary);
+}
+
+/* 4. 强调色由高饱和蓝换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+
+/* 3. 状态栏选中态：底色再淡一档；数字给一个淡蓝圆角底，文字用深一号的蓝。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent);
+}
+
+/* 数字角标：无论选中与否都保留同样的内边距与圆角，只换颜色，
+   否则选中时变宽会顶出内容边界（窗口宽度是按未选中状态测出来的）。
+   圆角用矩形圆角（6px），与卡片、按钮同一档，不用胶囊形。
+
+   默认给一层很淡的灰底：它是"计数"，没有底时数字像是浮在文字旁边，
+   和选中态的胶囊也接不上；hover 再深一档，让人看得出这一格能动。
+   选中态由下面权重更高的链式选择器接管（它带 .is-active，权重 7 对 4），
+   所以这里**不能**加 !important，否则会把选中态的蓝底一起盖掉。
+   名称与角标交给状态按钮的 flex 居中；数字交给18px角标的 flex 居中。
+   不按某次字号或缩放截图给二者单独加top位移，也不使用不对称的上下内边距。
+   （2026-10-06 试过「去底色、只留蓝字」，作者看后要求换回此样式。） */
+.pometodo-app .narrow-status-nav .status-tab .status-count,
+.pometodo-portal .narrow-status-nav .status-tab .status-count {
+  padding: 0 6px;
+  border-radius: 6px;
+  line-height: 1;
+  background: rgb(0 0 0 / 4%);
+}
+
+.pometodo-app .narrow-status-nav .status-tab:hover .status-count,
+.pometodo-portal .narrow-status-nav .status-tab:hover .status-count {
+  background: rgb(0 0 0 / 8%);
+}
+
+/* 选中态：底色与数字放在同一色系里（都是极淡的蓝），避免一深一浅互相打架；
+   用一条更深的链式选择器确保盖过原型里的灰底。字重在文件后部的选中态规则统一。 */
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab.is-active {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--accent);
+}
+
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab.is-active .status-count {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+/* 4. 工具栏图标颜色统一：搜索与分类用同一档次要文字色。 */
+.pometodo-app .main-panel .tool-button,
+.pometodo-app .main-panel .tool-button svg {
+  color: var(--text-secondary);
+}
+
+
+/* 2. 状态栏文字提到 14px（中文清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容 16、导航 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+/* 4. 强调色换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+/* 设置页的滚动条只占内容栏右侧的留白，不挤压内容；
+   左右留同样的内边距，内容区因此始终居中。 */
+
+/* ================= 通用纵向滚动容器（唯一一处定义，各页面共用） =================
+   凡是会纵向滚动的区域都走这一段：底部渐隐只在这里写一次。
+   新增可滚动页面时，把它的容器类加进这组选择器即可，不要另写一套。
+
+   滚动条**不在这里写**（2026-09-18 清理）：
+   全站只有一组 ::-webkit-scrollbar（4px + 常态 3% / 悬停 10%），由原型经
+   移植脚本统一提供。这里曾经写过 scrollbar-width: thin + scrollbar-color，
+   而只要 scrollbar-color 不是 auto，Chromium 就会忽略全部伪元素定制、
+   退回标准滚动条——于是"侧栏细、列表粗"，深浅主题下还各不相同，
+   与侧栏那套（原型里的同类写法）正是同一个病根。 */
+.pometodo-app .task-list-frame,
+.pometodo-app .overview-column-list,
+.pometodo-portal .overview-column-list,
+.pometodo-app .settings-scroll,
+.pometodo-app .add-page.quick-editor,
+.pometodo-app .task-detail-panel.inline-editor {
+  --scroll-fade: 44px;
+}
+
+.pometodo-app .overview-column-list,
+.pometodo-portal .overview-column-list,
+.pometodo-app .settings-scroll,
+.pometodo-app .add-page.quick-editor,
+.pometodo-app .task-detail-panel.inline-editor {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--scroll-fade-top, 0px), #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--scroll-fade-top, 0px), #000 calc(100% - var(--scroll-fade)), transparent);
+}
+
+/* 边缘渐隐单独绘制，避免整张任务列表（含文字）为 mask 进入离屏合成。
+   和内容处于同一面板内，继续遵守整窗透明度；不改变任务字号或字重。 */
+.pometodo-app .task-list-frame {
+  --scroll-fade-surface: var(--surface);
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pometodo-app.is-quick .task-list-frame {
+  --scroll-fade-surface: var(--panel-surface);
+}
+
+.pometodo-app .task-list-frame::before,
+.pometodo-app .task-list-frame::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+  content: "";
+}
+
+.pometodo-app .task-list-frame::before {
+  top: 0;
+  height: var(--scroll-fade-top, 0px);
+  background: linear-gradient(to bottom, var(--scroll-fade-surface), transparent);
+}
+
+.pometodo-app .task-list-frame::after {
+  bottom: 0;
+  height: var(--scroll-fade);
+  background: linear-gradient(to top, var(--scroll-fade-surface), transparent);
+}
+
+/* 编辑页底部内边距只有 22～40px，底部渐隐用 22px，滚到底时最后一块内容不被淡掉。 */
+.pometodo-app .add-page.quick-editor,
+.pometodo-app .task-detail-panel.inline-editor {
+  --scroll-fade: 22px;
+}
+
+/* 顶部渐隐（2026-10-06 作者要求与底部一致）：只在「已经往下滚」时出现，滚得越远越满，最多 44px。
+   --scroll-fade-top 由 scrollFade.ts 按真实滚动位置写到容器上（未写入时按 0px，即不渐隐）。
+   曾用 CSS 滚动驱动动画实现：容器变得不可滚动时时间线失效、渐隐卡在 44px 盖住首条卡片，已弃用。 */
+
+/* 4. 工具栏图标颜色统一：搜索与分类用同一档次要文字色。 */
+.pometodo-app .main-panel .tool-button,
+.pometodo-app .main-panel .tool-button svg {
+  color: var(--text-secondary);
+}
+
+
+/* 2. 状态栏文字提到 14px（中文清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容 16、导航 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+/* 4. 强调色换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+/* 设置页的滚动条只占内容栏右侧的留白，不挤压内容；
+   左右留同样的内边距，内容区因此始终居中。 */
+
+/* 这里原本还有第三份同样的容器规则：用 scrollbar-width: none !important
+   把滚动条彻底隐藏（当时的结论是"WebView2 上伪元素定制不可靠"，所以要自绘）。
+   那个结论后来被证伪——真正挡住定制的是 scrollbar-color，不是 WebView2。
+   自绘方案早已撤掉，这条 none 却留了下来，于是列表页与设置页**根本没有滚动条**，
+   而侧栏有——"同一条工作台，两种滚动条"就是这么来的。2026-09-18 删除。 */
+
+
+
+
+/* 4. 工具栏图标颜色统一：搜索与分类用同一档次要文字色。 */
+.pometodo-app .main-panel .tool-button,
+.pometodo-app .main-panel .tool-button svg {
+  color: var(--text-secondary);
+}
+
+
+/* 2. 状态栏文字提到 14px（中文清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容 16、导航 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+/* 4. 强调色换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+/* 设置页的滚动条只占内容栏右侧的留白，不挤压内容；
+   左右留同样的内边距，内容区因此始终居中。 */
+
+/* 这里原先还有第二份"通用纵向滚动容器"（用 auto !important 去压上面那份 thin），
+   与上面合并成一条后删除——同一件事写两遍、靠权重决胜，正是要清掉的形态。 */
+
+
+
+
+
+
+/* 4. 工具栏图标颜色统一：搜索与分类用同一档次要文字色。 */
+.pometodo-app .main-panel .tool-button,
+.pometodo-app .main-panel .tool-button svg {
+  color: var(--text-secondary);
+}
+
+
+/* 2. 状态栏文字提到 14px（中文清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容 16、导航 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+/* 4. 强调色换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+/* 设置页的滚动条只占内容栏右侧的留白，不挤压内容；
+   左右留同样的内边距，内容区因此始终居中。 */
+
+
+
+/* 4. 工具栏图标颜色统一：搜索与分类用同一档次要文字色。 */
+.pometodo-app .main-panel .tool-button,
+.pometodo-app .main-panel .tool-button svg {
+  color: var(--text-secondary);
+}
+
+
+/* 2. 状态栏文字提到 14px（中文清晰底线），与卡片标题 16px 形成
+      微信那样的层级比：内容 16、导航 14。不靠缩小内容来迁就导航。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 14px;
+}
+
+.pometodo-app .narrow-status-nav .status-count {
+  font-size: 12px;
+}
+
+/* 3. 状态栏选中态加强。 */
+.pometodo-app .narrow-status-nav .status-tab.is-active {
+  background: var(--interaction-selected, #e6e6e6);
+  color: var(--text);
+}
+
+/* 4. 强调色换成低饱和蓝，长时间看不刺眼。 */
+.pometodo-app,
+.pometodo-portal {
+  --accent: #3563b8;
+  --accent-hover: #2f58a5;
+  --accent-soft: #eaf0fa;
+  --accent-contrast: #ffffff;
+}
+
+/* 设置页的滚动条只占内容栏右侧的留白，不挤压内容；
+   左右留同样的内边距，内容区因此始终居中。 */
+
+
+
+
+/* 设置页：滚动容器铺满整个内容栏，滚动条因此和列表页一样贴住窗口右边缘。
+   内容宽度改用滚动容器的左右内边距控制（与列表页同一套 --content-gutter），
+   所以设置页卡片宽度与列表页卡片一致，也保持居中。 */
+.pometodo-app .settings-page {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.pometodo-app .settings-scroll {
+  padding: 2px var(--content-gutter, 18px) 18px;
+}
+
+@media (min-width: 1000px) {
+  .pometodo-app .settings-scroll {
+    padding-inline: max(var(--content-gutter, 18px), calc((100% - 1000px) / 2));
+  }
+}
+
+/* 设置页页头与内容区共用同一套左右内边距：
+   返回按钮的 hover 背景因此与下方卡片左对齐，而不是贴着窗口边。 */
+.pometodo-app .settings-page .narrow-head,
+.pometodo-app .settings-page .mode-header {
+  padding-inline: var(--content-gutter, 18px);
+}
+
+/* 卡片标题的字号与行高；字重由全局文字令牌确定。
+   2026-10-09 15→16：雅黑没有半粗，标题靠大一号压住来源与备注，不用粗体（整屏粗体太挤）。 */
+.pometodo-app .main-panel .task-card h2 {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+/* 状态栏字号再收一点点。 */
+.pometodo-app .narrow-status-nav .status-tab,
+.pometodo-app .narrow-status-nav .status-tab-label {
+  font-size: 13.5px;
+}
+
+/* 卡片首行（来源 + 日期）：字号收一点，颜色与备注那一行一致。 */
+.pometodo-app .main-panel .task-meta,
+.pometodo-app .main-panel .task-source,
+.pometodo-app .main-panel .task-date {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* 分组头条（如「已逾期 7 条」）：与卡片严格同宽，不再左右外扩；
+   字号与卡片首行一致。 */
+.pometodo-app .main-panel .task-group {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.pometodo-app .main-panel .group-header {
+  width: 100%;
+  min-height: 34px;
+  margin-inline: 0;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.pometodo-app .main-panel .group-header .group-count,
+.pometodo-app .main-panel .group-header:not(.is-collapsible) .group-count,
+.pometodo-app .main-panel .group-header.is-collapsible .group-count {
+  margin-right: 0;
+  font-size: 12.5px;
+}
+
+
+
+
+/* 卡片菜单：所有项严格左对齐——图标在同一条竖线上，文字起点也一致。
+   悬停/选中只换背景色，绝不改变内边距或外边距，否则那一项会整体挪位。 */
+.pometodo-app .task-menu-item,
+.pometodo-portal .task-menu-item {
+  justify-content: flex-start;
+  margin: 0 !important;
+}
+
+.pometodo-app .task-menu-item:hover,
+.pometodo-portal .task-menu-item:hover,
+.pometodo-app .task-menu-item.is-active,
+.pometodo-portal .task-menu-item.is-active {
+  margin: 0 !important;
+}
+
+.pometodo-app .task-menu-item > svg,
+.pometodo-portal .task-menu-item > svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.pometodo-app .task-menu-start-icon,
+.pometodo-portal .task-menu-start-icon {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+}
+.pometodo-app .task-menu-start-icon > svg,
+.pometodo-portal .task-menu-start-icon > svg {
+  display:block;
+  width:12px;
+  height:12px;
+}
+
+
+/* 工作台编辑栏：四周不要再留 margin。
+   那圈 margin 露出的是父容器底色，看上去就是"内容外还有一圈灰色"。
+   注意必须写 !important：原型那条规则带 [data-layout] 属性选择器，优先级更高，
+   不加就会被它压回去（之前的修改一直没生效就是这个原因）。 */
+.pometodo-app .workspace.has-detail > .inline-editor,
+.pometodo-app[data-layout] .workspace.has-detail > .inline-editor {
+  margin: 0 !important;
+  padding-top: 0;
+}
+
+/* 编辑页顶部的对齐待专门一轮定位：实测取消按钮比左侧标题低 15px，
+   但顶部留白到底由哪条规则生效还没确认（改 padding-top 反而更低），
+   这里不做猜测性改动，保持原型的留白值。 */
+
+/* 选中态只在工作台出现：快捷面板下点卡片只是为了查看或编辑，
+   不需要"选中"这个中间状态，蓝底蓝边反而像出了错。 */
+.pometodo-app.is-quick .main-panel .task-card.is-selected {
+  border-color: var(--border);
+  background: var(--card-surface);
+}
+
+/* ================= 表单标题统一（任务内容 / 交付时间 / 附件） =================
+   这三个标题走的是两条不同的选择器路径（普通静态标题 vs 可点击的切换标题），
+   一旦某一边被原型的规则压住，字号就会不一致。这里用最高优先级把三条路径
+   一次性写死，并且连按钮内部的 span 一起覆盖，避免继承差异。 */
+.pometodo-app .add-page .form-section > .form-label,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable > span {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  color: var(--text-secondary);
+}
+
+/* ================= 左上角的返回 / 取消按钮：全站共用一套 =================
+   基准取自设置页的「← 返回」（原型 .narrow-back）：34px 高、8px 内边距、
+   9px 圆角、15px 字号、无边框；悬停只换一层浅底与更深的文字。
+   所有页面的左上角按钮都走这一条，不再各写一套。 */
+.pometodo-app .quick-toolbar-back,
+.pometodo-app .narrow-back,
+.pometodo-app .editor-back,
+.pometodo-app .sidebar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--text-secondary);
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pometodo-app .quick-toolbar-back > span,
+.pometodo-app .narrow-back > span,
+.pometodo-app .editor-back > span {
+  white-space: nowrap;
+}
+
+.pometodo-app .quick-toolbar-back:hover,
+.pometodo-app .narrow-back:hover,
+.pometodo-app .editor-back:hover,
+.pometodo-app .sidebar-back:hover {
+  background: var(--card-hover-bg) !important;
+  color: var(--text);
+}
+
+
+/* 内容块：白底 + 圆角，四周留出灰边，层级一眼可辨。 */
+.pometodo-app .main-panel,
+.pometodo-app .inline-editor,
+.pometodo-app .mode-page {
+}
+
+/* ================= 覆盖原型里优先级更高的那两条规则 =================
+   原型有：
+     .pometodo-app.is-quick > .quick-editor .quick-toolbar-back            （优先级 4）
+     .pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover ...  （优先级 7）
+   它们会把按钮的背景、圆角、hover 全部改回"灰底方块"。
+   这里用同深度选择器 + !important 正面覆盖，确保全站按钮样式真正统一。 */
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:focus-visible,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:hover,
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:focus-visible {
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  min-height: 34px !important;
+  height: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+}
+
+.pometodo-app .quick-task-toolbar .quick-toolbar-back:hover,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back:hover {
+  background: var(--card-hover-bg) !important;
+  color: var(--text) !important;
+}
+
+
+/* 主面板是「容器」这一层，用 --panel-surface。
+   深色下它与 --surface 是两个不同的值（#121212 / #1e1e1e）：
+   卡片、输入框用的都是 --surface，容器必须更深，它们才会浮起来。
+   浅色下两者都是白色，所以这个区分只影响深色主题。 */
+/* 主面板是「容器」这一层，用 --panel-surface。
+   深色下它与 --surface 是两个不同的值（#121212 / #1e1e1e）：
+   卡片、输入框用的都是 --surface，容器必须更深，它们才会浮起来。
+   浅色下两者都是白色，所以这个区分只影响深色主题。
+   ⚠ 权重必须够高：移植层对同一个选择器也写了 background: var(--surface) !important，
+   而手写层在产物里排在它前面，权重平手就是它赢。 */
+.pometodo-app .main-panel.main-panel,
+.pometodo-portal .main-panel.main-panel {
+  background: var(--panel-surface) !important;
+}
+
+/* ================= 整站只有两个颜色（只在顶层定义一次） =================
+   一、灰：定义在 .pometodo-app 上，整个窗口（含顶部标题栏、侧栏、四周留白）都用它。
+   二、白：只有内容块是白的——任务列表面板、编辑栏、设置里的卡片。
+   其它容器（顶部栏、工作区、页面、滚动区）一律透明：
+   它们各自设色就会出现"两种灰"，顶部栏与内容区的颜色就对不上了。 */
+.pometodo-app {
+  background: var(--frame-bg, var(--surface-soft)) !important;
+}
+
+.pometodo-app .app-topbar,
+.pometodo-app .workspace,
+.pometodo-app .workspace-page,
+.pometodo-app .main-surface,
+.pometodo-app .wide-sidebar,
+.pometodo-app .sidebar-inner,
+.pometodo-app .mode-page,
+.pometodo-app .settings-scroll,
+.pometodo-app .settings-page {
+  background: transparent !important;
+}
+
+/* 白色与圆角只在最外层设一次，内部两个模块（列表、新增/编辑）都不再设色与圆角。
+
+   快捷面板：主面板就是那块白圆角。
+   工作台：整块工作区是一块白圆角，列表与编辑栏是它内部的两个模块，
+           各自透明、无圆角——否则就会出现"白色大矩形里套两个小色块、
+           圆角和直角混着"的杂乱感。 */
+.pometodo-app.is-quick .main-panel.main-panel,
+.pometodo-portal.is-quick .main-panel.main-panel {
+  /* 快捷面板的容器与工作台的是同一个角色，圆角与底色都保持一致。
+     深色下必须是 --panel-surface，否则卡片和它同色、看不出卡片。
+     同样用重复类名提权，压过移植层的 --surface。 */
+  background: var(--panel-surface) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+.pometodo-app.is-workbench .main-panel,
+.pometodo-app.is-workbench .inline-editor:not(:where(.workspace-editor-overlay-panel)),
+.pometodo-app.is-workbench .task-detail-panel:not(:where(.workspace-editor-overlay-panel)) {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.pometodo-app .add-page .quick-task-toolbar,
+.pometodo-app .quick-editor .quick-task-toolbar {
+  padding-top: 0 !important;
+  margin-top: -4px !important;
+}
+
+/* 工具栏固定高度与垂直居中：有没有保存按钮都不改变高度，
+   否则编辑页（多一个保存按钮）会比新增页高，顶部就错开了。 */
+.pometodo-app .quick-task-toolbar {
+  min-height: 40px;
+  align-items: center;
+}
+
+/* 顶部栏不设背景：它和窗口底共用同一个灰（灰只在 .pometodo-app 定义一次）。 */
+.pometodo-app .app-topbar {
+  background: transparent !important;
+}
+
+/* 快捷面板下的新增/编辑页：它自己就是那块白圆角容器，
+   与工作台的内容区是同一个角色，所以这里也要给白。 */
+.pometodo-app.is-quick .mode-page.add-page.add-page,
+.pometodo-app .quick-editor.quick-editor {
+  background: var(--panel-surface) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+/* 返回 / 取消按钮距容器顶部的间距：与设置页的「← 返回」完全一致（20px），
+   快捷与工作台两处共用这一条，切换形态时按钮位置不变。 */
+.pometodo-app .add-page .quick-task-toolbar,
+.pometodo-app .quick-editor .quick-task-toolbar {
+  margin-top: 0 !important;
+  padding-top: 20px !important;
+}
+
+/* ================= 只允许存在一个白色容器 =================
+   工作台：白色只加在内容区 .main-surface 上（带圆角），
+           侧栏、工作区外壳、页面容器全部透明，直接透出 body 的灰。
+   快捷面板：白色加在主面板上。
+   之前给 .workspace / .workspace-page 也加过白，于是圆角白块外面又套了一层
+   方角白块，看上去就是"白色容器背后还有一个白色容器"。 */
+.pometodo-app .workspace,
+.pometodo-app .workspace-page,
+.pometodo-app .wide-sidebar,
+.pometodo-app .sidebar-inner,
+.pometodo-app .main-surface,
+.pometodo-app .inline-editor:not(:where(.workspace-editor-overlay-panel)),
+.pometodo-app .task-detail-panel:not(:where(.workspace-editor-overlay-panel)) {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* 白色圆角容器：**主页与设置页共用这一处定义**。
+   主页（工作台）用的容器是 `.main-surface`；设置页的右栏容器是 `.settings-scroll`。
+   两者角色相同（都是"右侧一整块白色圆角面板"），所以并列在同一条规则里——
+   白、圆角只在这里写一次，以后改一处两页同时生效，不会再出现"两套白对不齐"。
+   边距不写在这里：主页的间距由外层撑开，设置页另有自己的窄缝，属于各自的布局。 */
+.pometodo-app.is-workbench .main-surface,
+.pometodo-app.settings-root .main-surface {
+  background: var(--surface) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+/* 留白与位置由共用容器决定，这里不再单独补 margin。 */
+
+.pometodo-app.is-quick .main-panel {
+  background: var(--surface) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+/* ================= 白容器之外的所有层：无背景、无边框 =================
+   列表页此前能看到一个"直角 + 带边框"的矩形，说明白容器外面还压着一层
+   带边框的容器；新增/编辑页没有这一层，所以它是干净的。
+   这里把外层容器（工作区外壳、页面、主表面）的边框与背景一律清掉，
+   白只由 .main-panel（快捷）/ .main-surface（工作台）提供。 */
+.pometodo-app .workspace,
+.pometodo-app .workspace-page,
+.pometodo-app .main-surface,
+.pometodo-app .mode-page,
+.pometodo-app .main-panel {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.pometodo-app .workspace,
+.pometodo-app .workspace-page,
+.pometodo-app .main-surface,
+.pometodo-app .mode-page {
+  background: transparent !important;
+}
+
+.pometodo-app.is-quick .main-panel {
+  background: var(--surface) !important;
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+}
+
+/* ================= 编辑页这一组文字：统一字号与颜色 =================
+   字号以「选择文件」为准（12px）；「任务内容 / 交付时间 / 附件」三个标题
+   与输入框右下角的分类名用同一个灰色。 */
+
+.pometodo-app .add-page .form-section > .form-label,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable > span,
+.pometodo-app .add-page .quick-category-label,
+.pometodo-app .add-page .quick-category-field,
+.pometodo-app .add-page .attachment-entry-action {
+  font-size: 12px !important;
+}
+
+.pometodo-app .add-page .form-section > .form-label,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label,
+.pometodo-app .add-page .form-label-row .form-label.is-switchable,
+.pometodo-app .add-page .quick-category-label {
+  color: var(--text-secondary) !important;
+}
+
+/* 「任务内容」在代码里用的是裸 <label>（没有 form-label 类），
+   所以之前所有针对 .form-label 的规则都匹配不到它——这就是它字号与
+   另外两个标题不一致的原因。这里把 label 一并纳入同一组规则。 */
+.pometodo-app .add-page .form-label-row > label,
+.pometodo-app .add-page .form-section > .form-label-row > label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  color: var(--text-secondary) !important;
+}
+
+/* ================= 形态切换不带任何动画 =================
+   原型内置了一整套切换动效，切换时它们同时播放，看起来就是"闪几下"：
+     .workspace 的 grid-template-columns 过渡（0.22s，侧栏列宽）
+     编辑栏的 editor-slide-in 滑入动画（240ms）
+     编辑栏出现时列表面板的 flex-basis 过渡（240ms）
+     data-mode-transition 系列的侧栏淡出与位移
+   桌面应用里形态是显式动作切换的（点 logo），这些过渡只会造成视觉噪音。
+   这里统一关掉——一处生效，四种切换方向都不再闪。 */
+.pometodo-app .workspace,
+.pometodo-app .main-surface,
+.pometodo-app :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel,
+.pometodo-app .main-surface:has(> .task-detail-panel) > .main-panel,
+.pometodo-app .wide-sidebar,
+.pometodo-app .workspace > .wide-sidebar,
+.pometodo-app .quick-editor,
+.pometodo-app[data-mode-transition] .workspace,
+.pometodo-app[data-mode-transition] .workspace > .wide-sidebar,
+.pometodo-app[data-mode-transition="leaving"] .workspace,
+.pometodo-app[data-mode-transition="settling"] .workspace {
+  transition: none !important;
+  animation: none !important;
+}
+
+
+/* 形态切换的几十毫秒里把内容藏起来。
+   窗口尺寸是通过进程间通信设置的、需要时间生效，而 React 已按新形态渲染完毕，
+   「内容已换、窗口未换」的中间帧就是看到的闪动。藏起来即可，稳定后立刻显示。 */
+.pometodo-app.is-mode-switching .workspace,
+.pometodo-app.is-mode-switching .quick-editor,
+.pometodo-app.is-mode-switching .main-surface {
+  visibility: hidden;
+}
+
+/* ================= 两栏工具栏同一条基线（结构性对齐） =================
+   编辑栏顶部留白已与左侧列表面板统一（都是 22px），这里让工具栏高度也一致
+   （列表工具栏 98px）。两栏的工具栏因此上下沿完全重合，
+   右侧第一块内容（开启智能整理）自然和左侧第一条分组（已逾期）齐平，
+   不需要再用实测数值硬凑 margin。
+   必须限定 is-workbench：后两个选择器本来没有形态限定，
+   快捷面板的编辑页（.quick-editor 直挂在应用根下）也会命中，
+   40px 的按钮被垂直居中进 98px 的工具栏，比列表页的「新增」低出一截。 */
+.pometodo-app.is-workbench .main-surface .quick-task-toolbar,
+.pometodo-app.is-workbench .inline-editor .quick-task-toolbar,
+.pometodo-app.is-workbench .quick-editor > .quick-task-toolbar,
+.pometodo-app.is-workbench .add-page > .quick-task-toolbar {
+  height: 98px !important;
+  min-height: 98px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  align-items: center !important;
+}
+
+/* Ctrl / V 键帽：给一个略深于整条底色的圆角矩形，克制、不抢眼。 */
+.pometodo-app .smart-row-keys .shortcut-key {
+  background: rgb(0 0 0 / 7%) !important;
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+
+/* 日期快捷项（今天/明天/后天/+3天/+7天）：加一层极淡的底，让它们看起来像可点的按钮。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip {
+  background: rgb(0 0 0 / 4%) !important;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip:hover:not(:disabled) {
+  background: rgb(0 0 0 / 8%) !important;
+}
+
+.pometodo-app .add-page .quick-date-shortcuts .date-chip.is-active {
+  background: var(--accent-soft) !important;
+}
+
+/* 日期行里所有元素在同一水平线上垂直居中：
+   快捷项、右端的日历与时钟图标，中心点对齐。 */
+.pometodo-app .add-page .quick-date-control,
+.pometodo-app .add-page .quick-date-tools,
+.pometodo-app .add-page .quick-date-tools .date-field {
+  align-items: center !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon,
+.pometodo-app .add-page .quick-date-control .date-chip,
+.pometodo-app .add-page .quick-date-control .form-label,
+.pometodo-app .add-page .quick-date-control .form-label-toggle {
+  align-self: center !important;
+  line-height: 1 !important;
+}
+
+.pometodo-app .add-page .quick-date-icon svg,
+.pometodo-app .add-page .form-label-toggle svg {
+  display: block;
+}
+
+/* 「交付时间」是可点击的切换入口：给它和快捷项一致的 hover 背景，
+   让用户知道它也能点（之前只有文字变色，几乎看不出来）。 */
+.pometodo-app .add-page .form-label-row .form-label.is-switchable {
+  padding: 2px 6px !important;
+  border-radius: 6px;
+}
+
+/* 快捷日期这一行是**一整组平级的快捷操作**：今天／明天／后天／+3天／+7天、
+   精确选日期（日历图标）、设置提醒。所以它们用完全一样的外观——
+   浅灰底、无描边、同高同圆角同字号，谁都不比谁更突出。
+   以前日历和提醒是"白底描边按钮"、快捷日期是"灰底"，混在两行里看着是两组东西。
+   本块必须写在下面 is-selected（已设置变蓝）之前，同权重下后者才能盖住它。 */
+.pometodo-app .add-page .quick-date-control .quick-date-icon,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon {
+  border: 1px solid transparent !important;
+  background: var(--surface-soft) !important;
+  color: var(--text-secondary) !important;
+  /* 与快捷日期同一档：中文在 line-height:1 的 flex 居中里视觉偏下 1px。 */
+  padding-bottom: 1px !important;
+}
+
+/* 这一组按钮的悬停也统一：比常态深一档的灰，和快捷日期完全一致。 */
+.pometodo-app .add-page .quick-date-control .quick-date-icon:hover,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon:hover {
+  background: rgb(0 0 0 / 8%) !important;
+  color: var(--text) !important;
+}
+
+/* 交付时间与提醒：**同一种外观，不随状态变色**。
+   状态交给文字表达（提醒按钮直接显示具体时间、日期由下方快捷项的高亮表示），
+   按钮本身恒定是"描边 + 次级文字"——少用颜色，两个入口才不会一个蓝一个灰。
+   中文在 line-height:1 的 flex 居中里视觉会偏下 1px，补回来。 */
+.pometodo-app .add-page .form-label-row .form-label.is-switchable,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label.is-switchable,
+.pometodo-portal .add-page .form-section > .form-label-row > .form-label.is-switchable {
+  /* 边框用和输入框同一档的实度：--border 在白底上几乎看不见，
+     控件就失去了"可以点"的暗示。 */
+  border: 1px solid var(--control-border, #d6d6d6) !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary) !important;
+  padding-bottom: 1px !important;
+}
+
+/* 已经设好值的两个按钮变成浅蓝底 + 蓝字。
+   作者实测反馈：明明选了交付日期、明明设了提醒，按钮还是灰的，扫一眼看不出来。
+   之前为了"两个入口颜色一致"把选中态一起压掉了，那是拿掉了最重要的一个信号。
+   底色不能用 --accent-soft（#edf2fe）：它在白底上几乎等于白色，
+   真机上就是这个原因让人以为"没变蓝"。这里用 accent 20% 混白，一眼能看出来，
+   又不会深到和「保存」主按钮抢注意力。
+   必须写在上面那条基础态之后：两者特异性相同，同权重下后写者生效。 */
+.pometodo-app .add-page .quick-date-icon.is-selected,
+.pometodo-portal .add-page .quick-date-icon.is-selected,
+.pometodo-app .quick-editor .quick-date-icon.is-selected,
+.pometodo-portal .quick-editor .quick-date-icon.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+  color: var(--accent) !important;
+}
+
+/* 快捷日期（今天／明天…）：它是"取值"，层级要低于上面两个"入口"。
+   高度保持不变（点击面积不缩水），只把原来那层实心灰底去掉、
+   换成更淡的底——视觉后退一步，但一样清楚可点。 */
+.pometodo-app .add-page .quick-date-shortcuts .date-chip,
+.pometodo-portal .add-page .quick-date-shortcuts .date-chip {
+  border-color: transparent !important;
+  background: var(--surface-soft) !important;
+  color: var(--text-secondary) !important;
+  padding-bottom: 1px;
+}
+
+/* 「交付时间／开始时间」切换按钮的悬停：边框加深一档。
+   （提醒已归到快捷日期那一组，外观和悬停都由上面那组规则统一管。） */
+.pometodo-app .add-page .form-label-row .form-label.is-switchable:hover,
+.pometodo-portal .add-page .form-label-row .form-label.is-switchable:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+}
+
+/* 已设值的两个入口悬停时保持蓝调，不掉回灰底（必须写在上一条之后）。 */
+.pometodo-app .add-page .quick-date-icon.is-selected:hover,
+.pometodo-portal .add-page .quick-date-icon.is-selected:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 28%, var(--surface)) !important;
+  color: var(--accent) !important;
+}
+
+/* 选中的快捷日期（今天／明天／+3天…）用同一档蓝。
+   原型和移植层都写的是 --accent-soft（#edf2fe），在白底上等于没变色，
+   于是"日期选了没反应"和"按钮没变蓝"其实是同一个原因。
+
+   **权重必须压过移植层那条 `.date-chip:hover:not(:disabled)`（权重 6）**：
+   本文件在产物里排在移植层之前，同权重时后写的移植层会赢；而那条 hover
+   没有排除"已选中"，所以鼠标停在选中的按钮上时，它的灰底会盖掉这里的蓝底——
+   作者看到的就是"点下去只要不移开鼠标，就不是蓝底蓝字"。
+   这里把作用域写到 `.quick-date-tools > .quick-date-shortcuts`、再加 :not(:disabled)，
+   权重到 7，无论悬停还是聚焦都稳得住。 */
+.pometodo-app .add-page .quick-date-tools .quick-date-shortcuts .date-chip.is-active:not(:disabled),
+.pometodo-portal .add-page .quick-date-tools .quick-date-shortcuts .date-chip.is-active:not(:disabled),
+.pometodo-app .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip.is-active:not(:disabled),
+.pometodo-portal .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip.is-active:not(:disabled),
+.pometodo-app .date-chip.is-active:not(:disabled),
+.pometodo-portal .date-chip.is-active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+  color: var(--accent) !important;
+}
+
+.pometodo-app .add-page .quick-date-icon.is-selected:not(:disabled),
+.pometodo-portal .add-page .quick-date-icon.is-selected:not(:disabled),
+.pometodo-app .quick-editor .quick-date-icon.is-selected:not(:disabled),
+.pometodo-portal .quick-editor .quick-date-icon.is-selected:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+  color: var(--accent) !important;
+}
+
+/* 悬停只有一种反馈（边框加深 + 极浅底色），两个入口共用。 */
+
+/* logo 的 tooltip 缺一个尖角：其它图标的 tooltip 是 .sidebar-tooltip，
+   靠它的 :before 画那个 45° 小方块；而 logo 这条是纯 CSS 伪元素做的，
+   只写了气泡本身（::after），所以看起来不像同一套。
+   这里补上，位置对齐气泡左边缘（气泡在按钮右侧 10px 处）。 */
+.pometodo-app .app-topbar .mode-switch-button[data-tooltip]::before,
+.pometodo-portal .app-topbar .mode-switch-button[data-tooltip]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 7px);
+  z-index: 60;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 1px;
+  background: #202020;
+  transform: rotate(45deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+
+.pometodo-app .app-topbar .mode-switch-button[data-tooltip]:hover::before,
+.pometodo-portal .app-topbar .mode-switch-button[data-tooltip]:hover::before,
+.pometodo-app .app-topbar .mode-switch-button[data-tooltip]:focus-visible::before,
+.pometodo-portal .app-topbar .mode-switch-button[data-tooltip]:focus-visible::before {
+  opacity: 1;
+}
+
+/* 输入框边框加深：之前太浅，输入区看上去"发虚"。
+   输入类控件单独用一档更实的边框色，与微信输入框的观感一致。 */
+.pometodo-app input,
+.pometodo-app textarea,
+.pometodo-app select,
+.pometodo-app .source-input input,
+.pometodo-app .task-textarea-wrap,
+.pometodo-app .editor-note-input,
+.pometodo-app .attachment-entry {
+  border-color: var(--control-border, #d6d6d6) !important;
+}
+
+.pometodo-app input:hover,
+.pometodo-app textarea:hover,
+.pometodo-app .task-textarea-wrap:hover,
+.pometodo-app .attachment-entry:hover {
+  border-color: var(--control-border, #c4c4c4) !important;
+}
+
+/* 聚焦反馈：细边框 + 一圈很淡的光晕，并且**只画一层**。
+   表单里有两类输入：
+     · 带外层容器的（任务内容 .task-textarea-wrap、来源 .input-with-icon）—— 边框在容器上；
+     · 自带边框的（备注、搜索框）—— 边框在元素自己身上。
+   两类都只让"承载边框的那一层"负责聚焦反馈，内层输入不再另画一遍，
+   否则内外各画一次就成了"套娃边框"。浏览器默认的主题色实线轮廓也在这里关掉。 */
+/* ① 自带边框的输入（任务内容 textarea 圆角 9px、备注）：聚焦画在它自己身上 */
+.pometodo-app .add-page .task-textarea-wrap textarea:focus,
+.pometodo-app .add-page .editor-note-input:focus,
+.pometodo-portal .add-page .task-textarea-wrap textarea:focus,
+.pometodo-portal .add-page .editor-note-input:focus {
+  outline: none !important;
+  border-color: color-mix(in srgb, var(--accent) 42%, #d6d6d6) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent) !important;
+}
+
+/* ② 边框长在外层容器上的（来源）：聚焦画在容器这一层。
+   它内部的 input 只负责取值与定位，永远不画框——否则内外各画一次就是"套娃"。 */
+.pometodo-app .add-page .input-with-icon:focus-within,
+.pometodo-portal .add-page .input-with-icon:focus-within {
+  outline: none !important;
+  border-color: color-mix(in srgb, var(--accent) 42%, #d6d6d6) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent) !important;
+}
+
+.pometodo-app .add-page .input-with-icon input:focus,
+.pometodo-portal .add-page .input-with-icon input:focus {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ③ 任务内容的外层容器本身没有边框，聚焦时也不要给它画：
+   它是直角的，一画就变成"外直角 + 内圆角"的双层框。 */
+.pometodo-app .add-page .task-textarea-wrap:focus-within,
+.pometodo-portal .add-page .task-textarea-wrap:focus-within {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ④ 上面这套只管住了新增/编辑页。移植层还给**所有**输入框同时画了三层蓝：
+   2px 纯蓝 outline（#1f5df2）+ 纯蓝边框 + 蓝色光晕，聚焦时像被蓝胶带缠了一圈。
+   侧栏就地改名、状态/分类管理这些"看着就是一行普通文字"的地方尤其刺眼，
+   所以整站拉平到同一档：只留一层很淡的描边 + 极浅光晕，蓝框交给按钮
+   （button:focus-visible，键盘导航需要它）。 */
+.pometodo-app input:focus-visible,
+.pometodo-app textarea:focus-visible,
+.pometodo-app select:focus-visible,
+.pometodo-portal input:focus-visible,
+.pometodo-portal textarea:focus-visible,
+.pometodo-portal select:focus-visible {
+  outline: none !important;
+}
+
+.pometodo-app input:focus,
+.pometodo-app textarea:focus,
+.pometodo-app select:focus,
+.pometodo-portal input:focus,
+.pometodo-portal textarea:focus,
+.pometodo-portal select:focus {
+  border-color: color-mix(in srgb, var(--accent) 42%, #d6d6d6) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent) !important;
+}
+
+/* 例外：搜索框的输入框嵌在自己的外框里，上面那圈蓝光会在外框里再套一个蓝框（作者 10-06 要求去掉）。
+   输入框本身不画框；聚焦状态由外框加深一档中性灰表达，键盘用户仍看得出焦点在哪。 */
+.pometodo-app .search-input-shell input:focus,
+.pometodo-portal .search-input-shell input:focus {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.pometodo-app .main-panel .search-input-shell:focus-within,
+.pometodo-portal .main-panel .search-input-shell:focus-within {
+  border-color: var(--border-strong);
+}
+
+/* 带图标的输入容器（来源等）与输入框同档，避免两者并排时一深一浅。 */
+.pometodo-app .input-with-icon:focus-within,
+.pometodo-portal .input-with-icon:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 42%, #d6d6d6) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent) !important;
+}
+
+/* 侧栏就地改名的输入框：移植层给它常驻了一圈高饱和蓝（不聚焦也是蓝的），
+   比旁边十几条都抢眼，看着像出了错。改成和普通条目同一层浅灰描边。 */
+.pometodo-app .sidebar-navigation .sidebar-category-rename,
+.pometodo-app .sidebar-navigation .sidebar-category-rename:focus {
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* 输入区右下角的分类按钮是"触发入口"，不是输入框，不能有边框。 */
+.pometodo-app .quick-category-trigger,
+.pometodo-app .quick-task-category-field .quick-category-trigger {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.pometodo-app .quick-category-trigger:hover {
+  background: rgb(0 0 0 / 6%) !important;
+}
+
+/* 雅黑只有常规与粗体两档，不用描边假装中间字重（Windows 上描边会叠出重影）。
+   选中的那一格直接用粗体；每格先按粗体宽度占位（隐藏的粗体副本撑宽），切换时文字不左右跳。 */
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab.is-active,
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab.is-active .status-tab-label {
+  font-weight: var(--weight-semibold) !important;
+}
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab-label {
+  display: inline-flex;
+  flex-direction: column;
+}
+.pometodo-app.is-quick .main-panel .narrow-status-nav .status-tab-label::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+  user-select: none;
+}
+
+.pometodo-app .main-panel .task-card h2 {
+  font-weight: var(--text-task-weight) !important;
+}
+
+/* 取消按钮自身高度压回 34px，与设置页的「← 返回」完全一致（两者都在同一个统一规则里）。
+   工具栏那一行仍是 70px —— 行高负责"和左侧对齐"，按钮高负责"它自己长什么样"，
+   两者互不冲突，所以"取消像返回"和"工作台对齐"可以同时满足。 */
+.pometodo-app .quick-task-toolbar .quick-toolbar-back,
+.pometodo-app.is-quick > .quick-editor .quick-toolbar-back,
+.pometodo-app .add-page .quick-task-toolbar .quick-toolbar-back {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  align-self: center !important;
+  padding: 0 8px !important;
+}
+
+/* 设置页右栏**不再自己设底色**：它现在挂的是主页那同一个白色容器（`.main-surface`），
+   白与圆角由共用规则提供。这里原先那条 `--surface-soft` 是"设置页自己一套底色"的遗留，
+   和共用规则权重相同、位置在后，一直把白盖成灰——这就是"怎么改都是灰的"的根源。
+   `.settings-root` 那层保持不透明即可（避免下层任务列表透出来）。 */
+
+/* 设置页的**根容器**是覆盖在主界面之上的那一层，背景必须不透明。
+   之前只给内层的 .mode-page 设了背景，根容器仍是透明的，
+   所以下面的任务列表与状态栏会透出来，两套界面叠在同一帧（就是看到的重叠）。 */
+.pometodo-app.settings-root,
+.pometodo-app.settings-root.settings-root {
+  background: var(--frame-bg, var(--surface-soft)) !important;
+}
+
+/* ================= 覆盖层：主界面与设置页不能同时渲染 =================
+   AppShell 用 hidden 属性隐藏主界面（pome-page），但 hidden 只是一个属性，
+   会被任何 display 规则覆盖——我们的布局样式正是这样把它失效了，
+   于是进入设置页时两套界面同时存在于布局里，看起来就是内容重叠。
+   这里让 hidden 恢复它本来的作用。 */
+.pome-page[hidden],
+[hidden] {
+  display: none !important;
+}
+
+/* 两个页面左上角的按钮（编辑页「取消」、设置页「返回」）用同一套顶部留白，
+   避免一个高一个低。 */
+.pometodo-app .settings-page .narrow-head,
+.pometodo-app .add-page .quick-task-toolbar,
+.pometodo-app .quick-editor .quick-task-toolbar {
+  padding-top: 20px !important;
+  margin-top: 0 !important;
+}
+
+/* ================= 列表页工具栏的呼吸感（新增按钮上方的空白） =================
+	实测：104px 时新增按钮下方到状态栏留白 24px，用户反馈过大；
+   改到 98px 后留白 21px，既保留原来呼吸感，又比 104px 更紧凑。
+   注意选择器必须是列表页那个工具栏（不含 quick-task-toolbar）——
+   之前我把 height 写在了编辑页工具栏的选择器上，所以怎么改都没变化。 */
+.pometodo-app .main-panel .task-toolbar:not(.quick-task-toolbar) {
+  height: 98px !important;
+  min-height: 98px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  align-items: center !important;
+}
+
+/* 快捷面板的工具栏不用固定高度居中：那样状态栏上方会留出约 29px 空白。
+   改成"内容 + 明确内边距"：上方保留呼吸感，下方收到 12px。
+   只作用于快捷面板——工作台的工具栏高度要和右侧编辑栏对齐。 */
+.pometodo-app.is-quick .main-panel .task-toolbar:not(.quick-task-toolbar) {
+  height: auto !important;
+  min-height: 0 !important;
+  padding-top: 24px !important;
+  padding-bottom: 12px !important;
+}
+
+/* 工作台搜索框：聚焦（或已有查询）时向左展开，长标题能多看见一段。
+   它所在的动作区是右对齐的，加宽时右边缘不动、左边缘左移，正是"向左展开"。
+   必须限定在工具栏够宽（≥640）时：编辑栏打开后主区变窄，原型会把搜索收成图标按钮，
+   不加这个前提就会和原型的窄屏规则打架（表现为搜索按钮跳到左边）。 */
+@container toolbar (min-width: 640px) {
+  .pometodo-app.is-workbench .main-panel .search-control {
+    flex: 0 1 320px;
+    transition: flex-basis 200ms ease, flex-shrink 200ms ease;
+  }
+
+  .pometodo-app.is-workbench .main-panel .search-control:focus-within,
+  .pometodo-app.is-workbench .main-panel .search-control.has-query {
+    flex: 0 0 460px;
+    transition: flex-basis 200ms ease, flex-shrink 200ms ease;
+  }
+}
+
+/* 状态/分类管理行的名称输入框：**平时没有边框**，看着就是一行文字；
+   悬停或聚焦时才出现描边——这是原型的做法（原型里写了 managed-category input）。
+   之所以要在这里再写一次：本文件里有一条"输入框边框加深"的全局规则
+   （给 .pometodo-app input 加边框），它正好把管理页这条冲掉。 */
+.pometodo-app .category-manager .managed-category input {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.pometodo-app .category-manager .managed-category input:hover,
+.pometodo-app .category-manager .managed-category input:focus {
+  border-color: var(--border) !important;
+  background: transparent !important;
+}
+
+/* 保存失败的说明用警示色，和上面的操作提示区分开。 */
+.pometodo-app .category-manager .manager-error {
+  color: var(--danger);
+}
+
+/* ===== 编辑栏滚动条贴边（追加在文件末尾，避免被后续插入覆盖） =====
+   容器原本 padding-right 是 20px，滚动区在它内部，滚动条就停在离边 20px 处
+   —— 那就是右侧看到的那条白缝。这里把它归零，内容留白交给内层。 */
+
+
+
+
+/* ===== 编辑栏：滚动条贴边 + 内容仍然有安全距离 =====
+   这两件事要同时满足：容器右内边距归零（滚动条才能贴住容器右缘），
+   内容的安全距离改由内容块自己留（否则文字会顶到边上）。
+   上一版只做了前半句，内容因此贴边；这一版两边都写清楚。 */
+.pometodo-app :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel.task-detail-panel,
+.pometodo-portal :is(.main-surface, .workspace-editor-overlay) > .task-detail-panel.task-detail-panel,
+.pometodo-app[data-layout] .workspace.has-detail > .inline-editor.inline-editor {
+  padding-right: 0 !important;
+}
+
+.pometodo-app .task-detail-panel .editor-scroll > .task-form,
+.pometodo-portal .task-detail-panel .editor-scroll > .task-form,
+.pometodo-app .task-detail-panel .editor-scroll > .task-toolbar,
+.pometodo-portal .task-detail-panel .editor-scroll > .task-toolbar,
+.pometodo-app .task-detail-panel .quick-task-toolbar,
+.pometodo-portal .task-detail-panel .quick-task-toolbar {
+  padding-right: 20px !important;
+  box-sizing: border-box;
+}
+
+/* 编辑栏工具栏**不再固定**（作者 2026-09-18 撤销）：
+   固定之后工具栏上沿会与滚动区顶部之间留出一条底色带（面板有 padding-top，
+   粘性元素越不过它），滚动时看过去就是一条灰边；快捷面板形态下还会多出
+   一层"容器感"。作者的原话是"取消+保存区域固定不滚动"这一步要撤回去。
+   撤销后工具栏回到正常文档流，跟着内容一起滚（和列表页一致）。
+   注意：不要再往这里加 position: sticky / 不透明底色。 */
+
+/* 预设统一窗口画布及交互强调色；内容表面与状态语义色沿用深浅主题。
+   默认不进入此规则，保留现有配色。CSS 变量值只来自内置配色表。 */
+html[data-panel-palette]:not([data-panel-palette="default"]) { --frame-bg: var(--frame-bg-light); }
+html[data-panel-palette]:not([data-panel-palette="default"])[data-theme="dark"] { --frame-bg: var(--frame-bg-dark); }
+html[data-panel-palette]:not([data-panel-palette="default"]) .pometodo-app.pometodo-app,
+html[data-panel-palette]:not([data-panel-palette="default"]) .pometodo-portal.pometodo-portal {
+  --canvas: var(--frame-bg);
+  /* 工作台编辑抽屉背后的遮罩：当前主题底色压暗一档（默认配色不进此规则，仍用原值）。 */
+  --editor-scrim: color-mix(in srgb, color-mix(in srgb, var(--frame-bg), #000 22%) 40%, transparent);
+  --accent: var(--theme-accent);
+  --accent-hover: var(--theme-hover);
+  --accent-soft: var(--theme-soft);
+  --accent-bg: var(--theme-soft);
+  --accent-border: color-mix(in srgb, var(--theme-accent) 35%, var(--theme-soft));
+  --control-border: var(--accent-border);
+  --accent-contrast: var(--theme-contrast);
+  --focus: var(--theme-accent);
+  --focus-ring: var(--theme-accent);
+  --control-surface: color-mix(in srgb, var(--theme-accent) 5%, var(--surface));
+  --surface-soft: var(--interaction-hover);
+  --surface-quiet: var(--control-surface);
+  --group-surface: var(--control-surface);
+  --sidebar-hover: var(--interaction-hover);
+  --tab-hover-bg: var(--interaction-hover);
+  --card-hover-bg: var(--interaction-hover);
+  --card-active-bg: var(--interaction-selected);
+  --hover-fill: var(--interaction-hover);
+  --tab-active-bg: var(--interaction-selected);
+  --selection-bg: var(--interaction-selected);
+  --location-accent: var(--theme-accent);
+  --location-glow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 28%, transparent), 0 0 var(--overview-glow-blur, 4px) color-mix(in srgb, var(--theme-accent) 38%, transparent), inset 0 0 12px 2px color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+html[data-panel-palette]:not([data-panel-palette="default"]) {
+  --desktop-pin-ring: inset 0 0 0 2px color-mix(in srgb, var(--theme-accent) 55%, transparent);
+}
+html[data-panel-palette]:not([data-panel-palette="default"]) .pometodo-app.settings-root .floating-skin-option.selected > .floating-skin-label {
+  color: var(--theme-contrast);
+}
+html[data-panel-palette]:not([data-panel-palette="default"]) .pometodo-shell,
+html[data-panel-palette]:not([data-panel-palette="default"]) .pome-content,
+html[data-panel-palette]:not([data-panel-palette="default"]) .pometodo-shell > .pome-titlebar {
+  background: var(--frame-bg);
+}
+
+/* ===== 外观：面板透明度（2026-09-20 作者定稿，第二版：全局一档） =====
+   作者实机后要求"一个更源头的设定，所有元素同时透明"，所以不再逐个令牌挑哪些底色让开
+   （那样永远会漏掉按钮、角标、圆点、竖条、logo 这些实色块）。
+   现在只做一件事：整块内容按同一个不透明度画，观感＝把现在这个面板原样变淡贴在桌面上。
+   数值 --panel-opacity 由 AppShell 按滑条写；100% 时开关属性是 off，下面整条不生效。
+   注意：弹层（菜单、浮层）挂在 .pometodo-portal，不在这块里面，所以保持实心——
+   菜单要虚在半透明桌面上读不清。 */
+html[data-panel-translucent="on"],
+html[data-panel-translucent="on"] body,
+html[data-panel-translucent="on"] #root {
+  background: transparent !important;
+}
+
+html[data-panel-translucent="on"] .pometodo-shell {
+  opacity: var(--panel-opacity, 1);
+}
+
+/* ===== 外观：贴在桌面上（锁定态提示） =====
+   锁定后整块面板鼠标穿透，点不动。作者定的口径是"只要一圈细描边、不要提示音"，
+   所以这里给窗口内缘描一圈品牌色，提醒"这块现在只能看"。
+   按住 Ctrl 只是临时放行鼠标，不改外观——描边跟着变会让人误以为状态已经关掉。 */
+html[data-panel-locked="on"] .pometodo-shell {
+  /* 挂上 WS_EX_TOOLWINDOW 之后，Win11 的 DWM 不再给这个窗口画圆角（工具窗不在圆角名单里），
+     窗口就变成直角了。我们本来就是透明窗，圆角自己画：外壳留出圆角，四角透出桌面。
+     半径跟 Win11 系统圆角一致（8px），解锁后由 DWM 接手，观感不变。 */
+  border-radius: 8px;
+  box-shadow: var(--desktop-pin-ring, inset 0 0 0 2px rgb(31 93 242 / 55%));
+}
+
+/* ===== 「接管搜索框」（原型修订 65，2026-09-26 作者实机定稿；仅小沫皮肤下有这些元素） =====
+   提示行：结果区顶部那一行，搜索中＝1.2em 线条小沫（恒 --accent 蓝，不随状态降灰）
+   ＋「小沫在帮你找…」，一直显示到结果落定；图标 translateY(.06em) 与文字垂直居中
+   （作者：文字略偏低）。小沫没介入（只有字面命中）时这一行整个不渲染——作者 2026-09-26
+   要求把位置腾出去，不留空白，所以原来那套同高占位（is-reserved + visibility:hidden）已删除。 */
+.pometodo-app .task-list .guess-note,
+.pometodo-portal .task-list .guess-note {
+  margin: 0 0 8px;
+  padding-left: 6.7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.pometodo-app .task-list .guess-note svg,
+.pometodo-portal .task-list .guess-note svg {
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--accent);
+  transform: translateY(.06em);
+}
+
+/* 卡片角标：1em 线条小沫，--text-faint 上再叠 opacity .72、圆描边从 1.5 降到 1.1
+   （作者：太粗太重）。悬停提示「小沫觉得是这条」由卡片上的 title 给。
+   同一条既是加急又是猜的时，让开右上角的加急标（is-after-urgent）。 */
+.pometodo-app .task-card .task-guess-badge,
+.pometodo-portal .task-card .task-guess-badge {
+  position: absolute;
+  top: 15px;
+  right: 16px;
+  display: inline-flex;
+  line-height: 1;
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.pometodo-app .task-card .task-guess-badge.is-after-urgent,
+.pometodo-portal .task-card .task-guess-badge.is-after-urgent {
+  right: 42px;
+}
+
+.pometodo-app .task-card .task-guess-badge svg,
+.pometodo-portal .task-card .task-guess-badge svg {
+  width: 1em;
+  height: 1em;
+  opacity: .72;
+}
+
+.pometodo-app .task-card .task-guess-badge circle,
+.pometodo-portal .task-card .task-guess-badge circle {
+  stroke-width: 1.1;
+}
+
+/* 「接管搜索框」追加在字面命中之后的两段（字段等值命中／小沫猜的）：都不渲染分组标题，
+   但也不与上面的卡片组挤在一起，所以两段共用同一份间距。 */
+.pometodo-app .task-list .task-group.is-field-match,
+.pometodo-portal .task-list .task-group.is-field-match,
+.pometodo-app .task-list .task-group.is-guessed,
+.pometodo-portal .task-list .task-group.is-guessed {
+  margin-top: 10px;
+}
+
+/* 已完成的非待办结果只是处理回执，不是再次触发粘贴整理的入口：
+   去掉可点击反馈，并释放原来为 Ctrl / V 键帽预留的右侧空间。 */
+.pometodo-app .smart-row.is-status,
+.pometodo-portal .smart-row.is-status {
+  cursor: default;
+  padding-right: 10px !important;
+}
+
+.pometodo-app .smart-row.is-status:hover,
+.pometodo-portal .smart-row.is-status:hover {
+  border-color: transparent !important;
+  background: var(--surface-soft) !important;
+  color: var(--text-secondary) !important;
+}
+
+.pometodo-app .smart-row.is-status .smart-row-icon,
+.pometodo-portal .smart-row.is-status .smart-row-icon {
+  color: var(--text-muted) !important;
+}
+
+/* 高频输入页：只调整色重与焦点光圈，不改变字段几何尺寸。 */
+.pometodo-app .add-page,
+.pometodo-portal .add-page {
+  --editor-placeholder: #767676;
+  --editor-label-color: color-mix(in srgb, var(--text) 25%, var(--text-secondary));
+  --editor-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+:root[data-theme="dark"] .add-page {
+  --editor-placeholder: #a6a6a6;
+}
+.pometodo-app .add-page input::placeholder,
+.pometodo-app .add-page textarea::placeholder,
+.pometodo-portal .add-page input::placeholder,
+.pometodo-portal .add-page textarea::placeholder {
+  color: var(--editor-placeholder);
+  font-weight: 400;
+  opacity: 1;
+}
+.pometodo-app .add-page .form-section > .form-label-row > label,
+.pometodo-app .add-page .form-section > .form-label-row > .form-label,
+.pometodo-portal .add-page .form-section > .form-label-row > label,
+.pometodo-portal .add-page .form-section > .form-label-row > .form-label {
+  /* 字段名用粗体（表单字段名的常规做法，雅黑没有半粗）；只有五个，不显得重。不传给输入正文或占位文字。 */
+  color: var(--editor-label-color) !important;
+  font-weight: var(--weight-semibold) !important;
+}
+.pometodo-app .add-page .task-textarea-wrap textarea:focus,
+.pometodo-app .add-page .editor-note-input:focus,
+.pometodo-app .add-page .input-with-icon:focus-within,
+.pometodo-portal .add-page .task-textarea-wrap textarea:focus,
+.pometodo-portal .add-page .editor-note-input:focus,
+.pometodo-portal .add-page .input-with-icon:focus-within {
+  box-shadow: var(--editor-focus-ring) !important;
+}
+
+/* 来源名称和次数各占一列，长名称不挤压右侧数字。 */
+.pometodo-app .source-field .quick-category-menu > button,
+.pometodo-portal .source-field .quick-category-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 16px;
+}
+.source-field .source-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.source-field .source-option-count {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.pometodo-app .task-urgent-badge,
+.pometodo-portal .task-urgent-badge {
+  color: #d84a4a;
+}
+
+/* 搜索与分类入口同档灰度，已选分类仍保留其语义色。 */
+.pometodo-app .main-panel .search-input-shell > svg,
+.pometodo-portal .main-panel .search-input-shell > svg,
+.pometodo-app .main-panel .category-filter-wrap .tool-button:not(.has-category) > svg:first-child,
+.pometodo-portal .main-panel .category-filter-wrap .tool-button:not(.has-category) > svg:first-child {
+  color: var(--text-secondary);
+}
+
+/* 400px 快捷面板展开搜索时，加号让位给搜索框；新增文字保持完整单行。 */
+@container toolbar (max-width: 479px) {
+  .pometodo-app.is-quick .main-panel .toolbar-actions.is-search-open .add-button > svg:first-child {
+    display: none !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .toolbar-actions.is-search-open .add-button {
+    min-width: max-content !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* 窄快捷面板的卡片内容尽量收紧，底栏保持单行，备注最多占一行。 */
+.pometodo-app .main-panel .reminder-label-compact,
+.pometodo-app .main-panel .reminder-label-date {
+  display: none;
+}
+
+/* 角标行「放不下才压缩」（2026-10-06 作者确认）：档位由 WorkspaceTaskCard 的 fitTaskSignals
+   按实际宽度写到卡片上，宽度够了自动复原；交付日期永远完整。
+   1 级：提醒只留日期（10/29 09:00 → 10/29）；2 级：再把「待回复」收成只有图标。
+   完整内容仍在角标的悬停提示里。选择器带 !important，压过下方 480px 档的「提醒短文案」。 */
+.pometodo-app .main-panel .task-card[data-signal-compact] .reminder-label-full,
+.pometodo-app .main-panel .task-card[data-signal-compact] .reminder-label-compact {
+  display: none !important;
+}
+
+.pometodo-app .main-panel .task-card[data-signal-compact] .reminder-label-date {
+  display: inline !important;
+}
+
+.pometodo-app .main-panel .task-card[data-signal-compact="2"] .due-pill.is-waiting .overview-signal-text {
+  display: none !important;
+}
+
+@container app-shell (max-width: 480px) {
+  .pometodo-app.is-quick .main-panel .task-bottom-row {
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    justify-content: space-between !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-note {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 1 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-signals {
+    flex: 1 1 auto !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    gap: 4px !important;
+    overflow: hidden !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-signals .due-pill {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-signals .due-pill.is-attachment {
+    display: inline-flex !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-actions {
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    margin-left: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-actions .secondary-action,
+  .pometodo-app.is-quick .main-panel .task-actions .task-more-trigger {
+    box-sizing: border-box !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .task-actions .secondary-action .action-label {
+    display: none !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .reminder-label-full {
+    display: none !important;
+  }
+
+  .pometodo-app.is-quick .main-panel .reminder-label-compact {
+    display: inline !important;
+  }
+}
+
+/* 极窄模式：普通入口、编辑提示和各类整理状态统一居中，快捷键提示仍固定在右侧。 */
+@container app-shell (max-width: 480px) {
+  .pometodo-app.is-quick .quick-editor .smart-row {
+    justify-content: center !important;
+    padding-inline: 12px !important;
+    text-align: center !important;
+  }
+
+  .pometodo-app.is-quick .quick-editor .smart-row .smart-row-text {
+    flex: 0 1 auto !important;
+    text-align: center !important;
+  }
+}
+
+/* 卡片可打开任务详情：悬停用手形光标，浅色卡片沿用原底色。 */
+.pometodo-app .task-card,
+.pometodo-portal .task-card {
+  cursor: pointer;
+}
+
+.pometodo-app .task-card:not(.is-selected):hover,
+.pometodo-portal .task-card:not(.is-selected):hover {
+  background: var(--card-surface);
+}
+
+/* 深色鼠标操作只抬亮普通悬停卡；输入方式沿用同一Document标记，不由遗留焦点推断。 */
+:root[data-theme="dark"][data-task-action-input="pointer"] .pometodo-app .task-card:not(.is-selected, .is-file-drop-active, .is-file-drop-pending, .is-location-highlighted):hover,
+:root[data-theme="dark"][data-task-action-input="pointer"] .pometodo-portal .task-card:not(.is-selected, .is-file-drop-active, .is-file-drop-pending, .is-location-highlighted):hover {
+  background: var(--card-hover-bg);
+  background: color-mix(in srgb, var(--card-surface) 94%, #fff);
+  border-color: var(--border-strong);
+}
+
+/* 卡片悬停沿用轻量阴影。 */
+.pometodo-app .task-card:hover,
+.pometodo-portal .task-card:hover {
+  box-shadow: 0 2px 12px rgba(var(--card-hover-shadow),.14), 0 1px 2px rgba(var(--card-hover-shadow),.08);
+}
+
+:root:not([data-task-action-input="pointer"]) .pometodo-app .task-card:hover:focus-visible,
+:root:not([data-task-action-input="pointer"]) .pometodo-portal .task-card:hover:focus-visible,
+:root:not([data-task-action-input="pointer"]) .pometodo-app .task-card:hover:has(:focus-visible),
+:root:not([data-task-action-input="pointer"]) .pometodo-portal .task-card:hover:has(:focus-visible) {
+  box-shadow: 0 0 0 1px var(--card-divider), 0 2px 12px rgba(var(--card-hover-shadow),.14), 0 1px 2px rgba(var(--card-hover-shadow),.08);
+}
+
+/* 展开动画的 .collapse-inner 必须裁切内容；把绘制缓冲放在卡片上方，并用等量负边距抵消，
+   保留首卡阴影空间而不改变卡片与菜单或分组标题之间的原有距离。 */
+.pometodo-app .main-panel .task-list .collapse-inner,
+.pometodo-portal .main-panel .task-list .collapse-inner {
+  padding-top: 8px;
+  margin-top: -8px;
+}
+
+/* 完成操作沿用旧版浅绿底绿字，与浮球共用 theme.css 的业务颜色。 */
+.pometodo-app .secondary-action.is-complete-action,
+.pometodo-portal .secondary-action.is-complete-action {
+  background: var(--task-complete-bg);
+  border-color: var(--task-complete-border);
+  color: var(--task-complete-text);
+}
+
+.pometodo-app .secondary-action.is-complete-action:not(:disabled):hover,
+.pometodo-portal .secondary-action.is-complete-action:not(:disabled):hover {
+  background: var(--task-complete-hover-bg);
+  border-color: var(--task-complete-hover-border);
+  color: var(--task-complete-hover-text);
+}
+
+/* 编辑表单按字段组统一留白；标题与对应控件之间的既有间距不变。 */
+.pometodo-app .add-page .task-form.editor-form-layout,
+.pometodo-portal .add-page .task-form.editor-form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pometodo-app .add-page .editor-form-layout > .form-section,
+.pometodo-app .add-page .editor-form-layout > .form-grid,
+.pometodo-app .add-page .editor-form-layout > .smart-row,
+.pometodo-portal .add-page .editor-form-layout > .form-section,
+.pometodo-portal .add-page .editor-form-layout > .form-grid,
+.pometodo-portal .add-page .editor-form-layout > .smart-row {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* 两行是任务标题的最低可读高度；标题继续随文字增长，也保留手动拖高能力。 */
+.pometodo-app .add-page .task-textarea-wrap #task-title,
+.pometodo-portal .add-page .task-textarea-wrap #task-title {
+  min-height: 66px !important;
+}
+
+/* 底部步骤／分类共用一行，保留原有两行正文空间。 */
+.pometodo-app .add-page .task-textarea-wrap #task-title,
+.pometodo-portal .add-page .task-textarea-wrap #task-title {
+  padding-bottom: 34px !important;
+}
+
+.pometodo-app .add-page .quick-task-input-wrap .quick-category-trigger > svg:last-child,
+.pometodo-portal .add-page .quick-task-input-wrap .quick-category-trigger > svg:last-child {
+  flex: 0 0 auto;
+  opacity: .65;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.pometodo-app .add-page .quick-task-input-wrap .quick-category-trigger:hover > svg:last-child,
+.pometodo-app .add-page .quick-task-input-wrap .quick-category-trigger:focus-visible > svg:last-child,
+.pometodo-app .add-page .quick-task-input-wrap .quick-category-trigger[aria-expanded="true"] > svg:last-child,
+.pometodo-portal .add-page .quick-task-input-wrap .quick-category-trigger:hover > svg:last-child,
+.pometodo-portal .add-page .quick-task-input-wrap .quick-category-trigger:focus-visible > svg:last-child,
+.pometodo-portal .add-page .quick-task-input-wrap .quick-category-trigger[aria-expanded="true"] > svg:last-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* 空附件区降低高度并标出可拖放边界；已有附件时按内容展开、维持实线样式。 */
+.pometodo-app .add-page .attachment-entry:not(.has-attachment),
+.pometodo-portal .add-page .attachment-entry:not(.has-attachment) {
+  height: 40px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-style: dashed;
+}
+
+.pometodo-app .add-page .attachment-entry:not(.has-attachment):hover,
+.pometodo-portal .add-page .attachment-entry:not(.has-attachment):hover {
+  border-color: var(--border-strong) !important;
+}
+
+/* 2026-09-30 视觉权重微调：卡片信号、编辑输入与日期快捷项 */
+/* 日期类状态比旧版更鲜明一点，但仍保持柔和：加急、附件和小沫猜测标记不在此覆盖。 */
+/* 交付状态色只有一个来源；正常与悬停在同处定义，避免后置!important锁住底色。 */
+.pometodo-app .due-pill.danger,
+.pometodo-portal .due-pill.danger {
+  --task-date-bg: var(--task-due-overdue-bg);
+  --task-date-text: var(--task-due-overdue-text);
+  --task-date-hover-bg: var(--task-due-overdue-hover);
+  --task-date-hover-text: var(--task-due-overdue-text);
+  background: var(--task-date-bg);
+  color: var(--task-date-text);
+}
+
+.pometodo-app .due-pill.warning,
+.pometodo-portal .due-pill.warning {
+  --task-date-bg: var(--task-due-today-bg);
+  --task-date-text: var(--task-due-today-text);
+  --task-date-hover-bg: var(--task-due-today-hover);
+  --task-date-hover-text: var(--task-due-today-text);
+  background: var(--task-date-bg);
+  color: var(--task-date-text);
+}
+
+.pometodo-app .due-pill.as-button:not(.is-reminder):not(.is-reminder-past):not(.is-attachment),
+.pometodo-portal .due-pill.as-button:not(.is-reminder):not(.is-reminder-past):not(.is-attachment) {
+  background: var(--task-date-bg, var(--task-neutral-bg));
+  color: var(--task-date-text, var(--task-due-neutral-text));
+}
+
+.pometodo-app .due-pill.as-button:not(.is-reminder):not(.is-reminder-past):not(.is-attachment):not(:disabled):hover,
+.pometodo-portal .due-pill.as-button:not(.is-reminder):not(.is-reminder-past):not(.is-attachment):not(:disabled):hover {
+  background: var(--task-date-hover-bg, var(--task-due-neutral-hover));
+  color: var(--task-date-hover-text, var(--task-due-neutral-hover-text));
+}
+
+/* 已完成日期、待回复继续走中性灰。 */
+
+.pometodo-app .main-panel .due-pill.is-reminder,
+.pometodo-portal .main-panel .due-pill.is-reminder {
+  background: color-mix(in srgb, var(--status-accent) 12%, var(--surface)) !important;
+}
+
+.pometodo-app .main-panel .due-pill.is-reminder.as-button:hover,
+.pometodo-portal .main-panel .due-pill.is-reminder.as-button:hover {
+  background: color-mix(in srgb, var(--status-accent) 17%, var(--surface)) !important;
+}
+
+.pometodo-app .main-panel .due-pill.is-reminder-past,
+.pometodo-portal .main-panel .due-pill.is-reminder-past {
+  color: color-mix(in srgb, var(--status-accent) 82%, var(--text-secondary)) !important;
+}
+
+/* 占位文字仍可辨认，但退到输入内容之后；正文输入后的实际字色不变。 */
+.pometodo-app .add-page #task-title::placeholder,
+.pometodo-portal .add-page #task-title::placeholder,
+.pometodo-app .add-page #task-source::placeholder,
+.pometodo-portal .add-page #task-source::placeholder {
+  opacity: .72 !important;
+}
+
+/* 日期是快捷取值：略收按钮尺寸和文字，日历／提醒图标按比例缩小。
+   28px 仍保留清楚的鼠标点击面积，选中蓝色与悬停状态继续由下方状态规则表达。 */
+.pometodo-app .add-page .quick-date-tools .quick-date-shortcuts .date-chip,
+.pometodo-portal .add-page .quick-date-tools .quick-date-shortcuts .date-chip,
+.pometodo-app .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip,
+.pometodo-portal .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding-inline: 8px !important;
+  font-size: 12px !important;
+}
+
+.pometodo-app .add-page .quick-date-tools .quick-date-shortcuts .date-chip:not(.is-active):not(:hover),
+.pometodo-portal .add-page .quick-date-tools .quick-date-shortcuts .date-chip:not(.is-active):not(:hover),
+.pometodo-app .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip:not(.is-active):not(:hover),
+.pometodo-portal .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip:not(.is-active):not(:hover) {
+  background: var(--control-surface, color-mix(in srgb, var(--text) 2%, var(--surface))) !important;
+}
+
+.pometodo-app .add-page .quick-date-tools .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active),
+.pometodo-portal .add-page .quick-date-tools .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active),
+.pometodo-app .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active),
+.pometodo-portal .quick-editor .quick-date-tools .quick-date-shortcuts .date-chip:hover:not(:disabled):not(.is-active) {
+  background: var(--interaction-hover, color-mix(in srgb, var(--text) 5%, var(--surface))) !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon,
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon,
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon:not(.is-selected):not(:hover),
+.pometodo-portal .add-page .quick-date-control .quick-date-icon:not(.is-selected):not(:hover),
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon:not(.is-selected):not(:hover),
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon:not(.is-selected):not(:hover) {
+  background: var(--control-surface, color-mix(in srgb, var(--text) 2%, var(--surface))) !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon:hover:not(.is-selected),
+.pometodo-portal .add-page .quick-date-control .quick-date-icon:hover:not(.is-selected),
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon:hover:not(.is-selected),
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon:hover:not(.is-selected),
+.pometodo-app .add-page .quick-date-control .quick-date-icon:focus-visible:not(.is-selected),
+.pometodo-portal .add-page .quick-date-control .quick-date-icon:focus-visible:not(.is-selected),
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon:focus-visible:not(.is-selected),
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon:focus-visible:not(.is-selected) {
+  background: var(--interaction-hover, color-mix(in srgb, var(--text) 5%, var(--surface))) !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon.is-reminder,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon.is-reminder,
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon.is-reminder,
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon.is-reminder {
+  width: auto !important;
+  min-width: 28px !important;
+  padding-inline: 8px !important;
+  gap: 5px !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon.is-reminder > span,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon.is-reminder > span,
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon.is-reminder > span,
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon.is-reminder > span {
+  font-size: 12px !important;
+}
+
+.pometodo-app .add-page .quick-date-control .quick-date-icon svg,
+.pometodo-portal .add-page .quick-date-control .quick-date-icon svg,
+.pometodo-app .quick-editor .quick-date-control .quick-date-icon svg,
+.pometodo-portal .quick-editor .quick-date-control .quick-date-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+/* 极窄快捷面板（≤360px）：行内只留前三个快捷日期，「+3天」「+7天」等搬进日历弹窗顶部，
+   绝不把文字挤成半个字；被搬走的那项选中时，日历按钮显示选中态。宽度足够时弹窗里这一行隐藏。 */
+.pometodo-portal .quick-date-dialog .quick-date-dialog-overflow {
+  display: none;
+}
+@media (max-width: 360px) {
+  .pometodo-portal .quick-date-dialog .quick-date-dialog-overflow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+  .pometodo-portal .quick-date-dialog .quick-date-dialog-overflow .date-chip {
+    flex: none;
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+}
+@container app-shell (max-width: 360px) {
+  .pometodo-app .quick-editor .quick-date-shortcuts .date-chip.is-narrow-overflow {
+    display: none !important;
+  }
+  .pometodo-app .quick-editor .quick-date-shortcuts .date-chip {
+    flex: none !important;
+    white-space: nowrap;
+  }
+  .pometodo-app .quick-editor .quick-date-control .quick-date-icon.has-narrow-overflow-value {
+    border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+}

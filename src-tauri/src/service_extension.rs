@@ -9,7 +9,7 @@ pub fn available(root: &Path) -> Result<(bool, String), String> {
     #[cfg(not(feature = "official-services"))]
     {
         let _ = root;
-        Err("请使用自带 Key 配置智能整理".into())
+        Err("请使用自有 Key 配置智能整理".into())
     }
 }
 
@@ -18,14 +18,15 @@ pub fn extract(
     text: &str,
     context: &ExtractionContext,
     images: Option<&[String]>,
+    diagnostics: crate::diagnostics::DiagnosticsState,
 ) -> Result<Option<ParsedExtraction>, String> {
     #[cfg(feature = "official-services")]
     {
-        crate::official::extract(root, text, context, images)
+        crate::official::extract_diagnosed(root, text, context, images, Some(diagnostics))
     }
     #[cfg(not(feature = "official-services"))]
     {
-        let _ = (root, text, context, images);
-        Err("请使用自带 Key 配置智能整理".into())
+        let _ = (root, text, context, images, diagnostics);
+        Err("请使用自有 Key 配置智能整理".into())
     }
 }

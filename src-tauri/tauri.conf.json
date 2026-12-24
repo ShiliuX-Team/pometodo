@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "PomeTodo",
-  "version": "0.1.4",
-  "identifier": "com.pome.todo",
+  "productName": "PomeTodo Community Preview",
+  "version": "0.2.18",
+  "identifier": "com.pome.todo.community-preview",
   "build": {
     "beforeDevCommand": "corepack pnpm dev",
     "beforeBuildCommand": "corepack pnpm build",
@@ -10,29 +10,57 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{
-      "label": "main",
-      "visible": false,
-      "title": "PomeTodo 待办",
-      "width": 460,
-      "height": 800,
-      "minWidth": 400,
-      "minHeight": 480,
-      "decorations": false,
-      "dragDropEnabled": false,
-      "transparent": false,
-      "shadow": true,
-      "resizable": true,
-      "center": true
-    }],
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "visible": false,
+        "title": "PomeTodo Community Preview",
+        "width": 460,
+        "height": 800,
+        "minWidth": 200,
+        "minHeight": 240,
+        "decorations": false,
+        "dragDropEnabled": false,
+        "transparent": true,
+        "shadow": true,
+        "resizable": true,
+        "center": true
+      }
+    ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
     "active": false,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "shortDescription": "轻量本地待办",
-    "windows": { "nsis": { "installMode": "currentUser", "languages": ["SimpChinese"] } }
-  }
+    "icon": [
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "languages": [
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false,
+        "startMenuFolder": "PomeTodo Community Preview"
+      },
+      "webviewInstallMode": {
+        "type": "skip"
+      }
+    },
+    "publisher": "PomeTodo Community Preview"
+  },
+  "mainBinaryName": "pometodo-community-preview"
 }

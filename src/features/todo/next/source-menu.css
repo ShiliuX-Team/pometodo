@@ -1,0 +1,7 @@
+/* Same menu tokens as the existing custom selects; only the list scrolls. */
+.pometodo-portal .editor-source-menu {z-index:1801;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:6px;}
+.pometodo-portal .editor-source-menu>.mini-select-item {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:34px;box-sizing:border-box;}
+.editor-source-menu .source-option-label {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.editor-source-menu .source-option-count {flex:none;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+.pometodo-portal .editor-source-menu>.mini-select-item.is-active {background:var(--hover-fill);}
+.editor-source-menu .source-menu-empty {padding:8px;color:var(--text-muted);font-size:12px;line-height:1.6;}

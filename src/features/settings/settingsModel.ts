@@ -127,25 +127,6 @@ export function planQuickDueCommit(
   return { kind: "save", options: next };
 }
 
-export interface QuickDueEditorSnapshot {
-  label: string;
-  days: string;
-  error: string | null;
-}
-
-export interface QuickDueEditorAfterSubmit extends QuickDueEditorSnapshot {
-  closed: boolean;
-}
-
-/** 编辑表单提交结果处理：失败保留输入并显示错误，成功关闭表单。 */
-export function quickDueEditorAfterSubmit(
-  current: QuickDueEditorSnapshot,
-  result: { ok: true } | { ok: false; message: string },
-): QuickDueEditorAfterSubmit {
-  if (result.ok) return { ...current, error: null, closed: true };
-  return { ...current, error: result.message, closed: false };
-}
-
 /** 常用客户搜索：显示名或原始名忽略大小写包含匹配。 */
 export function filterCustomers(customers: CustomerSetting[], query: string): CustomerSetting[] {
   const text = query.trim().toLowerCase();
@@ -191,17 +172,60 @@ export interface UnsavedInputProbe {
   apiKeyDraft: string;
   /** 交付日期标签编辑表单是否打开。 */
   quickDueEditorOpen: boolean;
-  /** 客户改名行内编辑是否进行中。 */
-  customerRenaming: boolean;
 }
 
 /** 返回前判断是否存在未提交或非法输入；存在时应先询问是否放弃。 */
 export function hasUnsavedSettingsInput(probe: UnsavedInputProbe): boolean {
-  if (probe.customerRenaming || probe.quickDueEditorOpen) return true;
+  if (probe.quickDueEditorOpen) return true;
   if (probe.apiKeyDraft.trim()) return true;
   if (probe.reminderTimeError) return true;
   if (!probe.dailyReminderEnabled) return false;
   const parsed = parseReminderTimeInput(probe.reminderTimeInput);
   if (!parsed.ok) return true;
   return parsed.normalized !== probe.savedReminderTime;
+}
+
+/**
+ * 把备份时间写成用户看得懂的样子：今天/昨天带时分，更早只带日期。
+ * 时间读不出来时返回 null，让界面说「还没自动备份过」而不是显示 Invalid Date。
+ */
+export function formatBackupTime(iso: string | null, now: Date = new Date()): string | null {
+  if (!iso) return null;
+  const value = new Date(iso);
+  if (!Number.isFinite(value.getTime())) return null;
+  const time = `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
+  const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((dayStart(now) - dayStart(value)) / 86_400_000);
+  if (days === 0) return `今天 ${time}`;
+  if (days === 1) return `昨天 ${time}`;
+  if (value.getFullYear() === now.getFullYear()) return `${value.getMonth() + 1}月${value.getDate()}日`;
+  return `${value.getFullYear()}年${value.getMonth() + 1}月${value.getDate()}日`;
+}
+
+/** 仅缩写显示：保留盘符/共享位置及末尾两层，真实路径仍用于悬停和打开。 */
+export function formatDisplayPath(input: string): string {
+  const path = formatDirectoryPath(input);
+  if (path.length <= 40) return path;
+  if (/^[a-z]:[\\/]/i.test(path)) {
+    const parts=path.split(/[\\/]/).filter(Boolean);
+    if (parts.length > 3) return `${parts[0]}\\…\\${parts.slice(-2).join("\\")}`;
+  } else if (path.startsWith("\\\\")) {
+    const parts=path.split("\\").filter(Boolean);
+    if (parts.length > 4) return `\\\\${parts[0]}\\${parts[1]}\\…\\${parts.slice(-2).join("\\")}`;
+  } else if (path.startsWith("/")) {
+    const parts=path.split("/").filter(Boolean);
+    if (parts.length > 2) return `/…/${parts.slice(-2).join("/")}`;
+  }
+  return path;
+}
+
+/** 默认附件子目录属于同一保存位置；只比较服务端已规范化的实际路径，不推断共同祖先。 */
+export function attachmentsSavedSeparately(dataDirectory:string, screenshotDirectory:string):boolean {
+  const key=(input:string) => {
+    const path=formatDirectoryPath(input);
+    return (/^(?:[a-z]:[\\/]|\\\\)/i.test(path) ? path.replaceAll("\\","/").toLowerCase() : path).replace(/\/+$/, "");
+  };
+  const data=key(dataDirectory);
+  const attachments=key(screenshotDirectory);
+  return attachments !== data && !attachments.startsWith(`${data}/`);
 }

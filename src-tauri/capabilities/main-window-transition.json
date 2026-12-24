@@ -1,0 +1,6 @@
+{
+  "identifier": "main-window-transition",
+  "description": "Allow only the local main window to restore before switching to the quick panel",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-unmaximize"]
+}

@@ -1,0 +1,2 @@
+/* 步骤遮罩为1800；提示必须位于 inert 的应用根以外。 */
+.pometodo-portal .feedback-bar.feedback-above-dialog { z-index:1801; }

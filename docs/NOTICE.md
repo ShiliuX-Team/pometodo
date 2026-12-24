@@ -1,25 +1,20 @@
-# 版权与许可范围
+# 版权与分发范围（社区源码预览版）
 
-Copyright (C) 2026 PomeTodo authors and contributors.
+PomeTodo 社区源码预览版的项目许可证为 GPL-3.0-only，全文见根目录 LICENSE。底层组件各自的第三方许可证保持有效，不因项目的 GPL 声明而改变。作者早期公开代码及其许可历史不受本次发布影响。以下说明仅适用于这一份源代码树，不是安装包或官方服务的许可声明。
 
-PomeTodo 由 ShiliuX-Team 维护。除另行标注的第三方内容外，本仓库自有代码、文档及随附自有资源按 **GPL-3.0-only** 提供，完整条款见 [LICENSE](../LICENSE)。本程序不提供许可证以外的担保。
+## 直接包含的第三方源码、图标与许可
 
-## 来源与第三方内容
+- selection-hook v2.1.1（0xfullex）：MIT，原始来源与内容校验值见 src-tauri/selection-native/vendor/selection-hook/SOURCE-MANIFEST.json；保留同目录 LICENSE。适配层与构建规则见 src-tauri/selection-native。
+- Lucide 图标：ISC；其 Feather 派生图标保留对应 MIT 声明。见 docs/licenses/lucide/LICENSE。
+- Phosphor Icons @phosphor-icons/react 2.1.10：MIT，静态路径数据；见 docs/licenses/phosphor/LICENSE。
+- pinyin-pro 3.29.4：MIT，依赖由包管理器获取，许可副本见 docs/licenses/pinyin-pro/LICENSE。
+- docs/licenses/supplemental.json 保存已核对的额外上游声明；WebView2 许可与通知文本不等于打包了运行环境。此源码包不包含 WebView2 运行环境。
+- package.json、pnpm-lock.yaml、Cargo.toml、Cargo.lock 描述构建依赖；第三方依赖仍遵循其各自许可。分发二进制前须核对、随附对应二进制依赖的许可证与所需源码义务。
 
-应用由作者自有待办代码发展为独立的 Windows 客户端。第三方组件保留其各自版权和许可，已核对的版本及许可元数据见[依赖清单](DEPENDENCIES.md)。
+## 公开范围与隔离
 
-依赖版本锁定于 `pnpm-lock.yaml`、`Cargo.lock` 与 `src-tauri/Cargo.lock`。再分发安装包时，须保留实际包含组件要求的声明，并按 GPL 提供对应源码及必要构建资料；依赖清单不替代组件原始许可。
+项目自有代码沿用同一作者既有项目的可用逻辑，并保留来源注释。社区源码预览版不含官网账户实现、网关、付费/结算服务、真实用户资料、官方自动更新实现、原版小沫动画、未确认的旧品牌素材、模型权重或字体二进制。社区源码预览版所用图标为单独的临时替代图形；当前小沫的提醒逻辑与独立图形不等于授权原有动画。
 
-`scripts/collect-licenses.mjs` 汇集本机依赖的原始版权及许可。少数上游包漏带的许可在 `docs/licenses/` 按准确版本补存并注明来源。标准安装构建将完整说明、Rust 标准库说明、微软 WebView2 Loader 许可及 MPL 组件原始源码放入安装目录的 `licenses/`。
+测试图片为人工生成的虚构样例，不是客户截图。详见 src-tauri/tests/fixtures/README.md。实际系统 OCR 测试依赖系统中文识别组件。
 
-应用使用系统字体，本仓库不分发受限字体。OCR 测试图片由随附脚本使用虚构文字绘制，不是真实用户截图。
-
-## 品牌与官方服务
-
-源码许可不授予商标权或官方背书。修改版应标明修改和发布者，不得误导使用者认为由官方发布或担保；这不限制 GPL 赋予的代码使用、修改和再分发权利。
-
-官方账号、支付、额度、AI 服务后台及其运行数据不随本仓库发布。源码许可不提供官方服务账号、密钥或调用权益，这些服务按各自公布的规则提供。
-
-当前公开目录不包含官方账户的客户端实现；早期已发布副本的许可不因移除文件而撤销。官网产品包含另外维护的账户模块，不随本仓库提供。
-
-本次范围为 Windows 桌面客户端。贡献者保留自身版权。后续原创代码贡献的额外 MIT 授权须按[参与指南](../.github/CONTRIBUTING.md)明确确认；只适用于被明确授权的贡献，不把本仓库整体改为 MIT，也不追溯授予既有或第三方代码的额外权利。
+仅对本次直接包含、已确认范围的源代码与替代素材进行分发。尚无明确授权的旧素材不在此次发布中；如果未来分发安装包或附带依赖，将另行核对相应许可、版权声明及对应源码义务。项目的公开前提与作者早期自有待办模块说明保留于经典提交历史。

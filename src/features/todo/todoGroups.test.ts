@@ -19,19 +19,31 @@ describe("老版今日分组及交付标识", () => {
     expect(groups.archived.flatMap(g=>g.tasks.map(t=>t.id))).toEqual(["seven-days","fallback"]);
     expect(groups.recent[0].label).toBe("今天");
   });
-  it("分组后无日期及未来加急任务不丢失，每个任务仅出现一次", () => {
-    const tasks = [task("today-pending",0),task("unscheduled",null),{...task("urgent-future",4),urgentAt:date(0)},task("overdue",-2),task("today-progress",0,"in_progress")];
+  it("所有加急任务都置于今日列表最顶部且每个任务仅出现一次", () => {
+    const tasks = [
+      task("today-pending",0),
+      task("unscheduled",null),
+      {...task("urgent-future",4),urgentAt:date(0)},
+      {...task("urgent-overdue",-2),urgentAt:date(0)},
+      {...task("urgent-today",0,"in_progress"),urgentAt:date(0)},
+      {...task("urgent-unscheduled",null),urgentAt:date(0)},
+      task("overdue",-2),
+      task("today-progress",0,"in_progress"),
+    ];
     const groups = getTodoDisplayGroups(tasks,"today",false,now);
-    expect(groups.map(g=>g.label)).toEqual(["已逾期","今日到期 · 进行中","今日到期 · 未完成","加急","未设交付日期"]);
+    expect(groups.map(g=>g.label)).toEqual(["加急","已逾期","进行中","未开始","未设交付日期"]);
     const ids = groups.flatMap(g=>g.tasks.map(t=>t.id));
     expect(new Set(ids).size).toBe(tasks.length);
-    expect(ids).toEqual(["overdue","today-progress","today-pending","urgent-future","unscheduled"]);
+    expect(ids).toEqual([
+      "urgent-future","urgent-overdue","urgent-today","urgent-unscheduled",
+      "overdue","today-progress","today-pending","unscheduled",
+    ]);
   });
   it("搜索保持跨状态分组，分页不改变总数或产生重复", () => {
     const tasks = Array.from({length:12},(_,i)=>task(`pending-${i}`,-i));
     tasks.push(task("done",-2,"completed"));
     const groups = getTodoDisplayGroups(tasks,"today",true,now);
-    expect(groups.map(g=>[g.label,g.tasks.length])).toEqual([["未完成",12],["最近已完成",1]]);
+    expect(groups.map(g=>[g.label,g.tasks.length])).toEqual([["未开始",12],["最近已完成",1]]);
     const slice = getTodoListSlice(groups.flatMap(g=>g.tasks),10);
     expect(slice.items).toHaveLength(10);
     expect(slice.hiddenCount).toBe(3);

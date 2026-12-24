@@ -78,7 +78,11 @@ fn request_body(provider: &str, messages: &PromptMessages) -> Result<Value, AiHt
 
 /// 视觉直传请求体：各家视觉模型（OpenAI 兼容 image_url）；模型名取官方视觉档，
 /// 参数尽量少（不附加 JSON 模式与思考开关，避免视觉模型不支持的字段）。
-fn request_vision_body(provider: &str, messages: &PromptMessages, images: &[String]) -> Result<Value, AiHttpError> {
+fn request_vision_body(
+    provider: &str,
+    messages: &PromptMessages,
+    images: &[String],
+) -> Result<Value, AiHttpError> {
     let (model, limit) = match provider {
         "deepseek" => ("deepseek-v4-flash-vision-exp", 2048),
         "qwen" => ("qwen-vl-max", 2048),
@@ -147,7 +151,11 @@ impl AiHttp {
         if images.is_empty() {
             return Err(AiHttpError::InvalidRequest);
         }
-        self.send(provider_endpoint(provider)?, key, &request_vision_body(provider, messages, images)?)
+        self.send(
+            provider_endpoint(provider)?,
+            key,
+            &request_vision_body(provider, messages, images)?,
+        )
     }
 
     pub fn complete(
@@ -161,6 +169,12 @@ impl AiHttp {
             key,
             &request_body(provider, messages)?,
         )
+    }
+
+    pub fn complete_batch(&self, provider: &str, key: &str, messages: &PromptMessages) -> Result<String, AiHttpError> {
+        let mut body = request_body(provider, messages)?;
+        body["max_tokens"] = json!(4096);
+        self.send(provider_endpoint(provider)?, key, &body)
     }
 
     // 端点由 complete 中的固定映射提供，不向前端开放任意 URL。
@@ -401,12 +415,21 @@ pub(crate) mod tests {
             let messages = crate::ai_extract::build_vision_messages("", &ctx).unwrap();
             let body = request_vision_body(provider, &messages, &[IMG.to_string()]).unwrap();
             assert_eq!(body["model"], model, "{provider} visual model");
-            assert!(body.get("response_format").is_none(), "{provider} vision 不附加 JSON 模式");
-            assert!(body.get("thinking").is_none() && body.get("enable_thinking").is_none(), "{provider} vision 不附加思考开关");
+            assert!(
+                body.get("response_format").is_none(),
+                "{provider} vision 不附加 JSON 模式"
+            );
+            assert!(
+                body.get("thinking").is_none() && body.get("enable_thinking").is_none(),
+                "{provider} vision 不附加思考开关"
+            );
             let user = &body["messages"][1]["content"];
             assert_eq!(user.as_array().unwrap().len(), 2);
             assert_eq!(user[1]["type"], "image_url");
-            assert!(user[1]["image_url"]["url"].as_str().unwrap().starts_with("data:image/png;base64,"));
+            assert!(user[1]["image_url"]["url"]
+                .as_str()
+                .unwrap()
+                .starts_with("data:image/png;base64,"));
         }
     }
 

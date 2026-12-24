@@ -1,0 +1,9 @@
+.pometodo-app.is-quick .task-list .completed-history-card .task-card-content{padding:14px 14px 10px 22px;}
+.pometodo-app.is-quick .task-list .completed-history-card .task-category-bar{top:14px;bottom:12px;left:10px;}
+.pometodo-app.is-quick .task-list .completed-history-card .task-meta{margin-bottom:7px;}
+.pometodo-app.is-quick .task-list .completed-history-card h2{font-size:15px;line-height:1.5;color:var(--text);}
+.pometodo-app.is-quick .task-list .completed-history-card .task-bottom-row{margin-top:8px;min-height:30px;}
+.pometodo-app .completion-time,.pometodo-portal .completion-time{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums;min-width:0;}
+.completion-time>svg{flex:none;opacity:.8;}
+.pometodo-app .task-card.is-menu-open .task-primary-actions,.pometodo-portal .task-card.is-menu-open .task-primary-actions{opacity:1!important;pointer-events:auto!important;transform:none!important;}
+@media(max-width:400px){.pometodo-app .completion-time{font-size:11px;}}

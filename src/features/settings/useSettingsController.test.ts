@@ -10,23 +10,41 @@ import { createSettingsControllerCore } from "./useSettingsController";
 
 const baseSettings: AppSettings = {
   theme: "system",
+  panelOpacity: 100, windowLevel: "normal", pinnedToDesktop: false,
+
   startWithWindows: false,
   startMinimized: true,
   floatingBallEnabled: false,
+  floatingBallSkin: "xiaomo", floatingBallEdgeHide: true, floatingBallOpenOn: "hover" as const, floatingBallTalk: true, floatingBallDrop: true,
+  floatingBallDoubleClick: true,
   closeAction: "tray",
+  taskReminderEnabled: true,
   dailyReminderEnabled: true,
   dailyReminderTime: "09:00",
+  reminderSnoozeMinutes: 10,
+  quietHoursEnabled: false,
+  quietHoursStart: "23:00",
+  quietHoursEnd: "07:00",
   quickDueOptions: [{ label: "今天", days: 0 }],
   aiProvider: "deepseek",
   customerLabel: "客户",
+  todoTabOrder: ["today", "pending", "in_progress", "completed"],
+  todoTabLabels: {},
+  todoTabHidden: [],
+  syncEnabled: false,
+  autoBackupEnabled: true,
+  lastAutoBackupAt: null,
 };
 
 const baseSnapshot: SettingsSnapshot = {
   settings: baseSettings,
   customers: [{ originalName: "李老板", displayName: "李老板", activeCount: 2 }],
+  categories: [{ originalName: "工作", displayName: "工作", hidden: false, builtIn: true, color: "", activeCount: 2 }],
   keyConfigured: { deepseek: false, qwen: false, glm: false },
   dataDirectory: "C:\\PomeTodo\\data",
   screenshotDirectory: "C:\\PomeTodo\\screenshots",
+  dataDirectoryIsDefault: true,
+  screenshotDirectoryIsDefault: true,
   version: "0.1.0",
 };
 
@@ -46,15 +64,27 @@ function makeServices(overrides: Partial<SettingsServices> = {}): SettingsServic
     update: (patch) => Promise.resolve(makeSnapshot({ settings: { ...baseSettings, ...patch } })),
     renameCustomer: () => Promise.resolve(makeSnapshot()),
     hideCustomer: () => Promise.resolve(makeSnapshot({ customers: [] })),
+    renameCategory: () => Promise.resolve(makeSnapshot({})),
+    setCategoryHidden: () => Promise.resolve(makeSnapshot({})),
+    setCategoryColor: () => Promise.resolve(makeSnapshot({})),
+    reorderCategories: () => Promise.resolve(makeSnapshot({})),
+    addCategory: () => Promise.resolve(makeSnapshot({})),
+    deleteCategory: () => Promise.resolve(makeSnapshot({})),
     saveApiKey: () => Promise.resolve(makeSnapshot({ keyConfigured: { deepseek: true, qwen: false, glm: false } })),
     clearApiKey: () => Promise.resolve(makeSnapshot()),
     chooseDirectory: () => Promise.resolve(null),
     applyDirectoryChange: () =>
       Promise.resolve({ snapshot: makeSnapshot({ dataDirectory: "D:\\新目录" }), message: "数据目录已更换。" }),
     exportBackup: () => Promise.resolve({ message: "备份已导出。" }),
+    exportMarkdown: () => Promise.resolve({ message: "Markdown 已导出。" }),
+    backupNow: () => Promise.resolve("C:\fake\backups\auto-test.zip"),
+    revealFolder: () => Promise.resolve(),
+    openPublicRepo: () => Promise.resolve(),
     chooseBackupImport: () => Promise.resolve(null),
     importBackup: () =>
       Promise.resolve({ snapshot: makeSnapshot({ version: "0.1.0" }), message: "备份导入成功。" }),
+    syncStatus: () => Promise.resolve({ enabled: false, pendingPush: 0, lastPushAt: null }),
+    syncNow: () => Promise.resolve({ pushed: 0, conflicts: 0, pulled: 0, appliedRemote: 0, skipped: 0 }),
     ...overrides,
   };
 }
@@ -216,7 +246,7 @@ describe("settings controller core", () => {
   it("applies the directory change only with a preview token", async () => {
     const applied: SettingsSnapshot[] = [];
     const core = createSettingsControllerCore(
-      makeServices({ applyDirectoryChange: () => Promise.resolve({ snapshot: makeSnapshot({ dataDirectory: "D:\\新目录" }), message: "数据目录已更换。" }) }),
+      makeServices({ applyDirectoryChange: () => Promise.resolve({ snapshot: makeSnapshot({ dataDirectory: "D:\\新目录", dataDirectoryIsDefault: false }), message: "数据目录已更换。" }) }),
       { onSnapshotApplied: (snapshot) => applied.push(snapshot) },
     );
     await core.load();
@@ -255,6 +285,39 @@ describe("settings controller core", () => {
     expect(applied).toHaveLength(0);
   });
 
+  it("导出已完成但有缺失附件时明确提醒，不显示完整成功", async () => {
+    const report = { message: "备份已导出；有 2 个附件在本机缺失，详见缺失文件清单。", missingAttachmentCount: 2 };
+    const core = createSettingsControllerCore(makeServices({ exportBackup: async () => report }));
+    await core.load();
+    expect(await core.exportBackup()).toEqual({ ok: true, value: report });
+    expect(core.getState().actionMessage).toEqual({ tone: "error", text: report.message });
+  });
+
+  it("立即备份展示后台完整性报告并刷新时间，缺失报告保留已导出结果", async () => {
+    const report = { path: "C:\\Synthetic\\partial.zip", message: "备份已保存；有 3 个附件在本机缺失。", missingAttachmentCount: 3 };
+    let loads = 0;
+    const core = createSettingsControllerCore(makeServices({
+      load: async () => { loads++; return makeSnapshot(); },
+      backupNow: async () => report,
+    }));
+    await core.load();
+    expect((await core.backupNow()).ok).toBe(true);
+    expect(loads).toBe(2);
+    expect(core.getState().actionMessage).toEqual({ tone: "error", text: report.message });
+    expect(core.getState().busy).toBe(false);
+  });
+
+  it("立即备份兼容旧字符串服务，并保留关闭开关时的真实提示", async () => {
+    const core = createSettingsControllerCore(makeServices({ backupNow: async () => "C:\\Synthetic\\complete.zip" }));
+    await core.load();
+    expect(await core.backupNow()).toEqual({ ok: true, value: "C:\\Synthetic\\complete.zip" });
+    expect(core.getState().actionMessage?.tone).toBe("success");
+    const skipped = createSettingsControllerCore(makeServices({ backupNow: async () => "" }));
+    await skipped.load();
+    expect((await skipped.backupNow()).ok).toBe(false);
+    expect(skipped.getState().actionMessage?.text).toContain("自动备份已关闭");
+  });
+
   it("returns the import preview as-is and only imports on confirm", async () => {
     let importCalls = 0;
     const core = createSettingsControllerCore(
@@ -286,8 +349,38 @@ describe("settings controller core", () => {
 
     const result = await core.importBackup("token-import-1");
 
-    expect(result).toEqual({ ok: false, message: "备份文件已损坏" });
+    expect(result).toEqual({ ok: false, message: "备份文件已损坏\n请重新选择备份文件后再试。" });
     expect(core.getState().snapshot?.version).toBe("0.1.0");
+  });
+
+  it("目录执行失败保留原始错误并指引重新预检，不切换资料或宣称成功", async () => {
+    const onSnapshotApplied = () => { throw new Error("失败不应通知宿主成功"); };
+    const core = createSettingsControllerCore(makeServices({
+      applyDirectoryChange: async () => { throw new Error("目标目录无法写入"); },
+    }), { onSnapshotApplied });
+    await core.load();
+    const result = await core.applyDirectoryChange(directoryPreview.token);
+    expect(result).toEqual({ ok: false, message: "目标目录无法写入\n请重新选择目录后再试。" });
+    expect(core.getState().actionMessage).toEqual({ tone: "error", text: "目标目录无法写入\n请重新选择目录后再试。" });
+    expect(core.getState().snapshot?.dataDirectory).toBe(baseSnapshot.dataDirectory);
+    expect(core.getState().busy).toBe(false);
+  });
+
+  it("统一保存位置成功但已有附件缺失时应用新目录并明确提醒", async () => {
+    const report = { snapshot: makeSnapshot({ storageRoot: "D:\\PomeTodo" }), message: "保存位置已更换；原有 2 个附件在本机缺失。", missingAttachmentCount: 2 };
+    const core = createSettingsControllerCore(makeServices({ applyDirectoryChange: async () => report }));
+    await core.load();
+    expect(await core.applyDirectoryChange("storage-token")).toEqual({ ok: true, value: report });
+    expect(core.getState().snapshot?.storageRoot).toBe("D:\\PomeTodo");
+    expect(core.getState().actionMessage).toEqual({ tone: "error", text: report.message });
+  });
+
+  it("不完整备份恢复成功时应用结果并保留缺失提醒", async () => {
+    const report = { snapshot: makeSnapshot(), message: "任务已恢复；有 2 个附件未包含在备份中。", missingAttachmentCount: 2 };
+    const core = createSettingsControllerCore(makeServices({ importBackup: async () => report }));
+    await core.load();
+    expect(await core.importBackup("import-token")).toEqual({ ok: true, value: report });
+    expect(core.getState().actionMessage).toEqual({ tone: "error", text: report.message });
   });
 
   it("surfaces key save success through keyConfigured and clears busy", async () => {
@@ -310,5 +403,20 @@ describe("settings controller core", () => {
 
     expect(result).toEqual({ ok: false, message: "密钥加密保存失败" });
     expect(core.getState().snapshot?.keyConfigured.deepseek).toBe(false);
+  });
+
+  it("deletes a category and passes the refusal reason through", async () => {
+    const okCore = createSettingsControllerCore(makeServices());
+    await okCore.load();
+    expect((await okCore.deleteCategory("临时分类")).ok).toBe(true);
+
+    const core = createSettingsControllerCore(
+      makeServices({ deleteCategory: () => Promise.reject(new Error("内置分类不能删除")) }),
+    );
+    await core.load();
+
+    const result = await core.deleteCategory("工作");
+
+    expect(result).toEqual({ ok: false, message: "内置分类不能删除" });
   });
 });

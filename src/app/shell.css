@@ -5,20 +5,29 @@
   --pome-border: var(--separator); --pome-hover: var(--chip-hover-bg);
   --pome-focus: var(--accent);
 }
-:where(button) { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; }
+button { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; }
 button > svg { display: block; flex-shrink: 0; }
+/* 滚动条：与工作区同一套（4px、平时不可见、鼠标进入该区域才显现）。
+   这台机器上系统是"始终显示滚动条"，不写这套就会得到带箭头的经典滚动条，更粗且一直可见。
+   两台界面同属一个窗口，值必须一致，否则切换时会看到两种粗细。 */
 *::-webkit-scrollbar { width: 4px; height: 4px; }
 *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
-*::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 2px; }
+*::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 10%); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(0 0 0 / 20%); }
 *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 12%); }
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 24%); }
+html, body, #root { margin: 0; width: 100%; height: 100%; background: var(--surface-bg); overflow: hidden; }
 body { color: var(--pome-text); background: var(--pome-bg); }
+.pometodo-shell, .pome-content, .pome-page { background: var(--surface-bg); }
 .pometodo-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.pometodo-shell > .pome-titlebar { flex: 0 0 36px; display: flex; align-items: center; border-bottom: 1px solid var(--separator); background: var(--input-bg); user-select: none; }
-.pome-brand { display: flex; align-items: center; gap: 8px; flex: 1; height: 100%; padding-left: 12px; font-size: 12.5px; font-weight: 600; min-width: 0; color: var(--text-secondary); }
-.pome-mark { display: block; width: 16px; height: 16px; border-radius: 4px; object-fit: contain; }
-.pome-title-tools { display: flex; align-items: center; gap: 2px; padding-right: 8px; }
-.pome-icon-button { border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); display: inline-grid; place-items: center; width: 28px; height: 26px; padding: 0; cursor: pointer; flex-shrink: 0; }
+.pometodo-shell > .pome-titlebar { flex: 0 0 36px; display: flex; align-items: center; border-bottom: 0; background: var(--panel-bg); user-select: none; }
+.pome-title-date { display: flex; align-items: center; flex: 1; min-width: 0; height: 26px; padding-left: 12px; color: var(--text-muted); font: var(--weight-normal) var(--text-sm)/18px var(--font-ui); white-space: nowrap; }
+.pome-title-logo { width: 24px; height: 24px; border-radius: 7px; object-fit: contain; }
+.pome-title-date-text { margin-left: 8px; }
+.pome-title-tools { display: flex; align-items: center; gap: 0; padding-right: 8px; }
+.pome-title-tools > .pome-icon-button + .pome-icon-button { margin-left: 2px; }
+.pome-icon-button { border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; cursor: pointer; flex-shrink: 0; }
 .pome-icon-button svg { width: 13px; height: 13px; }
 .pome-icon-button:hover:not(:disabled) { color: var(--tool-btn-hover-color); background: var(--tool-btn-hover-bg); }
 .pome-icon-button[aria-pressed="true"] { color: var(--accent); background: var(--accent-bg); }
@@ -26,12 +35,17 @@ body { color: var(--pome-text); background: var(--pome-bg); }
 .pome-icon-button:disabled { opacity: .4; cursor: default; }
 .pome-icon-button:focus-visible { outline: 2px solid var(--pome-focus); outline-offset: 2px; }
 .pome-close-button:hover:not(:disabled) { color: var(--close-btn-hover-color); background: var(--close-btn-hover-bg); }
-.pome-title-divider { width: 1px; height: 16px; background: var(--pome-border); margin: 0 6px; }
 .pome-content { flex: 1; min-height: 0; overflow: hidden; position: relative; }
 .pome-page { height: 100%; min-height: 0; box-sizing: border-box; }
-.pome-page[hidden] { display: block; visibility: hidden; position: absolute; inset: 0; pointer-events: none; }
+.pome-page[hidden] { display: block; visibility: hidden; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
 .pome-startup-state { max-width: 360px; padding: 48px 12px; margin: auto; line-height: 1.8; }
 .pome-startup-state h1 { font-size: 20px; margin-bottom: 12px; }
 .pome-startup-state p { color: var(--pome-muted); overflow-wrap: anywhere; font-size: 14px; }
-.pome-action-error { position: fixed; bottom: 18px; left: 18px; right: 18px; z-index: 1100; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 1px solid #dc6666; border-radius: 10px; background: var(--pome-panel); box-shadow: 0 4px 18px rgba(0, 0, 0, .12); }
+.pome-action-error { position: fixed; bottom: 18px; left: 18px; right: 18px; z-index: 1100; display: flex; align-items: center; gap: 0; padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 1px solid #dc6666; border-radius: 10px; background: var(--pome-panel); box-shadow: 0 4px 18px rgba(0, 0, 0, .12); }
+.pome-action-error > * + * { margin-left: 8px; }
 .pome-action-error button { margin-left: auto; border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+.feedback-settings-entry { position: relative; }
+.pome-icon-button.feedback-settings-entry.has-feedback-reply,
+.pometodo-app .chrome-icon.feedback-settings-entry.has-feedback-reply,
+.pometodo-portal .chrome-icon.feedback-settings-entry.has-feedback-reply { color: var(--accent); }
+.feedback-unread-dot { display: block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #e54d55; pointer-events: none; }

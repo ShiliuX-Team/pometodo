@@ -15,19 +15,20 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  background: var(--surface-bg);
   font-family: var(--font);
   font-size: var(--text-sm);
   color: var(--text-primary);
   line-height: 1.5;
 }
 
-.pometodo-settings .settings-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px;
+.pometodo-settings .settings-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px;
   overflow-x: hidden;
 }
 
 .pometodo-settings .settings-groups {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -38,7 +39,7 @@
   gap: 12px;
   flex-shrink: 0;
   justify-content: space-between;
-  padding: 15px var(--page-header-inset) 12px;
+  padding: 15px var(--page-header-inset) 10px;
   background: var(--panel-bg);
   border-bottom: 1px solid var(--separator);
 }
@@ -55,12 +56,6 @@
   font-size: 20px;
   line-height: 28px;
   font-weight: var(--weight-semibold);
-}
-
-.pometodo-settings .settings-subtitle {
-  font-size: 11.5px;
-  line-height: 17px;
-  color: var(--text-muted);
 }
 
 .pometodo-settings .settings-loading {
@@ -127,7 +122,7 @@
 }
 
 /* === Group cards === */
-.pometodo-settings .settings-button.settings-back { display: inline-flex; align-items: center; justify-content: center; height: var(--page-action-height); min-width: var(--page-action-width); padding: 0 18px; font: 600 12.5px/18px var(--font); }
+.pometodo-settings .settings-button.settings-back { display: inline-flex; align-items: center; justify-content: center; height: var(--page-action-height); min-width: var(--page-action-width); padding: 0 18px; font: var(--text-action-weight) var(--text-sm)/18px var(--font-ui); }
 .pometodo-settings .settings-card {
   border: 1px solid var(--settings-module-summary-border);
   border-radius: 10px;
@@ -136,15 +131,15 @@
   flex-shrink: 0;
 }
 .pometodo-settings .settings-card.open { background: var(--card-inner-bg); border-color: var(--card-border); box-shadow: 0 .5px 0 rgba(255,255,255,.3) inset; }
-.pometodo-settings .settings-card.settings-focus-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); transition: border-color .3s ease-out, box-shadow .3s ease-out; }
 [data-theme="dark"] .pometodo-settings .settings-card.open { box-shadow: 0 .5px 0 rgba(255,255,255,.04) inset; }
+.pometodo-settings .settings-card.settings-focus-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); transition: border-color .3s ease-out, box-shadow .3s ease-out; }
 
 .pometodo-settings .settings-card-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 8px 10px;
   min-height: 34px;
   border: none;
   background: transparent;
@@ -180,12 +175,12 @@
   color: var(--text-primary);
 }
 .pometodo-settings .settings-card > h2.settings-card-title { padding: 7px 10px; min-height: 34px; display: flex; align-items: center; }
-.pometodo-settings .settings-card .settings-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; min-height: 46px; }
+.pometodo-settings .settings-card .settings-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; min-height: 44px; }
 .pometodo-settings .settings-card .settings-card-header .settings-card-title { min-width: 0; }
 
 .pometodo-settings .settings-card-body {
   margin-top: 0;
-  padding: 10px 12px 12px;
+  padding: 9px 12px 11px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -303,6 +298,9 @@
 }
 
 .pometodo-settings .settings-segment button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 5px 12px;
   border: none;
   border-radius: 7px;
@@ -311,6 +309,7 @@
   font-family: var(--font);
   font-size: var(--text-sm);
   font-weight: var(--weight-normal);
+  line-height: 18px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -449,6 +448,9 @@
 
 /* === Buttons === */
 .pometodo-settings .settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 31px;
   min-width: 70px;
   padding: 0 12px;
@@ -459,6 +461,7 @@
   font-family: var(--font);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  line-height: 18px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -531,12 +534,16 @@
 }
 
 .pometodo-settings .settings-chip-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 2px 2px;
   border: none;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font);
   font-size: var(--text-sm);
+  line-height: 18px;
   cursor: pointer;
 }
 
@@ -570,6 +577,9 @@
 }
 
 .pometodo-settings .settings-chip-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 3px 12px;
   border: 1px dashed var(--separator);
   border-radius: 999px;
@@ -577,6 +587,7 @@
   color: var(--text-secondary);
   font-family: var(--font);
   font-size: var(--text-sm);
+  line-height: 18px;
   cursor: pointer;
 }
 
@@ -647,6 +658,9 @@
 }
 
 .pometodo-settings .settings-customer-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 22px;
   padding: 1px 8px;
   border: 1px solid var(--separator);
@@ -654,6 +668,7 @@
   background: var(--panel-bg);
   color: var(--text-secondary);
   font-size: var(--text-xs);
+  line-height: 16px;
   text-align: center;
   flex-shrink: 0;
 }
@@ -754,7 +769,10 @@
 /* === Overlay dialog === */
 .pometodo-settings .settings-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1200;
   display: flex;
   align-items: center;
@@ -832,6 +850,33 @@
 /* 临时写入只阻止重复操作；持续不可用的控件才降低对比度。 */
 .pometodo-settings [data-unavailable="true"] { opacity: .5; }
 .pometodo-settings[aria-busy="true"] :disabled { cursor: wait; }
+
+/* Safari 10.1（macOS 10.13）尚不支持 flex gap；用相邻兄弟间距保持设置模块布局。 */
+@supports not (gap: 1px) {
+  .pometodo-settings .settings-scroll > * + * { margin-top: 12px; }
+  .pometodo-settings .settings-groups > * + * { margin-top: 12px; }
+  .pometodo-settings .settings-notice > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-card-toggle > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-card-header > * + * { margin-left: 10px; }
+  .pometodo-settings .settings-stack > * + * { margin-top: 10px; }
+  .pometodo-settings .settings-inline-toggle-grid > * + * { margin-top: 8px; }
+  .pometodo-settings .settings-segment > button + button { margin-left: 4px; }
+  .pometodo-settings .settings-radio-group > * + * { margin-top: 8px; }
+  .pometodo-settings .settings-radio-option > * + * { margin-left: 10px; }
+  .pometodo-settings .settings-radio-copy > * + * { margin-top: 2px; }
+  .pometodo-settings .settings-input-row > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-button-row > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-chip-list > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-chip > * + * { margin-left: 2px; }
+  .pometodo-settings .settings-inline-editor > * + * { margin-top: 8px; }
+  .pometodo-settings .settings-inline-grid > * + * { margin-left: 10px; }
+  .pometodo-settings .settings-inline-actions > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-customer-row > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-preview-list > * + * { margin-top: 8px; }
+  .pometodo-settings .settings-preview-row > * + * { margin-left: 10px; }
+  .pometodo-settings .settings-dialog-heading > * + * { margin-left: 8px; }
+  .pometodo-settings .settings-dialog-actions > * + * { margin-left: 8px; }
+}
 
 /* === Focus visibility === */
 .pometodo-settings button:focus-visible,

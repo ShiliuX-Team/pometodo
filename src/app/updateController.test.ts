@@ -20,6 +20,64 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 async function settle() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
 
 describe("更新控制器", () => {
+  it("Windows安装调用返回后恢复可重试，不能让仍运行的程序永远停在安装中", async () => {
+    const svc = services({}, newRelease);
+    const core = createUpdateController(svc);
+    const detach = core.mount();
+    await core.checkManual();
+    core.download(); await settle();
+    core.install(); await settle();
+    expect(core.getSnapshot()).toMatchObject({ download: "ready", installing: false });
+    core.install(); await settle();
+    expect(svc.install).toHaveBeenCalledTimes(2);
+    detach();
+  });
+
+  it("Mac 自动检查保留手动安装能力，下载后成功打开包恢复 ready，可再次打开", async () => {
+    const macRelease: UpdateCheck = { ...newRelease, installationMode: "manual" };
+    const svc = services({}, macRelease);
+    const core = createUpdateController(svc);
+    const detach = core.mount();
+    core.checkAuto(); await settle();
+    expect(core.getSnapshot().check).toEqual(macRelease);
+    core.download(); await settle();
+    expect(core.getSnapshot().download).toBe("ready");
+    core.install();
+    expect(core.getSnapshot().installing).toBe(true);
+    await settle();
+    expect(core.getSnapshot()).toMatchObject({ download: "ready", installing: false, actionError: null });
+    core.install(); await settle();
+    expect(svc.install).toHaveBeenCalledTimes(2);
+    detach();
+  });
+
+  it("Mac 打开包失败保留下载，提示打开失败并允许重试", async () => {
+    const install = vi.fn<() => Promise<void>>().mockRejectedValueOnce({ failed: true }).mockResolvedValueOnce(undefined);
+    const core = createUpdateController(services({ install }, { ...newRelease, installationMode: "manual" }));
+    const detach = core.mount();
+    await core.checkManual(); core.download(); await settle();
+    core.install(); await settle();
+    expect(core.getSnapshot()).toMatchObject({ download: "ready", installing: false, actionError: "打开安装包失败，请重试" });
+    core.install(); await settle();
+    expect(core.getSnapshot()).toMatchObject({ download: "ready", installing: false, actionError: null });
+    detach();
+  });
+
+  it("原生字符串错误可见；Mac 包失效后可以重新下载，ready 默认仍防重复下载", async () => {
+    const svc = services({ install: vi.fn(async () => { throw "安装包已失效，请重新下载"; }) }, { ...newRelease, installationMode: "manual" });
+    const core = createUpdateController(svc);
+    const detach = core.mount();
+    await core.checkManual(); core.download(); await settle();
+    core.install(); await settle();
+    expect(core.getSnapshot().actionError).toBe("安装包已失效，请重新下载");
+    core.download();
+    expect(svc.download).toHaveBeenCalledTimes(1);
+    core.redownload(); await settle();
+    expect(svc.download).toHaveBeenCalledTimes(2);
+    expect(core.getSnapshot()).toMatchObject({ download: "ready", installing: false, actionError: null });
+    detach();
+  });
+
   it("主动检查返回结果并写入快照；无新版时不进入下载", async () => {
     const svc = services();
     const core = createUpdateController(svc);

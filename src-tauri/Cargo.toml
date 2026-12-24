@@ -1,6 +1,6 @@
 [package]
 name = "pometodo-desktop"
-version = "0.1.4"
+version = "0.2.18"
 edition = "2021"
 publish = false
 license = "GPL-3.0-only"
@@ -9,6 +9,8 @@ description = "PomeTodo independent Windows todo application"
 [features]
 default = []
 official-services = []
+# Development-only model experiments. Shipping builds must not enable this feature.
+semantic-lab = ["dep:ort", "dep:tokenizers"]
 
 [lib]
 name = "pometodo_desktop_lib"
@@ -19,10 +21,14 @@ tauri-build = { version = "=2.6.1", features = [] }
 
 [dependencies]
 pometodo-core = { path = "../crates/todo-core" }
-tauri = { version = "=2.11.1", features = ["tray-icon"] }
+tauri = { version = "=2.11.1", features = ["tray-icon", "macos-private-api"] }
 tauri-plugin-single-instance = "=2.4.2"
 tauri-plugin-autostart = "=2.5.1"
+tauri-plugin-global-shortcut = "=2.3.2"
 tauri-plugin-notification = "=2.3.3"
+# 到点提醒要能带"完成/稍后/忽略"按钮：官方插件在桌面端不支持按钮（Mobile Only）。
+# 与 prototype/desktop-shell 用的是同一份实现路径。
+notify-rust = "=4.18.0"
 tauri-plugin-dialog = "=2.7.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -31,16 +37,46 @@ chrono = "0.4"
 uuid = { version = "1", features = ["v4"] }
 base64 = "0.22"
 arboard = "=3.6.1"
-clipboard-win = "=5.4.1"
-image = { version = "=0.25.10", default-features = false, features = ["png"] }
+# 解码哪些图片格式＝白名单里承诺哪些（floating.rs::DROP_IMAGE_EXTENSIONS 与前端 drop.ts 同一张表）。
+# 只开这五个，不开 avif/tiff：前者要拉 ravif/dav1d 让包体与编译时间翻倍，后者日常截图用不上。
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "json", "native-tls", "system-proxy"] }
+# 「猜你想找」本地语义匹配（第 1 段：引擎与数据层）。两条都是硬约束，别顺手改：
+# 1) ort 必须 load-dynamic，不能用默认的 download-binaries：那个构建脚本无视 cargo --offline，
+#    会从 pyke CDN 拉 341MB 静态库，直接破掉本仓库「构建与测试一律 --offline --locked」的规矩；
+#    而且它的 Windows x64 发行没有 CPU-only 版，会白送一个 18MB 的 DirectML.dll。
+#    运行时加载本机已有的 onnxruntime.dll（正式落地走首启下载，见 semantic.rs 的解析顺序）。
+ort = { version = "=2.0.0-rc.13", optional = true, default-features = false, features = ["std", "load-dynamic"] }
+# 2) tokenizers 必须关默认特性、用纯 Rust 的 fancy-regex：默认的 onig 是 C/C++，
+#    与静态库混链会报 LNK2038: RuntimeLibrary 不匹配；esaxx_fast 同样是 C++。
+#    0.23 会 compile_error! 要求两者之一，fancy-regex 不需要 flex/bison/cmake。
+tokenizers = { version = "=0.23.2", optional = true, default-features = false, features = ["fancy-regex"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.4"
+security-framework = "=3.7.0"
+ring = "=0.17.14"
 
 [target.'cfg(windows)'.dependencies]
+clipboard-win = "=5.4.1"
+# `#[implement]` 生成的代码要直接看得见 windows-core（与 windows 同版本，缓存里本来就有）。
+windows-core = "=0.58.0"
+wry = { version = "=0.55.1", features = ["os-webview"] }
+# Native context menu filtering; reuse the exact WebView COM versions already locked.
+webview2-com = "=0.38.2"
+windows-core-webview2 = { package = "windows-core", version = "=0.61.2" }
 windows = { version = "=0.58.0", features = [
-  "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr",
-  "Storage_Streams", "Win32_System_WinRT", "Win32_Security_Cryptography", "Win32_System_Memory",
-  "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Storage_Packaging_Appx"
+  # implement：实现 COM 接口（这里要用 IDropTarget）时才会导出那些 *_Impl trait。
+  "Foundation", "Foundation_Collections", "implement", "Globalization", "Graphics_Imaging", "Media_Ocr",
+  "Storage_Streams", "Win32_System_WinRT", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_DataExchange",
+  "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_HiDpi", "Win32_System_Ole", "Win32_System_Com", "Win32_UI_Accessibility",
+  "Win32_System_SystemServices", "Win32_System_Threading", "Win32_Graphics_Gdi", "Win32_System_Com_StructuredStorage",
+  "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging", "Win32_Storage_Packaging_Appx"
+  ,"Win32_System_LibraryLoader", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Registry", "Win32_Security"
 ] }
 
 [dev-dependencies]
 tempfile = "3"
+# 离线对分测试要直接读标定语料 seed.sqlite（只读），所以按 todo-core 同一版本引 rusqlite；
+# 与 pometodo-core 同版本同特性 → feature 合并后共用同一份 bundled SQLite，不新增包。
+rusqlite = { version = "0.31", features = ["bundled"] }

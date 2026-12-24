@@ -17,6 +17,9 @@ pub struct MenuSnapshot {
     main_visible: bool,
     floating_enabled: bool,
     theme: String,
+    panel_palette: String,
+    /// 「贴在桌面上」当前状态：菜单里那颗开关要照着它画。
+    pinned_to_desktop: bool,
 }
 
 #[derive(Default)]
@@ -83,16 +86,22 @@ pub fn open(
     app: &tauri::AppHandle,
     floating: bool,
     anchor: PhysicalPosition<f64>,
+    pomodoro_active: bool,
 ) -> Result<(), String> {
     let window = app
         .get_webview_window("context-menu")
         .ok_or("菜单窗口不可用")?;
     window.hide().map_err(|_| "菜单未能收起")?;
     let state = app.state::<ContextMenuState>();
-    let theme = {
+    let (theme, panel_palette, pinned_to_desktop) = {
         let storage = app.state::<StorageState>();
         let guard = storage.inner.lock().map_err(|_| "菜单无法读取设置")?;
-        guard.as_ref().map_err(Clone::clone)?.repo.settings()?.theme
+        let settings = guard.as_ref().map_err(Clone::clone)?.repo.settings()?;
+        (
+            settings.theme.clone(),
+            settings.panel_palette.clone(),
+            settings.pinned_to_desktop,
+        )
     };
     let snapshot = MenuSnapshot {
         id: state.sequence.fetch_add(1, Ordering::SeqCst) + 1,
@@ -102,6 +111,8 @@ pub fn open(
             .is_some_and(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)),
         floating_enabled: floating::is_enabled(app)?,
         theme,
+        panel_palette,
+        pinned_to_desktop,
     };
     let monitor = window
         .monitor_from_point(anchor.x, anchor.y)
@@ -112,7 +123,16 @@ pub fn open(
     let scale = monitor.scale_factor();
     let size = (
         (WIDTH * scale).round() as u32,
-        ((if floating { 135.0 } else { 212.0 }) * scale).round() as u32,
+        // 浮球菜单：普通状态少一行；任何皮肤专注计时中都多出「退出专注」。
+        // 托盘菜单保留自己的固定高度。
+        ((if !floating {
+            257.0
+        } else if pomodoro_active {
+            240.0
+        } else {
+            206.0
+        }) * scale)
+            .round() as u32,
     );
     let (x, y) = popup_origin(
         (anchor.x.round() as i32, anchor.y.round() as i32),
@@ -133,6 +153,11 @@ pub fn open(
         .set_position(PhysicalPosition::new(x, y))
         .map_err(|_| "菜单未能定位")?;
     *state.pending.lock().map_err(|_| "菜单状态不可用")? = Some(snapshot.clone());
+    // 告诉浮球"菜单开着"：两颗窗口都是置顶窗、没有主从关系，浮球那侧任何一次带焦点的展开
+    // 都会把菜单挤成焦点丢失而当场消失（作者 2026-09-24 看到的"右键菜单闪一下就没了"）。
+    if floating {
+        let _ = app.emit_to("floating", "pometodo-floating-menu", true);
+    }
     app.emit_to("context-menu", "pometodo-menu-open", snapshot)
         .map_err(|_| "菜单未能打开".into())
 }
@@ -142,6 +167,7 @@ fn dismiss(app: &tauri::AppHandle) -> Result<(), String> {
         .pending
         .lock()
         .map_err(|_| "菜单状态不可用")? = None;
+    let _ = app.emit_to("floating", "pometodo-floating-menu", false);
     if let Some(window) = app.get_webview_window("context-menu") {
         window.hide().map_err(|_| "菜单未能收起")?;
     }
@@ -178,6 +204,25 @@ pub fn pometodo_menu_present(app: tauri::AppHandle, id: u64) -> Result<(), Strin
     Ok(())
 }
 
+/// 托盘／浮球菜单里的「贴在桌面上」：落盘 → 让页面刷新开关 → 看门狗立刻按住新样式。
+/// 这是锁定态的主要解除出口之一（面板点不动的时候，只有菜单和快捷键够得着）。
+fn set_desktop_pin(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
+    let level = {
+        let storage = app.state::<StorageState>();
+        let mut guard = storage.inner.lock().map_err(|_| "菜单无法保存设置")?;
+        let level = guard.as_mut().map_err(|e| e.clone())?.repo.settings()?.window_level.clone();
+        guard
+            .as_mut()
+            .map_err(|e| e.clone())?
+            .repo
+            .update_settings(serde_json::json!({ "pinnedToDesktop": on }))?;
+        level
+    };
+    let _ = app.emit("pometodo-data-changed", ());
+    crate::window_transparency::set_window_flags(app, on, on || level == "top");
+    Ok(())
+}
+
 #[tauri::command]
 pub fn pometodo_menu_action(app: tauri::AppHandle, id: u64, action: String) -> Result<(), String> {
     let snapshot = app
@@ -189,7 +234,7 @@ pub fn pometodo_menu_action(app: tauri::AppHandle, id: u64, action: String) -> R
     let Some(snapshot) = snapshot.filter(|s| s.id == id) else {
         return Ok(());
     };
-    if snapshot.floating && !matches!(action.as_str(), "dismiss" | "floating" | "settings") {
+    if snapshot.floating && !matches!(action.as_str(), "dismiss" | "main" | "floating" | "settings" | "pin" | "pomodoro" | "pomodoro-stop") {
         return Err("菜单操作不可用".into());
     }
     dismiss(&app)?;
@@ -200,7 +245,9 @@ pub fn pometodo_menu_action(app: tauri::AppHandle, id: u64, action: String) -> R
                 app.get_webview_window("main")
                     .ok_or("待办窗口不可用")?
                     .hide()
-                    .map_err(|_| "窗口未能收起".into())
+                    .map_err(|_| "窗口未能收起".to_string())?;
+                let _ = app.emit("pometodo-main-visibility", false);
+                Ok(())
             } else {
                 crate::show_window(&app);
                 Ok(())
@@ -214,7 +261,30 @@ pub fn pometodo_menu_action(app: tauri::AppHandle, id: u64, action: String) -> R
                 !floating::is_enabled(&app)?
             },
         ),
-        "settings" => floating::pometodo_open_main(app.clone(), None, Some(true)),
+        "settings" => floating::pometodo_open_main(app.clone(), None, Some(true), None),
+        "pin" => {
+            let pinned = !snapshot.pinned_to_desktop;
+            // 窗口还收在托盘里／被最小化时，先把面板打开再贴：否则"贴在桌面"确实生效了，
+            // 屏幕上却什么都没变，用户只会以为这颗按钮没用（作者 2026-09-23 实机指出）。
+            // 走的是现成那条开窗路径：unminimize ＋ show ＋ set_focus，位置用窗口自己记住的那个。
+            if pinned && !snapshot.main_visible {
+                crate::show_window(&app);
+            }
+            set_desktop_pin(&app, pinned)?;
+            // 贴在桌面＝整块窗口点穿，只有按住 Ctrl 才临时放行鼠标（见 window_transparency.rs）。
+            // 这一条不说出来，用户只会觉得"窗口突然点不动了"；交给球下方那句去讲。
+            let _ = app.emit_to("floating", "pometodo-floating-pin", serde_json::json!({ "pinned": pinned }));
+            Ok(())
+        }
+        // 「番茄钟」：原生同样只递一票。开始／暂停／跳过／继续／结束全在前端那一处状态机里判，
+        // 计时状态也只有前端和菜单读得到（同一个本机记录），这里不掺和。
+        "pomodoro" => app
+            .emit_to("floating", "pometodo-floating-pomodoro", serde_json::json!({ "action": "advance" }))
+            .map_err(|_| "番茄钟指令未能送达浮球".to_string()),
+        // 锁住的东西必须留一条出路：计时中滚轮改不了档，那就得能「结束」。作者 09-26 实机指出。
+        "pomodoro-stop" => app
+            .emit_to("floating", "pometodo-floating-pomodoro", serde_json::json!({ "action": "stop" }))
+            .map_err(|_| "番茄钟指令未能送达浮球".to_string()),
         "quit" => {
             app.exit(0);
             Ok(())

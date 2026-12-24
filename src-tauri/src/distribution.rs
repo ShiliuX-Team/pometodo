@@ -11,16 +11,48 @@ pub const UPDATE_CHANNEL: &str = if OFFICIAL_SERVICES {
 } else {
     "byok"
 };
-pub const MANIFEST_URL: &str = if OFFICIAL_SERVICES {
-    "https://www.shiliux.com/downloads/pometodo/latest/release.json"
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum UpdatePlatform {
+    Windows,
+    MacosX86_64,
+}
+
+pub(crate) const UPDATE_PLATFORM: UpdatePlatform = if cfg!(target_os = "macos") {
+    UpdatePlatform::MacosX86_64
 } else {
-    "https://www.shiliux.com/downloads/pometodo/byok/latest/release.json"
+    UpdatePlatform::Windows
 };
-pub const DOWNLOAD_PATH: &str = if OFFICIAL_SERVICES {
-    "/downloads/pometodo/releases/"
-} else {
-    "/downloads/pometodo/byok/releases/"
-};
+
+pub(crate) const fn manifest_url_for(platform: UpdatePlatform, official: bool) -> &'static str {
+    match (platform, official) {
+        (UpdatePlatform::Windows, true) => {
+            "https://community-no-update.invalid/downloads/pometodo/latest/release.json"
+        }
+        (UpdatePlatform::Windows, false) => {
+            "https://community-no-update.invalid/downloads/pometodo/byok/latest/release.json"
+        }
+        (UpdatePlatform::MacosX86_64, true) => {
+            "https://community-no-update.invalid/downloads/pometodo/macos/latest/release.json"
+        }
+        (UpdatePlatform::MacosX86_64, false) => {
+            "https://community-no-update.invalid/downloads/pometodo/byok/macos/latest/release.json"
+        }
+    }
+}
+
+pub(crate) const fn download_path_for(platform: UpdatePlatform, official: bool) -> &'static str {
+    match (platform, official) {
+        (UpdatePlatform::Windows, true) => "/downloads/pometodo/releases/",
+        (UpdatePlatform::Windows, false) => "/downloads/pometodo/byok/releases/",
+        (UpdatePlatform::MacosX86_64, true) => "/downloads/pometodo/macos/releases/",
+        (UpdatePlatform::MacosX86_64, false) => "/downloads/pometodo/byok/macos/releases/",
+    }
+}
+
+pub const MANIFEST_URL: &str = manifest_url_for(UPDATE_PLATFORM, OFFICIAL_SERVICES);
+// Semantic assets share this original channel boundary across platforms.
+// Installer downloads use download_path_for with their explicit platform.
+pub const DOWNLOAD_PATH: &str = download_path_for(UpdatePlatform::Windows, OFFICIAL_SERVICES);
 
 pub fn effective_preferences(mut value: SmartArrangePreferences) -> SmartArrangePreferences {
     if !OFFICIAL_SERVICES && value.source == SmartArrangeSource::Official {
@@ -32,7 +64,7 @@ pub fn effective_preferences(mut value: SmartArrangePreferences) -> SmartArrange
 
 pub fn validate_preferences(value: &SmartArrangePreferences) -> Result<(), String> {
     if !OFFICIAL_SERVICES && value.source != SmartArrangeSource::Byok {
-        return Err("请使用自带 Key 配置智能整理".into());
+        return Err("请使用自有 Key 配置智能整理".into());
     }
     Ok(())
 }

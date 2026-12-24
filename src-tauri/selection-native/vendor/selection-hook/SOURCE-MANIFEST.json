@@ -1,0 +1,62 @@
+[
+  {
+    "path": "LICENSE",
+    "sha256": "5fcca777ed1a5d4799d764ca9ca36058f1b4bd2b33c650832a9669f8794e2ec8",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/LICENSE",
+    "normalizedSha256": "eb4911809b1a1c6c2b9d56c9cecb5577785f528f72bef52c66b60d9bf78a5d7c"
+  },
+  {
+    "path": "src/windows/core/engine.h",
+    "sha256": "584ee58ef30b1171aef8dfc04099776e9ba108d606d5bf8bc756b4b12fe12938",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/core/engine.h",
+    "normalizedSha256": "584ee58ef30b1171aef8dfc04099776e9ba108d606d5bf8bc756b4b12fe12938"
+  },
+  {
+    "path": "src/windows/core/engine.cc",
+    "sha256": "0a6b097f9bc257c3370224e81802921464e352c8e65c013918cb174ad1021542",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/core/engine.cc",
+    "normalizedSha256": "0a6b097f9bc257c3370224e81802921464e352c8e65c013918cb174ad1021542"
+  },
+  {
+    "path": "src/windows/core/types.h",
+    "sha256": "0ce3e5702727b81d627df556b5a882f8459845f93d72292bf8b392ade960c468",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/core/types.h",
+    "normalizedSha256": "0ce3e5702727b81d627df556b5a882f8459845f93d72292bf8b392ade960c468"
+  },
+  {
+    "path": "src/windows/lib/clipboard.h",
+    "sha256": "4fc63b283310e33d60628102219f1152baecb54973f336c8bcaf09d8c195cc29",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/clipboard.h",
+    "normalizedSha256": "4fc63b283310e33d60628102219f1152baecb54973f336c8bcaf09d8c195cc29"
+  },
+  {
+    "path": "src/windows/lib/clipboard.cc",
+    "sha256": "204075f303d5517e1b23bf56dd5ccd1bcc1496d26a38164a16fecc356f3332b6",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/clipboard.cc",
+    "normalizedSha256": "4c2da8a21fbcbd17ea16edba0ccac64d2e36be6002ee36bc29e8c58f92868e97"
+  },
+  {
+    "path": "src/windows/lib/utils.h",
+    "sha256": "f2d0445887292165c848f3c61d54c8b8939ef73ac2338ca43f3aa08b4404d51f",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/utils.h",
+    "normalizedSha256": "f2d0445887292165c848f3c61d54c8b8939ef73ac2338ca43f3aa08b4404d51f"
+  },
+  {
+    "path": "src/windows/lib/utils.cc",
+    "sha256": "2d34c65668775c76db1d699d04b2af38d9396548a171da42ce3383748d019479",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/utils.cc",
+    "normalizedSha256": "b60b04e439976eabe646f22c12f038c28268fe97492f511c907174172aaf4fa0"
+  },
+  {
+    "path": "src/windows/lib/string_pool.h",
+    "sha256": "31ca097b68eeb0f463095de2220c43f5ea98e30edd8c4641af47faaa5667e21c",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/string_pool.h",
+    "normalizedSha256": "e94a605555f10d5a9b32bf17c2c1799ae685d917245257990e931c9b77d4c08b"
+  },
+  {
+    "path": "src/windows/lib/string_pool.cc",
+    "sha256": "4fbbbdd30de407a19028a70e1b8b1b054a5ce4f6c68b3085763a573a4b3cb48c",
+    "source": "https://raw.githubusercontent.com/0xfullex/selection-hook/v2.1.1/src/windows/lib/string_pool.cc",
+    "normalizedSha256": "86ed822aa64cf27b0ff167262dcf4a94caa147d99408852df1f034ee91a52e46"
+  }
+]

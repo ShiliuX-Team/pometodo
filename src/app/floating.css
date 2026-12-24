@@ -1,42 +1,248 @@
+html, body, #root { margin: 0; width: 100%; height: 100%; background: transparent !important; overflow: hidden; }
 :root[data-window="floating"], :root[data-window="floating"] body,
-:root[data-window="floating-preview"], :root[data-window="floating-preview"] body { background: transparent; overflow: hidden; }
-.pome-floating-shell { --float-start: #2a6fdb; --float-end: #4a90e2; --float-shadow: 2,111,215; width: 100%; height: 100vh; box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; color: var(--text-primary); user-select: none; }
-:root[data-theme="dark"] .pome-floating-shell { --float-start: #111827; --float-end: #374151; --float-shadow: 11,15,20; }
+:root[data-window="floating-preview"], :root[data-window="floating-preview"] body,
+:root[data-window="floating-tooltip"], :root[data-window="floating-tooltip"] body { background: transparent !important; overflow: hidden; }
+.pome-floating-shell { --float-start: #2a6fdb; --float-end: #4a90e2; --float-task-hover: var(--interaction-hover, rgba(0, 0, 0, .04)); position: fixed; top: 0; right: 0; bottom: 0; left: 0; box-sizing: border-box; font-family: var(--font-ui); color: var(--text-primary); user-select: none; }
+:root[data-theme="dark"] .pome-floating-shell { --float-start: #111827; --float-end: #374151; --float-task-hover: var(--interaction-hover, rgba(255, 255, 255, .06)); }
 .pome-floating-shell button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
 .pome-floating-shell button:not(.pome-floating-ball):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.pome-floating-ball-row { height: 76px; padding-top: 12px; box-sizing: border-box; display: flex; justify-content: flex-end; padding-right: 30px; }
-.pome-floating-shell .pome-floating-ball { position: relative; flex: 0 0 64px; width: 64px; height: 64px; padding: 0; border-radius: 50%; outline: none; touch-action: none; }
-.pome-float-circle, .pome-float-ring, .pome-float-shadow { position: absolute; pointer-events: none; border-radius: 50%; }
-.pome-float-circle { width: 56px; height: 56px; inset: 4px; background: linear-gradient(225deg, var(--float-start), var(--float-end)); display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; transition: transform 120ms cubic-bezier(.25,.46,.45,.94); }
-.pome-float-circle strong { font-size: 17px; font-weight: 700; line-height: 21px; }
-.pome-float-circle > span { margin-top: 1px; font-size: 9px; font-weight: 500; line-height: 12px; opacity: .9; }
-.pome-float-ring { inset: 0; border: 3.5px solid rgba(255,255,255,.4314); box-sizing: border-box; }
-.pome-float-shadow { width: 78px; height: 78px; top: -7px; left: -7px; background: radial-gradient(circle closest-side, rgba(var(--float-shadow),.2824) 0%, rgba(var(--float-shadow),.1176) 58%, rgba(var(--float-shadow),0) 100%); opacity: 1; transition: transform 120ms cubic-bezier(.25,.46,.45,.94), opacity 120ms cubic-bezier(.25,.46,.45,.94); }
-.pome-floating-ball:not(:hover) .pome-float-shadow { opacity: .86; }
-.pome-floating-ball:hover .pome-float-circle { transform: scale(1.05); }
-.pome-floating-ball:hover .pome-float-shadow { transform: scale(1.08); opacity: 1; }
-.pome-float-card-layer { position: relative; margin-top: -8px; padding-top: 30px; padding-bottom: 30px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 120ms cubic-bezier(.25,.46,.45,.94), visibility 0s linear 120ms; }
-.expanded .pome-float-card-layer { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.pome-float-panel { position: relative; width: 300px; max-width: calc(100vw - 60px); max-height: calc(100vh - 128px); overflow-y: auto; box-sizing: border-box; margin-left: auto; margin-right: 30px; padding: 12px 14px; border: 1px solid var(--separator); background: var(--panel-bg); border-radius: 12px; box-shadow: 0 0 24px rgba(16,24,40,.18); }
-.pome-float-arrow { position: absolute; right: 57px; top: 25px; width: 10px; height: 10px; transform: rotate(45deg); border-top: 1px solid var(--separator); border-left: 1px solid var(--separator); background: var(--panel-bg); z-index: 1; }
-.pome-float-task { display: block; width: 100%; padding: 10px 0; text-align: left; border-radius: 4px; }
-.pome-float-task + .pome-float-task { border-top: .8px solid var(--separator); border-radius: 0; }
-.pome-float-task:hover { background: var(--bg-card-hover); }
-.pome-float-task-heading { display: flex; align-items: flex-start; min-width: 0; gap: 6px; margin-bottom: 6px; }
-.pome-float-status { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; background: var(--amber); }
-.pome-float-status.in_progress { background: var(--blue); }
-.pome-float-task-heading > strong { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 18.125px; max-height: 36.25px; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.pome-float-customer { display: block; margin-left: 12px; color: var(--text-secondary); font-size: 11.5px; font-weight: 500; line-height: 17px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pome-float-due { flex: 0 0 auto; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 7px; border-radius: 4px; font-size: 11.5px; font-weight: 500; line-height: 16px; border: 1px solid var(--separator); color: var(--text-secondary); background: var(--chip-bg); }
-.pome-float-due.overdue { color: var(--red); background: var(--red-soft); border-color: var(--red-border); }
-.pome-float-due.today { color: var(--amber-text); background: var(--amber-soft); border-color: var(--amber-border); }
-.pome-float-due.upcoming { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-border); }
-.pome-floating-shell .pome-float-view-all { display: block; width: 100%; text-align: right; border-top: .8px solid var(--separator); padding: 8px 0 0; margin-top: 0; font-size: 11.5px; font-weight: 500; color: var(--accent); }
-.pome-float-view-all:hover { text-decoration: underline; }
+.pome-floating-shell .pome-floating-ball { position: absolute; width: 64px; height: 64px; padding: 0; border-radius: 50%; outline: none; touch-action: none; transition: left 150ms ease-out, top 150ms ease-out; }
+/* 探头态向屏内补一条命中区，与原生侧的穿透判定圈重合；否则"能点的圈"比"能抓的球"大，鼠标停在球边上什么都点不动。 */
+.pome-floating-shell .pome-floating-ball.docked-left::before, .pome-floating-shell .pome-floating-ball.docked-right::before { content: ""; position: absolute; top: 14px; bottom: 14px; width: 44px; }
+.pome-floating-shell .pome-floating-ball.docked-left:not(.peek-out)::before { left: 100%; }
+.pome-floating-shell .pome-floating-ball.docked-right:not(.peek-out)::before { right: 100%; }
+/* 贴顶：同一条命中补带，转个方向朝下补。 */
+.pome-floating-shell .pome-floating-ball.docked-top::before { content: ""; position: absolute; left: 14px; right: 14px; height: 44px; }
+.pome-floating-shell .pome-floating-ball.docked-top:not(.peek-out)::before { top: 100%; }
+/* 拖动时不能带位置过渡，否则球会拖在后面不跟手。 */
+.pome-floating-shell .pome-floating-ball.dragging { transition: none; }
+.pome-float-circle { position: absolute; pointer-events: none; width: 64px; height: 64px; top: 0; right: 0; bottom: 0; left: 0; color: white; transition: transform 120ms cubic-bezier(.25,.46,.45,.94), filter 120ms ease-out; }
+.pome-xiaoqi { position: absolute; top: 1px; right: 1px; bottom: 1px; left: 1px; display: block; }
+.pome-xiaoqi > svg { width: 100%; height: 100%; overflow: visible; }
+.pome-float-classic { position: absolute; top: 4px; right: 4px; bottom: 4px; left: 4px; }
+.pome-float-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.pome-float-circle.has-reminder { --float-start: #1f5df2; --float-end: #70a8ff; animation: pome-reminder-arrive 520ms cubic-bezier(.22,1,.36,1) 2; }
+.pome-float-circle.has-reminder .pome-float-count { background: #e34949; }
+@keyframes pome-reminder-arrive { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.05); } }
+.pome-floating-ball:hover .pome-float-circle { transform: scale(1.05); filter: saturate(1.08) brightness(1.03); }
+.pome-floating-ball:hover .pome-xiaoqi { transform: translateY(-1px); }
+/* 正拖着文件在这颗球上方：只加一点"接得住"的提示，不换形状、不加文字（作者：别占视觉焦点）。
+   实测这条状态没有 DragLeave 可依，复位由前端按超时兜（见 FloatingBall.tsx 的 armDropWatch）。 */
+.pome-floating-ball.dropping .pome-float-circle { transform: scale(1.07); filter: saturate(1.12) brightness(1.06); }
+.pome-float-card-layer { position: relative; padding: 4px 6px 6px; opacity: 0; transform: translateY(-6px); transition: opacity 100ms ease-out, transform 100ms ease-out; pointer-events: none; }
+.expanded .pome-float-card-layer { opacity: 1; transform: none; pointer-events: auto; }
+/* 悬停气泡：概要 600ms 出、久停留原地换情绪句。之前没有任何样式，等于裸文字贴在窗口左上角，看不见。 */
+.pome-float-bubble { position: absolute; z-index: 4; box-sizing: border-box; max-width: 260px; padding: 5px 11px; border-radius: 999px; background: var(--panel-bg); color: var(--text-secondary); font-size: 11.5px; font-weight: 400; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 10px rgba(16,24,40,.10); }
+.pome-float-feedback-link { display: block; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; cursor: pointer; }
+.pome-float-feedback-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* 日期提示沿用浮球菜单的宽度与锚定规则，低频动作收进更多菜单。 */
+.pome-float-proactive { position: absolute; z-index: 3; box-sizing: border-box; min-width: 168px; padding: 9px 12px 10px; border-radius: 12px; background: var(--panel-bg); box-shadow: 0 4px 14px rgba(16,24,40,.10); }
+.pome-float-panel { position: absolute; box-sizing: border-box; min-width: 168px; padding: 8px 16px 8px; border: 0; background: var(--panel-bg); border-radius: 12px; box-shadow: 0 4px 14px rgba(16,24,40,.10); }
+/* 悬停按主流菜单做法（macOS 菜单 / Raycast）：一块向外缩进的圆角淡底垫在文字后面，文字不移动；
+   悬停行上下两条分隔线暂时隐藏，避免「直角亮块夹在两条线之间」像表格被选中。
+   淡底用伪元素画（不占布局、不改行高），左右各外扩 6px 落在面板内边距里；
+   用 left/right 而不用 inset（Safari 11 不认识 inset）。
+   四周留白一致：面板内边距 上 8 / 左右 16 / 下 8，淡底上下各内缩 2px、左右外扩 6px，
+   于是淡底到面板边缘上、下、左、右都是 10px（作者 10-06 指出原先左右只有 6px、比上方窄）。 */
+.pome-float-task { position: relative; z-index: 0; display: block; width: 100%; padding: 9px 0; text-align: left; background: none; }
+.pome-float-task.is-menu-open { z-index:2; }
+.pome-float-task::before { content: ""; position: absolute; z-index: -1; top: 2px; right: -6px; bottom: 2px; left: -6px; border-radius: 8px; background: transparent; transition: background-color 120ms ease-out; pointer-events: none; }
+.pome-float-task:hover::before, .pome-float-task:focus-visible::before { background: var(--float-task-hover); }
+.pome-float-task + .pome-float-task { border-top: .8px solid var(--separator); }
+.pome-float-task:hover, .pome-float-task:hover + .pome-float-task { border-top-color: transparent; }
+.pome-float-task-heading { position: relative; display: flex; align-items: flex-start; min-width: 0; gap: 6px; margin-bottom: 3px; }
+.pome-float-task .pome-float-task-heading { align-items: center; }
+.pome-float-status.urgent { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 12px; width: 12px; height: 18px; margin: 0; color: var(--red); }
+.pome-float-status.urgent > svg { display: block; }
+.pome-floating-shell button.pome-float-status.urgent { flex:0 0 24px; width:24px; height:24px; padding:0; margin:-3px 0; border:0; border-radius:6px; background:transparent; cursor:pointer; }
+.pome-floating-shell button.pome-float-status.urgent:not(:disabled):hover { background:var(--chip-hover-bg); }
+.pome-floating-shell .pome-float-task-heading>.task-step-ring { display:inline-grid; place-items:center; flex:none; width:24px; height:24px; margin:-2px 0; padding:0; border-radius:6px; }
+.pome-floating-shell .pome-float-task-heading>.task-step-ring>svg { width:18px; height:18px; }
+.pome-floating-shell .pome-float-task-heading>.task-step-ring:not(:disabled):hover { background:var(--chip-hover-bg); }
+.pome-float-task-heading > strong { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 500; line-height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pome-floating-shell .pome-float-task-open { display:block; flex:1 1 auto; min-width:0; padding:0; text-align:left; overflow:hidden; white-space:nowrap; font-size:13px; line-height:20px; }
+.pome-float-task-open strong { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:500; }
+.pome-float-task-bottom { display:flex; align-items:center; gap:8px; min-height:24px; }
+.pome-float-task-signals { display:flex; align-items:center; flex:1 1 auto; min-width:0; min-height:24px; gap:5px; overflow:hidden; }
+.pome-floating-shell .pome-float-task-signals>button,.pome-floating-shell .pome-float-task-signals>.pome-float-notice-date { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box; min-width:24px; height:18px; gap:2px; padding:0 4px; border-radius:6px; font-size:10px; font-weight:400; line-height:18px; }
+/* 角标可见高18px，透明命中补齐到24px；父行保留24px高，不裁剪扩展。 */
+.pome-floating-shell .pome-float-task-signals>button::after { content:""; position:absolute; top:-3px; right:0; bottom:-3px; left:0; }
+.pome-floating-shell .pome-float-task-signals>button>svg,.pome-floating-shell .pome-float-task-signals>.pome-float-notice-date>svg { flex:none; width:10px; height:10px; }
+.pome-floating-shell .pome-float-task-signals>.pome-float-due { flex:none; }
+.pome-floating-shell .pome-float-task[data-signal-compact] .pome-float-task-signals>.pome-float-due { flex:0 1 auto; }
+.pome-float-task-signals>.pome-float-due>span { overflow:hidden; text-overflow:ellipsis; }
+.pome-floating-shell .pome-float-reminder-badge { color:var(--text-secondary); background:color-mix(in srgb,var(--task-neutral-bg) 45%,transparent); white-space:nowrap; }
+.pome-floating-shell .pome-float-attachment-badge { color:var(--text-secondary); background:color-mix(in srgb,var(--task-neutral-bg) 45%,transparent); white-space:nowrap; }
+.pome-float-task[data-signal-compact] .pome-float-reminder-label { display:none; }
+.pome-floating-shell .pome-float-task-signals>button:not(.pome-float-due):not(:disabled):hover { background:var(--chip-hover-bg); }
+.pome-float-task-actions { display:flex; flex:none; gap:2px; opacity:0; pointer-events:none; }
+.pome-float-task:hover .pome-float-task-actions,.pome-float-task.is-menu-open .pome-float-task-actions,:root:not([data-task-action-input="pointer"]) .pome-float-task:focus-within .pome-float-task-actions { opacity:1; pointer-events:auto; }
+.pome-floating-shell .pome-float-task-actions button { display:grid; place-items:center; width:24px; height:24px; padding:0; border-radius:6px; color:var(--text-secondary); }
+.pome-floating-shell .pome-float-task-actions button:not(:disabled):hover { background:var(--chip-hover-bg); color:var(--text-primary); }
+.pome-floating-shell .pome-float-task-actions button.is-complete-action { box-sizing:border-box; border:1px solid var(--task-complete-border); background:var(--task-complete-bg); color:var(--task-complete-text); }
+.pome-floating-shell .pome-float-task-actions button.is-complete-action:not(:disabled):hover { border-color:var(--task-complete-hover-border); background:var(--task-complete-hover-bg); color:var(--task-complete-hover-text); }
+.pome-float-task.is-menu-open::before,:root:not([data-task-action-input="pointer"]) .pome-float-task:focus-within::before { background:var(--float-task-hover); }
+.pome-float-task-menu { overflow-y:auto; }
+.pome-floating-shell .pome-float-moremenu.pome-float-task-menu button { justify-content:flex-start; gap:8px; }
+.pome-float-task-menu button>svg,.pome-float-task-menu button>.task-menu-start-icon { flex:none; width:16px; height:16px; display:grid; place-items:center; }
+.pome-float-task-menu p { margin:6px; font-size:12px; }
+.pome-float-attachment-menu { max-width:min(340px,calc(100vw - 24px)); }
+.pome-floating-shell .pome-float-attachment-menu .attachment-menu-item { min-width:0; max-width:100%; }
+.pome-float-attachment-menu .attachment-menu-name { display:flex; align-items:center; flex:1 1 auto; min-width:0; text-align:left; }
+.pome-float-attachment-menu .attachment-menu-base { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.pome-float-attachment-menu .attachment-menu-ext,.pome-float-attachment-menu .attachment-menu-size { flex:none; white-space:nowrap; }
+.pome-float-attachment-menu .attachment-menu-size { color:var(--text-secondary); font-size:10px; }
+.pome-floating-shell .pome-float-task-menu .is-danger { color:var(--red); }
+@media (hover:none) { .pome-float-task-actions { opacity:1; pointer-events:auto; } }
+.pome-float-customer { display: block; color: var(--text-secondary); font-size: 11.5px; font-weight: 400; line-height: 17px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pome-float-reminder .pome-float-customer { margin-left: 19px; } /* 对齐铃铛13px＋间距6px后的标题文本 */
+/* 日期胶囊：当时按 MiSans 收到 10px；2026-10-09 换回系统雅黑后取 11px（雅黑同字号偏瘦，且整数字号不发虚），
+   上下内边距收窄，底色在原浅色上再淡三成（与主窗口卡片逾期角标调淡同一方向）。 */
+.pome-float-due { flex: none; font-size: 11px; font-weight: 400; line-height: 16px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
+.pome-float-due.overdue { color: var(--red); background: var(--red-soft); background: color-mix(in srgb, var(--red-soft) 70%, transparent); border-radius: 999px; }
+/* 明天与具体日期共用面板卡片的中性灰底，今天仍用黄色。 */
+.pome-float-due.upcoming, .pome-float-due.normal { background: var(--task-neutral-bg); color: var(--text-muted); border-radius: 999px; }
+.pome-float-due.today { color: var(--amber-text); background: var(--amber-soft); background: color-mix(in srgb, var(--amber-soft) 70%, transparent); border-radius: 999px; }
+.pome-float-task .pome-float-due { background:var(--task-neutral-bg); color:var(--task-due-neutral-text); }
+.pome-floating-shell .pome-float-task button.pome-float-due.overdue,.pome-floating-shell .pome-float-task .pome-float-notice-date.overdue { background:rgba(var(--task-due-red-rgb),.1); color:var(--task-due-overdue-text); }
+.pome-float-task .pome-float-due.today { background:var(--task-due-today-bg); color:var(--task-due-today-text); }
+.pome-float-task button.pome-float-due:not(:disabled):hover { background:var(--task-due-neutral-hover); color:var(--task-due-neutral-hover-text); }
+.pome-floating-shell .pome-float-task button.pome-float-due.overdue:not(:disabled):hover { background:rgba(var(--task-due-red-rgb),.18); color:var(--task-due-overdue-text); }
+.pome-float-task button.pome-float-due.today:not(:disabled):hover { background:var(--task-due-today-hover); color:var(--task-due-today-text); }
+.pome-float-notice { min-width: 0; }
+.pome-float-notice .pome-float-task-heading > strong { display: block; white-space: nowrap; }
+.pome-float-notice .pome-float-task-heading.has-date-fact { align-items: center; }
+.pome-float-notice .pome-float-task-heading.has-date-fact > strong { display: block; white-space: nowrap; overflow-wrap: normal; }
+.pome-float-notice .has-date-fact > .pome-float-notice-fact { flex: none; margin-top: 0; white-space: nowrap; }
+.pome-float-notice-fact { display: inline-block; margin-top: 5px; font-size: 10px; line-height: 16px; color: var(--text-secondary); }
+.pome-float-notice-fact.today { padding: 1px 6px; color: var(--amber-text); background: var(--amber-soft); background: color-mix(in srgb, var(--amber-soft) 70%, transparent); border-radius: 999px; }
+.pome-float-notice-fact.overdue { padding: 1px 6px; color: var(--red); background: var(--red-soft); background: color-mix(in srgb, var(--red-soft) 70%, transparent); border-radius: 999px; }
+.pome-float-section { margin: 2px 0 0; color: var(--text-secondary); font-size: 10.5px; line-height: 15px; opacity: .8; }
 .pome-float-error { font-size: 11.5px; line-height: 17px; color: var(--red); margin: 0 0 6px; }
-.preview-only .pome-float-card-layer { margin-top: 0; padding-top: 22px; padding-bottom: 22px; }
-.preview-only .pome-float-panel { max-height: calc(100vh - 44px); }
-.preview-only .pome-float-arrow { top: 17px; }
-.preview-only.above { display: flex; align-items: flex-end; }
-.preview-only.above .pome-float-card-layer { width: 100%; }
-.preview-only.above .pome-float-arrow { top: auto; bottom: 17px; transform: rotate(225deg); }
+.pome-float-probe { font-size: 9px; line-height: 13px; color: var(--text-secondary); margin: 0 0 6px; word-break: break-all; }
+.pome-float-reminder { position: relative; padding: 9px 0 10px; background: transparent; }
+.pome-float-reminder + .pome-float-reminder { border-top: .8px solid var(--separator); }
+.pome-float-reminder > strong { display: block; color: var(--text-primary); font-size: 13px; font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
+/* 提醒身份用内联铃铛角标承担，不再单独占一行灰字（主流做法；也去掉视觉噪点）。 */
+.pome-floating-shell .pome-float-reminder-mark { flex: none; margin-top: 3px; color: var(--status-accent); }
+/* 关闭钮：20px 方框的中心对齐标题第一行文字的中心（行高 18 → 中心 9，方框上移 1px），并往右上角贴近；
+   以前下沉 2px，看着比标题还低（2026-10-09 作者指出）。番茄钟到点卡、到点提醒卡、小沫提醒卡共用这一条。 */
+.pome-floating-shell .pome-float-reminder-close { flex: none; width: 20px; height: 20px; margin: -1px -5px 0 4px; display: grid; place-items: center; border-radius: 6px; color: var(--text-secondary); background: transparent; }
+.pome-floating-shell .pome-float-reminder-close:hover { color: var(--text-primary); background: var(--chip-hover-bg); }
+.pome-float-reminder-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 7px; }
+.pome-float-tasks.after-reminders { border-top: .8px solid var(--separator); }
+.pome-floating-shell .pome-float-reminder-actions button { min-height: 26px; padding: 0 11px; border-radius: 999px; background: var(--panel-bg); color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.pome-floating-shell .pome-float-reminder-actions button:hover { color: var(--text-primary); background: var(--chip-hover-bg); }
+.pome-floating-shell .pome-float-reminder-actions > button:first-child { background: var(--accent); color: var(--theme-contrast, #fff); }
+.pome-floating-shell .pome-float-reminder-actions > button:first-child:hover { background: var(--accent); color: var(--theme-contrast, #fff); filter: brightness(1.06); }
+.pome-floating-shell .pome-float-more { min-width: 26px; padding: 0; border-radius: 999px; color: var(--text-secondary); font-size: 13px; line-height: 1; }
+/* 三项短菜单按内容自然撑开；实测高度只用于上下避让，不反写成滚动高度。 */
+.pome-float-moremenu { position: fixed; z-index: 5; box-sizing: border-box; width: max-content; min-width: 132px; max-width: calc(100vw - 24px); padding: 4px; border: 1px solid var(--separator); border-radius: 10px; background: var(--panel-bg); box-shadow: 0 6px 20px rgba(16,24,40,.16); display: grid; }
+.pome-floating-shell .pome-float-moremenu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; padding: 0 6px; border-radius: 6px; background: transparent; color: var(--text-primary); font-size: 11.5px; text-align: left; }
+.pome-floating-shell .pome-float-moremenu button.is-separated { border-top: 1px solid var(--separator); margin-top: 3px; padding-top: 4px; border-radius: 0 0 6px 6px; }
+.pome-float-moremenu small { font-size: 10px; color: var(--text-secondary); }
+.pome-floating-shell .pome-float-moremenu button:hover { background: var(--chip-hover-bg); }
+
+@supports not (gap: 1px) {
+  .pome-float-task-heading > * + * { margin-left: 6px; }
+  .pome-float-reminder-actions > * { margin-right: 6px; margin-bottom: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pome-float-circle.has-reminder { animation: none; }
+  .pome-float-circle, .pome-float-sphere { transition: none; }
+  .pome-float-task::before { transition: none; }
+}
+
+/* 空清单时的一句话：撑住面板高度，别让它看起来是个坏掉的空白胶囊。 */
+.pome-float-empty {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--text-muted, rgb(0 0 0 / 45%));
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* —— 番茄钟跑起来时的那颗球 ——
+   作者 09-26 定：专注时它是仪器，不是活物。这一档**不挂小沫表情引擎**，换成一颗静止的蓝圆
+   （和身体同色 #5578E4，取自 xiaoqi/runtime.ts 的默认档），所以没有呼吸、没有闲置漂移、
+   没有瞌睡泡、鼠标压上去也不放大——会动的只有那条环。一轮结束把脸还给它。
+   环由 react-countdown-circle-timer 画（作者看过并排演示，点名要它：外圈圆角、那圈"槽"、
+   逐帧走法都比我们自己画的完整）。它渲染一个 54×54 的容器，我们把它摆到球体同一个位置上：
+   球是 5..59 那个半径 27 的圆，环粗 6 → 占半径 21–27，外缘正好齐球边，仍在原生 34 DIP 命中圈内。
+   颜色和渐变在 PomodoroDial.tsx 里按状态给（跑着＝渐变，暂停＝单色），这里只管位置和数字。
+   数字与主窗共用系统字体，使用常规字重。 */
+.pome-float-pomodoro-body {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  /* 配色球的 start 是浅色、end 是深色（经典球按 145° 从 start 到 end）：高光取 start、外圈取 end，
+     否则浅底配色会变成中间暗、边缘亮。默认蓝球不设变量，三个兜底色保持 09-26 定稿。 */
+  background: radial-gradient(circle at 42% 30%, var(--classic-ball-start, #5f80e6), var(--classic-ball-end, #5578E4) 62%, var(--classic-ball-end, #4e6fd4));
+  pointer-events: none;
+}
+.pome-float-pomodoro-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ball-ink, #fff);
+  font-family: var(--font-ui);
+  font-size: 26px;
+  /* 行框按字身收：30 的行高会把数字往下推（作者 09-26 看着"偏下不居中"） */
+  line-height: 1;
+  font-weight: var(--weight-normal);
+  pointer-events: none;
+}
+/* 环的容器：和球体（5..59）同一个方框，同心由位置保证，不再单独对中心。 */
+.pome-float-dial { position: absolute; top: 5px; left: 5px; width: 54px; height: 54px; pointer-events: none; }
+.pome-float-dial > div { display: block; }
+/* 计时中不做悬停放大：平时那颗球胖一下是"我活着"的反馈，计时中它是只仪器，
+   指针扫过就变形，数字和环都会看着跑位（作者 09-26 再次指出）。 */
+.pome-floating-ball:hover .pome-float-circle.is-pomodoro { transform: none; }
+/* 计时中来的待办提醒也不许让球抖：`.has-reminder` 那条 arrive 动画是 scale 两下，
+   平时是"我活着"的反馈，计时中它是仪器（作者 09-26 定：会动的只该是那条环）。
+   提醒本身照旧弹面板那一行，只是不带动作。 */
+.pome-float-circle.is-pomodoro.has-reminder { animation: none; }
+/* 暂停＝冻结：形态一律不变（环还是那段弧、还是那个位置），
+   只把整颗球连同环一起洗成更淡的灰。作者 09-26 点名不要深灰、不要表情。 */
+.pome-float-circle.is-pomodoro.is-pomodoro-paused { filter: saturate(0.12) brightness(1.42); }
+/* 浅底配色球本来就淡，再提亮会冲成一片白、数字也看不清：只去色，环已在组件里换成墨色单色。 */
+.pome-float-circle.is-pomodoro.is-pomodoro-paused.is-palette { filter: saturate(0.15); }
+/* 选时长那一行：12 档平铺两行。不用「…」二级菜单——它浮出面板矩形之外，
+   而原生命中区只认那块矩形，下面的几档根本点不到（作者 09-26 实测）。 */
+.pome-float-pomodoro-steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(26px, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+.pome-float-pomodoro-steps button {
+  min-height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.pome-float-pomodoro-steps button:hover { color: var(--text-primary); background: var(--chip-hover-bg); }
+.pome-float-pomodoro-steps button.is-default { background: var(--accent); color: var(--theme-contrast, #fff); }
+/* 「自定义…」占满一整行，点开就地换成输入框＋开始；输入框与档位同高同底色。 */
+.pome-float-pomodoro-steps .pome-float-pomodoro-custom { grid-column: 1 / -1; }
+/* 输入框和出错那句都不参与撑宽：卡片宽度只由上面 12 档决定，点开「自定义…」、报错时都不变宽（作者 2026-10-10）。 */
+.pome-float-pomodoro-custom-form { grid-column: 1 / -1; display: flex; gap: 6px; contain: inline-size; }
+.pome-float-pomodoro-custom-form input { flex: 1 1 auto; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--separator); border-radius: 999px; background: var(--panel-bg); color: var(--text-primary); font: inherit; font-size: 11.5px; outline: none; }
+.pome-float-pomodoro-custom-form input:focus { border-color: var(--accent); }
+.pome-float-pomodoro-custom-form input[aria-invalid="true"] { border-color: var(--red); }
+.pome-float-pomodoro-steps .pome-float-pomodoro-custom-form button { flex: none; padding: 0 12px; background: var(--accent); color: var(--theme-contrast, #fff); }
+.pome-float-pomodoro-custom-hint { contain: inline-size; margin: 5px 0 0; color: var(--red); font-size: 11px; line-height: 15px; }
+.pome-float-pomodoro-count.is-long { font-size: 19px; }

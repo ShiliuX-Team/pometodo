@@ -1,0 +1,10 @@
+{
+  "identifier": "main-selection-reveal",
+  "description": "Allow the main window to be shown for global selection shortcuts",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-unminimize",
+    "core:window:allow-show",
+    "core:window:allow-set-focus"
+  ]
+}

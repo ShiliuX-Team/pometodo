@@ -1,0 +1,3 @@
+.pometodo-app .task-meta .task-source,.pometodo-portal .task-meta .task-source{min-width:0}
+.pometodo-app .task-meta .task-stage-label,.pometodo-portal .task-meta .task-stage-label{flex:0 1 auto;min-width:0;max-width:55%;font-size:11px;line-height:18px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pometodo-app .task-meta .task-source+.task-stage-label:before,.pometodo-portal .task-meta .task-source+.task-stage-label:before{content:'·';margin-right:7px;color:var(--text-muted)}

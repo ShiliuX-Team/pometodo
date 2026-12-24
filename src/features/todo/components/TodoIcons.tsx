@@ -22,6 +22,12 @@ export const todoIcons = {
       <polyline points="21 15 16 10 5 21" />
     </svg>
   ),
+  /** 社区预览：用基础线条重画归档恢复图标。 */
+  archiveReturn: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 20H5V4h11v6M8 8h5M8 12h3M19 13h-3l-2 2 2 2m-2-2h5a2.5 2.5 0 0 1 0 5h-2" />
+    </svg>
+  ),
   delete: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="3 6 5 6 21 6" />

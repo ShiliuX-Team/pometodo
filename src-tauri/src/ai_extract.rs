@@ -7,6 +7,25 @@
 
 use chrono::{DateTime, FixedOffset, NaiveDate};
 
+#[cfg(test)]
+mod batch_tests {
+    use super::*;
+    #[test]
+    fn batch_is_explicit_bounded_and_atomic() {
+        let context = ExtractionContext { now: DateTime::parse_from_rfc3339("2026-10-18T12:00:00+08:00").unwrap(), kind: InputKind::Text };
+        assert!(build_batch_messages("明天核对预算，后天发通知", &context).unwrap().system.contains("tasks"));
+        let result = parse_batch_response(r#"{"tasks":[{"title":"核对预算","dueAt":"2026-10-19"},{"title":"发通知"}]}"#, &context).unwrap();
+        assert_eq!(result.len(), 2);
+        assert_eq!(result[0].due_at.as_deref(), Some("2026-10-19T00:00:00+08:00"));
+        assert!(parse_batch_response(r#"{"tasks":[]}"#, &context).unwrap().is_empty());
+        assert!(parse_batch_response(r#"{"tasks":[{"title":"预算"},{"title":2}]}"#, &context).is_err());
+        assert!(parse_batch_response(r#"{"tasks":[{"note":"仅有信息"}]}"#, &context).is_err());
+        let many = serde_json::json!({"tasks":vec![serde_json::json!({"title":"任务"});21]}).to_string();
+        assert!(parse_batch_response(&many, &context).is_err());
+        assert!(parse_batch_response(r#"{"title":"旧格式"}"#, &context).is_err());
+    }
+}
+
 /// 输入字符数上限（按 Unicode 字符计数，不按 UTF-8 字节）。
 pub const MAX_INPUT_CHARS: usize = 12_000;
 /// 模型回答字节数上限。
@@ -123,6 +142,28 @@ pub fn build_messages(
         system: SYSTEM_PROMPT.to_string(),
         user,
     })
+}
+
+/// 划词批量入口：一次请求返回所有明确事项，不按换行机械拆分。
+pub fn build_batch_messages(input: &str, context: &ExtractionContext) -> Result<PromptMessages, ExtractionError> {
+    let mut messages = build_messages(input, context)?;
+    messages.system = messages.system
+        .replace("提取一个待办任务，只返回一个 JSON 对象", "提取独立、可执行的待办任务，最多20条，只返回一个 JSON 对象")
+        .replace("{\"customerName\":null,\"title\":null,\"receivedAt\":null,\"dueAt\":null,\"note\":null}", "{\"tasks\":[{\"customerName\":null,\"title\":\"具体事项\",\"receivedAt\":null,\"dueAt\":null,\"note\":null}]}")
+        .replace("只提取一个待办：优先选择明确、最近的一项；一次只返回一个对象，不返回数组。", "tasks包含每个独立事项；同一事项的说明合并为note，不重复或凭空拆分；没有可执行事项时返回{\"tasks\":[]}。每项title必须是非空字符串。");
+    Ok(messages)
+}
+
+pub fn parse_batch_response(content: &str, context: &ExtractionContext) -> Result<Vec<ParsedExtraction>, ExtractionError> {
+    if content.len() > MAX_RESPONSE_BYTES { return Err(ExtractionError::ResponseTooLong); }
+    let value: serde_json::Value = serde_json::from_str(&extract_json_text(content)?).map_err(|_|ExtractionError::InvalidJson)?;
+    let tasks = value.get("tasks").and_then(serde_json::Value::as_array).ok_or(ExtractionError::InvalidShape)?;
+    if tasks.len() > 20 { return Err(ExtractionError::InvalidShape); }
+    tasks.iter().map(|task| {
+        let parsed = parse_response(&task.to_string(), context)?;
+        if parsed.title.is_none() { return Err(ExtractionError::InvalidShape); }
+        Ok(parsed)
+    }).collect()
 }
 
 /// 视觉直传：用户只给了截图（无 OCR 文本时）。图片由请求层以 image_url 携带。

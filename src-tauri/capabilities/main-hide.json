@@ -1,0 +1,6 @@
+{
+  "identifier": "main-hide",
+  "description": "Allow the main panel to hide to the existing tray with Escape",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-hide"]
+}

@@ -1,0 +1,18 @@
+/* 只补静态事实内容的裁切；卡片、标题、动作和状态色复用浮球公共样式。 */
+.pome-floating-shell .pome-float-notice-date { max-width:100%; }
+.pome-float-notice-date>span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.pome-floating-shell .pome-float-notice-date .pome-float-reminder-mark { margin:0; color:inherit; }
+/* 只有列表置顶提醒需要独立层级；单独弹出的8秒提醒沿面板底色。 */
+.pome-floating-shell .pome-float-notice.is-reminder-notice { --reminder-ink:color-mix(in srgb,var(--accent) 75%,var(--text-primary)); }
+.pome-floating-shell .pome-float-notice.is-reminder-notice::before { background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 13%,var(--panel-bg)),var(--panel-bg)); }
+.pome-floating-shell .pome-float-notice.is-reminder-notice:hover::before,
+.pome-floating-shell .pome-float-notice.is-reminder-notice.is-menu-open::before,
+:root:not([data-task-action-input="pointer"]) .pome-floating-shell .pome-float-notice.is-reminder-notice:focus-within::before { background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 19%,var(--panel-bg)),var(--panel-bg)); }
+.pome-floating-shell .pome-float-notice.is-reminder-notice.is-standalone-notice::before,
+.pome-floating-shell .pome-float-notice.is-reminder-notice.is-standalone-notice:hover::before,
+:root:not([data-task-action-input="pointer"]) .pome-floating-shell .pome-float-notice.is-reminder-notice.is-standalone-notice:focus-within::before { background:none; }
+.pome-floating-shell .pome-float-notice.is-reminder-notice .pome-float-reminder-badge { color:var(--reminder-ink); background:var(--panel-bg); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent); }
+.pome-floating-shell .pome-float-notice.is-reminder-notice .pome-float-task-actions { opacity:1; pointer-events:auto; }
+.pome-floating-shell .pome-float-notice.is-reminder-notice .pome-float-task-actions button:not(.is-complete-action) { box-sizing:border-box; color:var(--text-secondary); border:1px solid transparent; background:transparent; }
+.pome-floating-shell .pome-float-notice.is-reminder-notice .pome-float-task-actions button:not(:disabled):hover { color:var(--reminder-ink); background:var(--accent-bg); border-color:color-mix(in srgb,var(--accent) 25%,transparent); }
+.pome-floating-shell .pome-float-notice .pome-float-task-actions button>.task-menu-start-icon { display:grid; place-items:center; }

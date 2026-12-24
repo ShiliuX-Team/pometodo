@@ -1,0 +1,30 @@
+/* 覆盖层只占卡片内部，不参与排版，也不截断内部 Pointer 拖序。 */
+.task-card > .task-file-drop-feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px dashed #8bbada;
+  border-radius: inherit;
+  background: rgba(234, 245, 255, .95);
+  color: #397aa8;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.task-card > .task-file-drop-feedback svg {
+  flex: none;
+}
+
+:root[data-theme="dark"] .task-card > .task-file-drop-feedback {
+  border-color: #547b9d;
+  background: rgba(29, 54, 74, .95);
+  color: #accce7;
+}

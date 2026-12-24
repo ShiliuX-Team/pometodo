@@ -1,40 +1,32 @@
-# PomeTodo
+# PomeTodo 社区源码预览版
 
-Windows 上的轻量待办工具：记录任务、日期、备注和截图，用 AI 把粘贴内容整理成待办草稿。
+PomeTodo 是 Windows 轻量待办工具。此分支是独立的社区源码预览，基于新版桌面客户端，保留新版工作台、本地待办、截图附件、备份、浮球、专注计时、小沫提醒逻辑及自带 API Key 的智能整理。经典版仍保留在 main 分支和原有版本发布页。
 
-公开源码方便你按自己的习惯修改界面、添加功能，做一款适合自己的待办工具。
+## 使用范围
 
-[安装包发布页](https://github.com/ShiliuX-Team/pometodo/releases) · [ShiliuX 官网](https://www.shiliux.com/) · [开发指南](docs/DEVELOPMENT.md) · [项目状态](docs/STATUS.md)
+- Windows 10 / 11 x64；其他平台尚未完成验证。
+- 本地待办无需登录，数据使用独立目录。社区版没有官网账号、付费服务、微信小程序同步或官方自动更新；自带 Key 请求会发送到自己选择的服务商（DeepSeek、千问、智谱），费用由自己的服务商账户承担。
+- 小沫原版动画及未确认授权的旧品牌素材未随源码分发，预览版使用独立替代图形。没有附带模型权重或字体二进制。
+- 本次仅发布源码，不提供安装包。下载 ZIP 后不能直接运行软件；请勿覆盖正式版数据，开发与测试使用虚构资料。
 
-## 能做什么
+## 开发与构建
 
-- 本地记录、搜索和归档待办，保存截图附件，导出与恢复备份。
-- 用文字或截图进行 AI 整理，核对草稿后再保存。
-- 支持工作、生活、学习场景，以及浮球快捷入口。
+准备 Windows 10 / 11 x64、Node.js 22（至少 22.13）、pnpm 11、Rust stable、Visual Studio C++ Build Tools、Windows SDK 和 WebView2。参考 [Tauri Windows 构建环境](https://v2.tauri.app/start/prerequisites/#windows)。本地中文 OCR 另需系统中文识别组件。
 
-**本仓库的软件免登录，没有官方账户模块。** 本地待办可直接使用；AI 整理填写自己的 API Key，支持 DeepSeek、千问和智谱。需要官方账户与 AI 服务，可使用 ShiliuX 官网提供的安装包；官网版也支持自带 Key。
+在本仓库根目录执行：
 
-## 下载或修改
+    corepack pnpm install --frozen-lockfile
+    corepack pnpm tauri dev
+    corepack pnpm build
+    corepack pnpm test
+    corepack pnpm run build:desktop
 
-只想使用软件，请在发布页查找 Windows 安装包；是否已提供及当前版本见[项目状态](docs/STATUS.md)。GitHub 的“Download ZIP”下载的是源码，解压后不能直接当作软件运行。
+首次安装依赖需要联网；完整缓存准备好后才能离线构建。build:desktop 构建可执行文件，不生成安装包，不发布或部署。请保持默认功能配置；official-services 需要独立私有实现，不属于本仓库。semantic-lab 是实验功能，不用于正常构建。
 
-想修改源码，先准备 Node.js 22、pnpm 11、Rust 和 Windows 构建工具，具体见[开发环境](docs/DEVELOPMENT.md#开发环境)，然后在项目根目录运行：
+此次预览源代码通过 Windows 本地前端类型检查、生产构建、168 套共 1426 项前端测试，以及 28 项 Windows 原生专项测试（包含两项虚构图片的系统中文 OCR 实测）。这些是定向验证，不代表所有功能、安全、硬件与系统环境已经验收。
 
-```powershell
-corepack pnpm install --frozen-lockfile
-corepack pnpm tauri dev
-```
+## 参与和许可
 
-调试版使用独立数据目录。常用修改入口与检查命令见[开发指南](docs/DEVELOPMENT.md)。
+项目采用 [GPL-3.0-only](LICENSE)；第三方组件的授权和分发边界见 [NOTICE](docs/NOTICE.md)。原有经典版和许可历史保持不变。本次发布不授权第三方未确认素材，也不调整官网商业服务。
 
-## 数据与范围
-
-任务和附件保存在本机。使用 AI 时，文字或处理后的截图会发送给你选择的服务商，费用由自己的服务商账户承担；图片直传失败时回退 Windows OCR 文字识别。客户端启动时检查更新。详情见[数据与网络](docs/DEVELOPMENT.md#数据与网络)。
-
-当前公开源码不含官方账户实现、网关后台、服务密钥或真实用户资料。早期公开版本及其许可保留在历史记录中。手机版与跨设备同步尚未交付。
-
-## 许可与参与
-
-采用 [GPL-3.0-only](LICENSE)，允许使用、修改和商业分发；分发受 GPL 覆盖的程序时，须按许可证提供对应源码并保留必要声明。第三方许可和品牌范围见[版权说明](docs/NOTICE.md)。
-
-你可以只在自己电脑上修改使用，也可以按[参与指南](.github/CONTRIBUTING.md)提交改进。安全问题请按[安全反馈说明](.github/SECURITY.md)私下报告。
+社区源码问题请通过 [Issues](https://github.com/ShiliuX-Team/pometodo/issues) 报告，注明 community-preview-20261225、Windows 版本、第一次失败的操作，以及必要的脱敏错误片段。官网版或微信小程序请使用 [ShiliuX 官网](https://www.shiliux.com/)的官方联系方式；安全问题请私下报告，不要公开真实任务、附件、密钥、账户或付款信息。

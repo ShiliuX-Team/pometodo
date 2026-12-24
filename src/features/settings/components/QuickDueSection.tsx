@@ -1,11 +1,9 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import type { QuickDueSetting } from "../../../contracts/settings";
-import {
-  QUICK_DUE_MAX_LABEL_LENGTH,
-  quickDueEditorAfterSubmit,
-  type QuickDueEditorSnapshot,
-} from "../settingsModel";
+import { QUICK_DUE_MAX_LABEL_LENGTH } from "../settingsModel";
 import { settingsTexts } from "../settingsTexts";
+import { PlusMark } from "../../todo/next/workspaceIcons";
+import { Trash } from "../../todo/next/icons";
 
 export interface QuickDueEditorState {
   /** null 表示添加新标签。 */
@@ -17,159 +15,163 @@ export interface QuickDueEditorState {
 interface QuickDueSectionProps {
   options: QuickDueSetting[];
   busy: boolean;
-  editor: QuickDueEditorState | null;
-  dueWord: "交付" | "完成";
   onEditorChange(editor: QuickDueEditorState | null): void;
-  /** 校验通过后提交全量数组；失败返回 message 供表单内显示。 */
+  /** 校验通过后提交全量数组；失败返回 message。 */
   onCommit(label: string, daysText: string, index: number | null): Promise<{ ok: true } | { ok: false; message: string }>;
   onRemove(index: number): void;
+  /** 保存失败走设置页统一的提示通道，不在行内另起一行文字。 */
+  onError(message: string): void;
 }
 
-export default function QuickDueSection({ options, busy, editor, dueWord, onEditorChange, onCommit, onRemove }: QuickDueSectionProps) {
-  const editing = editor !== null;
-  const initial = editing && editor.index !== null ? options[editor.index] : undefined;
-
-  return (
-    <div className="settings-stack">
-      <span className="settings-row-hint">新增任务时这些按钮可一键设置{dueWord}日期</span>
-      <div className="settings-chip-list">
-        {options.map((item, index) => (
-          <span className="settings-chip" key={`${item.label}-${index}`}>
-            <button
-              className="settings-chip-label"
-              type="button"
-              disabled={busy || editing}
-              data-unavailable={editing || undefined}
-              aria-label={`编辑 ${item.label}`}
-              title={`${item.days} 天`}
-              onClick={() => onEditorChange({ index, originalLabel: item.label })}
-            >
-              {item.label}
-            </button>
-            <button
-              className="settings-chip-remove"
-              type="button"
-              disabled={busy || editing || options.length <= 1}
-              data-unavailable={editing || options.length <= 1 || undefined}
-              aria-label={`${settingsTexts.remove} ${item.label}`}
-              title={
-                editing
-                  ? "编辑期间不能移除标签"
-                  : options.length > 1
-                    ? settingsTexts.remove
-                    : settingsTexts.quickDueRemoveDenied
-              }
-              onClick={() => onRemove(index)}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-        <button
-          className="settings-chip settings-chip-add"
-          type="button"
-          disabled={busy || editing}
-          data-unavailable={editing || undefined}
-          onClick={() => onEditorChange({ index: null, originalLabel: "" })}
-        >
-          {settingsTexts.quickDueAdd}
-        </button>
-      </div>
-      {editing && (
-        <QuickDueEditor
-          key={editor.index === null ? "add" : `edit-${editor.index}`}
-          initialLabel={initial?.label ?? ""}
-          initialDays={initial ? `${initial.days}` : "1"}
-          editingIndex={editor.index}
-          busy={busy}
-          onCommit={onCommit}
-          onCancel={() => onEditorChange(null)}
-        />
-      )}
-    </div>
-  );
+/** 一行正在编辑的内容。 */
+interface Draft {
+  label: string;
+  days: string;
 }
 
-interface QuickDueEditorProps {
-  initialLabel: string;
-  initialDays: string;
-  editingIndex: number | null;
-  busy: boolean;
-  onCommit(label: string, daysText: string, index: number | null): Promise<{ ok: true } | { ok: false; message: string }>;
-  onCancel(): void;
-}
+const toDraft = (item: QuickDueSetting): Draft => ({ label: item.label, days: `${item.days}` });
 
-function QuickDueEditor({ initialLabel, initialDays, editingIndex, busy, onCommit, onCancel }: QuickDueEditorProps) {
-  const [editor, setEditor] = useState<QuickDueEditorSnapshot>({
-    label: initialLabel,
-    days: initialDays,
-    error: null,
+/**
+ * 日期标签：与「分类管理」「状态管理」同一套行式列表——名字和天数直接在行里改，
+ * 失焦或回车即保存，行尾删除，右下角新增。
+ */
+export default function QuickDueSection({
+  options,
+  busy,
+  onEditorChange,
+  onCommit,
+  onRemove,
+  onError,
+}: QuickDueSectionProps) {
+  const [drafts, setDrafts] = useState<Record<number, Draft>>(() => {
+    const initial: Record<number, Draft> = {};
+    options.forEach((item, index) => {
+      initial[index] = toDraft(item);
+    });
+    return initial;
   });
-  const [submitting, setSubmitting] = useState(false);
-  const locked = busy || submitting;
+  const [adding, setAdding] = useState<Draft | null>(null);
+  const canRemove = options.length > 1;
+  const locked = busy || adding !== null;
 
-  const submit = async () => {
-    if (locked) return;
-    setSubmitting(true);
-    try {
-      const result = await onCommit(editor.label, editor.days, editingIndex);
-      // 失败保留输入并显示错误；成功由页面关闭编辑器（组件卸载）。
-      setEditor((current) =>
-        quickDueEditorAfterSubmit({ label: current.label, days: current.days, error: current.error }, result),
-      );
-    } finally {
-      setSubmitting(false);
+  function patch(index: number, next: Partial<Draft>) {
+    setDrafts((current) => ({ ...current, [index]: { ...toDraft(options[index]), ...current[index], ...next } }));
+  }
+
+  async function save(index: number | null, value: Draft) {
+    const original = index === null ? undefined : options[index];
+    const label = value.label.trim();
+    const days = value.days.trim();
+    // 一个字都没改就不写库，也不弹"已保存"。
+    if (original && label === original.label && days === `${original.days}`) return;
+    const result = await onCommit(label, days, index);
+    if (result.ok) {
+      if (index === null) setAdding(null);
+      else setDrafts((current) => ({ ...current, [index]: { label, days } }));
+      return;
     }
-  };
+    onError(result.message);
+    // 失败退回库里真正的值，界面上不留没生效的假名字。
+    if (original && index !== null) setDrafts((current) => ({ ...current, [index]: toDraft(original) }));
+  }
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    void submit();
-  };
+  function leaveRow(index: number) {
+    onEditorChange(null);
+    void save(index, drafts[index] ?? toDraft(options[index]));
+  }
 
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape" && adding) {
       event.preventDefault();
-      if (!locked) onCancel();
+      setAdding(null);
+      return;
     }
-  };
+    if (event.key === "Enter") event.currentTarget.blur();
+  }
 
   return (
-    <form className="settings-inline-editor" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
-      <span className="settings-row-title">
-        {editingIndex === null ? "添加日期标签" : "编辑日期标签"}
-      </span>
-      <div className="settings-inline-grid">
-        <label className="settings-field">
-          <span className="settings-row-hint">{settingsTexts.quickDueLabelField}</span>
-          <input
-            className={`settings-input${editor.error ? " error" : ""}`}
-            value={editor.label}
-            maxLength={QUICK_DUE_MAX_LABEL_LENGTH + 4}
-            disabled={locked}
-            onChange={(event) => setEditor((current) => ({ ...current, label: event.target.value, error: null }))}
-          />
-        </label>
-        <label className="settings-field settings-field-days">
-          <span className="settings-row-hint">{settingsTexts.quickDueDaysField}</span>
-          <input
-            className="settings-input settings-input-center"
-            value={editor.days}
-            inputMode="numeric"
-            disabled={locked}
-            onChange={(event) => setEditor((current) => ({ ...current, days: event.target.value, error: null }))}
-          />
-        </label>
+    <div className="category-manager quick-due-manager">
+      <div className="category-list">
+        {options.map((item, index) => {
+          const draft = drafts[index] ?? toDraft(item);
+          return (
+            <div className="managed-category" key={`${item.label}-${index}`}>
+              <input
+                aria-label={`${item.label}名称`}
+                value={draft.label}
+                maxLength={QUICK_DUE_MAX_LABEL_LENGTH + 4}
+                disabled={locked}
+                onFocus={() => onEditorChange({ index, originalLabel: item.label })}
+                onChange={(event) => patch(index, { label: event.target.value })}
+                onBlur={leaveRow.bind(null, index)}
+                onKeyDown={handleKeyDown}
+              />
+              <label className="quick-due-days">
+                <input
+                  className="quick-due-days-input"
+                  aria-label={`${item.label}天数`}
+                  value={draft.days}
+                  inputMode="numeric"
+                  disabled={locked}
+                  onFocus={() => onEditorChange({ index, originalLabel: item.label })}
+                  onChange={(event) => patch(index, { days: event.target.value })}
+                  onBlur={leaveRow.bind(null, index)}
+                  onKeyDown={handleKeyDown}
+                />
+                <span className="quick-due-days-unit">{settingsTexts.quickDueDaysUnit}</span>
+              </label>
+              <button
+                className="icon-action quick-due-remove"
+                type="button"
+                aria-label={`${settingsTexts.remove}${item.label}`}
+                title={canRemove ? settingsTexts.remove : settingsTexts.quickDueRemoveDenied}
+                disabled={busy || !canRemove || locked}
+                onClick={() => onRemove(index)}
+              >
+                <Trash size={17} />
+              </button>
+            </div>
+          );
+        })}
+        {adding && (
+          <div className="managed-category">
+            <input
+              aria-label="新日期标签名称"
+              placeholder="标签名称"
+              value={adding.label}
+              maxLength={QUICK_DUE_MAX_LABEL_LENGTH + 4}
+              autoFocus
+              disabled={busy}
+              onChange={(event) => setAdding({ ...adding, label: event.target.value })}
+              onBlur={() => void save(null, adding)}
+              onKeyDown={handleKeyDown}
+            />
+            <label className="quick-due-days">
+              <input
+                className="quick-due-days-input"
+                aria-label="新日期标签天数"
+                value={adding.days}
+                inputMode="numeric"
+                disabled={busy}
+                onChange={(event) => setAdding({ ...adding, days: event.target.value })}
+                onKeyDown={handleKeyDown}
+              />
+              <span className="quick-due-days-unit">{settingsTexts.quickDueDaysUnit}</span>
+            </label>
+          </div>
+        )}
       </div>
-      {editor.error && <span className="settings-field-error">{editor.error}</span>}
-      <div className="settings-inline-actions">
-        <button className="settings-button" type="button" disabled={locked} onClick={onCancel}>
-          {settingsTexts.cancel}
-        </button>
-        <button className="settings-button primary" type="submit" disabled={locked}>
-          {editingIndex === null ? settingsTexts.add : settingsTexts.save}
+      <div className="manager-actions">
+        <button
+          className="secondary-button add-category-button"
+          type="button"
+          disabled={locked}
+          onClick={() => setAdding({ label: "", days: "1" })}
+        >
+          <PlusMark size={18} />
+          {settingsTexts.quickDueAddButton}
         </button>
       </div>
-    </form>
+    </div>
   );
 }

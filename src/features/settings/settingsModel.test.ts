@@ -4,10 +4,12 @@ import {
   canRemoveQuickDueOption,
   filterCustomers,
   formatDirectoryPath,
+  formatBackupTime,
+  formatDisplayPath,
+  attachmentsSavedSeparately,
   hasUnsavedSettingsInput,
   parseReminderTimeInput,
   planQuickDueCommit,
-  quickDueEditorAfterSubmit,
   validateCustomerDisplayName,
   validateQuickDueOption,
 } from "./settingsModel";
@@ -17,6 +19,15 @@ function option(label: string, days: number): QuickDueSetting {
 }
 
 describe("目录显示", () => {
+  it("默认附件子目录属于当前保存位置，判断目录边界且兼容Windows大小写与扩展路径", () => {
+    expect(attachmentsSavedSeparately(String.raw`C:\Users\Tester\data`,String.raw`C:\Users\Tester\data\attachments`)).toBe(false);
+    expect(attachmentsSavedSeparately(String.raw`\\?\C:\PomeTodo\data`+"\\",String.raw`c:\pometodo\DATA\attachments`)).toBe(false);
+    expect(attachmentsSavedSeparately(String.raw`D:\Data`,String.raw`D:\Data2\attachments`)).toBe(true);
+    expect(attachmentsSavedSeparately(String.raw`D:\Data`,String.raw`E:\attachments`)).toBe(true);
+    expect(attachmentsSavedSeparately(String.raw`\\server\share\data`,String.raw`\\SERVER\share\data\attachments`)).toBe(false);
+    expect(attachmentsSavedSeparately("/home/test/data","/home/test/data/attachments")).toBe(false);
+    expect(attachmentsSavedSeparately("/home/test/data","/home/test/Data/attachments")).toBe(true);
+  });
   it("显示正常盘符路径，去掉 Windows 内部前缀", () => {
     expect(formatDirectoryPath(String.raw`\\?\C:\Pome\数据`)).toBe(String.raw`C:\Pome\数据`);
   });
@@ -152,10 +163,9 @@ describe("返回前的未提交输入判断", () => {
     expect(hasUnsavedSettingsInput({ ...clean, dailyReminderEnabled: false, reminderTimeInput: "" })).toBe(false);
   });
 
-  it("Key 草稿、标签表单、改名编辑任一存在即视为未提交", () => {
+  it("Key 草稿、日期标签表单任一存在即视为未提交", () => {
     expect(hasUnsavedSettingsInput({ ...clean, apiKeyDraft: "sk-x" })).toBe(true);
     expect(hasUnsavedSettingsInput({ ...clean, quickDueEditorOpen: true })).toBe(true);
-    expect(hasUnsavedSettingsInput({ ...clean, customerRenaming: true })).toBe(true);
   });
 });
 
@@ -210,22 +220,26 @@ describe("标签编辑提交计划（下标错位防护）", () => {
   });
 });
 
-describe("标签编辑表单提交结果（保存失败保留输入）", () => {
-  const editing = { label: "D", days: "2", error: null };
+describe("备份时间与路径的展示", () => {
+  const now = new Date(2026, 8, 22, 12, 0, 0);
 
-  it("保存失败时保留输入并显示错误", () => {
-    const next = quickDueEditorAfterSubmit(editing, { ok: false, message: "已存在同名标签。" });
-    expect(next).toEqual({ label: "D", days: "2", error: "已存在同名标签。", closed: false });
+  it("上次备份按本机日期说人话", () => {
+    expect(formatBackupTime("2026-09-22T08:30:00+08:00", now)).toBe("今天 08:30");
+    expect(formatBackupTime("2026-09-21T20:05:00+08:00", now)).toBe("昨天 20:05");
+    expect(formatBackupTime("2026-08-01T09:00:00+08:00", now)).toBe("8月1日");
+    expect(formatBackupTime("2025-08-01T09:00:00+08:00", now)).toBe("2025年8月1日");
+    // 没备份过、或时间戳被改坏时宁可不显示，也别露出 Invalid Date。
+    expect(formatBackupTime(null, now)).toBeNull();
+    expect(formatBackupTime("昨天下午", now)).toBeNull();
   });
 
-  it("服务保存失败同样保留输入", () => {
-    const next = quickDueEditorAfterSubmit(editing, { ok: false, message: "保存失败" });
-    expect(next).toEqual({ label: "D", days: "2", error: "保存失败", closed: false });
-  });
-
-  it("保存成功后关闭表单", () => {
-    const next = quickDueEditorAfterSubmit(editing, { ok: true });
-    expect(next.closed).toBe(true);
-    expect(next.error).toBeNull();
+  it("路径去掉扩展前缀并压成能一眼认出的短写法", () => {
+    expect(formatDisplayPath("\\\\?\\C:\\Users\\me\\AppData\\Local\\com.pome.todo\\data"))
+      .toBe("C:\\…\\com.pome.todo\\data");
+    expect(formatDisplayPath("C:\\Users\\me\\AppData\\Roaming\\com.pome.todo")).toBe("C:\\…\\Roaming\\com.pome.todo");
+    expect(formatDisplayPath("D:\\PomeTodo\\data")).toBe("D:\\PomeTodo\\data");
+    expect(formatDisplayPath(String.raw`D:\项目资料\VeryLongProjectDirectoryName\工作记录\本机资料`)).toBe(String.raw`D:\…\工作记录\本机资料`);
+    expect(formatDisplayPath(String.raw`\\server\share\VeryLongProjectDirectoryName\archive\data`)).toBe(String.raw`\\server\share\…\archive\data`);
+    expect(formatDisplayPath("/home/synthetic/VeryLongProjectDirectoryName/pometodo/data")).toBe("/…/pometodo/data");
   });
 });

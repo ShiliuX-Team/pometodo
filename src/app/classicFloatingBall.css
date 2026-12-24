@@ -1,0 +1,32 @@
+/* 设置预览与桌面经典浮球共用同一份绘制样式；外围容器只负责尺寸和位置。 */
+.pome-classic-ball,
+.pometodo-app.settings-root .settings-row .pome-classic-ball {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  isolation: isolate;
+  color: var(--ball-ink, #fff);
+  background: linear-gradient(145deg, var(--classic-ball-start, #2a6fdb), var(--classic-ball-end, #70a8ff));
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 45%);
+}
+/* 仅加深内圆，原渐变与外圈比例保持不变；预设配色仍沿用各自原色。 */
+.pome-classic-ball::before,
+.pometodo-app.settings-root .settings-row .pome-classic-ball::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--classic-ball-start, #286bd6), var(--classic-ball-end, #649cf2));
+  pointer-events: none;
+}
+.pome-classic-ball strong,
+.pometodo-app.settings-root .settings-row .pome-classic-ball strong {
+  position: relative;
+  z-index: 1;
+  color: var(--ball-ink, #fff);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 21px;
+}

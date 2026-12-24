@@ -3,6 +3,7 @@
  * 提取自 sltool 待办模块；任务、筛选与识别草稿类型来自固定接口，
  * 本模块不再重复定义数据结构，也不包含记账动作与旧数据导入摘要。
  */
+import { match as matchPinyin } from "pinyin-pro";
 import type {
   TodoFilter,
   TodoRecognitionDraft,
@@ -74,6 +75,7 @@ export interface TodoDraftFields {
   note: string;
   receivedAt: string;
   dueAt: string;
+  reminderAt?: string;
   attachmentPaths: string[];
 }
 
@@ -83,7 +85,38 @@ const statusRank: Record<TodoStatus, number> = {
   completed: 2,
 };
 
-export function getVisibleTodoTasks(tasks: TodoTask[]) {
+/**
+ * 分类名比较只用这一个口径：去空格 + 忽略大小写。计数、筛选、候选列表、编辑框选中项
+ * 必须共用它，否则侧栏写的条数会和点进去看到的不一致；Rust 侧 `categories()` 合并分类
+ * 时用的也是同一规则（trim + 小写），两边不能各写一份。
+ */
+export function categoryKey(name: string | null | undefined): string {
+  return (name ?? "").trim().toLowerCase();
+}
+
+/** 这条任务是否属于侧栏当前选中的分类。 */
+export function taskMatchesCategory(task: Pick<TodoTask, "category">, sourceId: string): boolean {
+  return categoryKey(task.category) === categoryKey(sourceId);
+}
+
+/**
+ * 按分类数任务，键是归一化后的分类名（空串就是「未分类」）。
+ * 侧栏决定显不显示、条数徽标都读这里，才能和点进去看到的列表是同一个数。
+ */
+export function countTasksByCategory(tasks: readonly Pick<TodoTask, "category">[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const task of tasks) {
+    const key = categoryKey(task.category);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * 列表顺序。order＝"added" 时未完成任务按添加时间、新的在前（2026-10-09 群反馈：想按录入先后看）；
+ * 加急永远在最前，已完成永远按完成时间——这两条不跟排序设置走。
+ */
+export function getVisibleTodoTasks(tasks: TodoTask[], order: "due" | "added" = "due") {
   return [...tasks].sort((a, b) => {
     if (a.status === "completed" && b.status === "completed") {
       return getCompletedSortTime(b) - getCompletedSortTime(a);
@@ -95,6 +128,12 @@ export function getVisibleTodoTasks(tasks: TodoTask[]) {
     if (aUrgent && bUrgent) {
       const urgentDiff = Date.parse(b.urgentAt ?? "") - Date.parse(a.urgentAt ?? "");
       if (urgentDiff !== 0) return urgentDiff;
+    }
+
+    if (a.status !== "completed" && b.status !== "completed" && order === "added") {
+      const addedDiff = (parseTime(b.createdAt) || 0) - (parseTime(a.createdAt) || 0);
+      // 同一毫秒也保持固定顺序，不回落到交付或修改时间，编辑不应改变添加顺序。
+      return addedDiff || a.id.localeCompare(b.id);
     }
 
     if (a.status !== "completed" && b.status !== "completed") {
@@ -113,15 +152,28 @@ export function getVisibleTodoTasks(tasks: TodoTask[]) {
   });
 }
 
+/**
+ * 待回复的任务：贴了标记、并且还没结束的。
+ *
+ * 这是一条**展示口径**，不是任务状态——任务仍然停在原来的状态上。
+ * 和「加急」同一套：已完成的任务谈不上"还在等谁"，所以一律不算。
+ * 计数、筛选、列表三处都调这一个函数，避免各写一遍时口径走散。
+ */
+export function filterWaitingTasks(tasks: readonly TodoTask[]): TodoTask[] {
+  return tasks.filter((task) => task.status !== "completed" && Boolean(task.waitingAt));
+}
+
+/** 「今日」= 未结束任务中的加急、已经开始、已逾期或今天到期。
+    日期按本地日历判断：今天稍晚开始的也属于今天；开始和交付日期都没设的仍等待安排。 */
 export function isTodoInToday(task: TodoTask, now = new Date()) {
-  if (task.status === "completed") return false;
+  if (task.status === "completed" || task.archivedAt) return false;
   if (task.urgentAt) return true;
-  if (!task.dueAt) return true;
-
-  const due = new Date(task.dueAt);
-  if (Number.isNaN(due.getTime()) || Number.isNaN(now.getTime())) return true;
-
-  return startOfLocalDay(due) <= startOfLocalDay(now);
+  const today = startOfLocalDay(now);
+  return [task.startAt, task.dueAt].some((value) => {
+    if (!value) return false;
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && startOfLocalDay(date) <= today;
+  });
 }
 
 export function getFilteredTodoTasks(
@@ -136,15 +188,22 @@ export function getFilteredTodoTasks(
   return tasks.filter((task) => task.status === filter);
 }
 
-/** 客户、任务内容和备注的大小写不敏感包含匹配。 */
+const HAN_CHARACTER = /\p{Script=Han}/u;
+const PINYIN_QUERY = /^[a-z]+$/;
+
+function matchesPinyin(text: string, query: string) {
+  if (!PINYIN_QUERY.test(query) || !HAN_CHARACTER.test(text)) return false;
+  return matchPinyin(text, query) !== null;
+}
+
+/** 客户、任务内容和备注支持原文字面匹配，以及拼音全拼／首字母匹配。 */
 export function matchTodoSearch(task: TodoTask, search: string) {
   const query = search.trim().toLowerCase();
   if (!query) return true;
-  return (
-    task.customerName.toLowerCase().includes(query) ||
-    task.title.toLowerCase().includes(query) ||
-    task.note.toLowerCase().includes(query)
-  );
+  if ([task.customerName, task.title, task.note].some((text) => text.toLowerCase().includes(query))) {
+    return true;
+  }
+  return [task.customerName, task.title].some((text) => matchesPinyin(text, query));
 }
 
 export function getTodoStatusCounts(tasks: TodoTask[], now = new Date()): TodoStatusCounts {
@@ -179,20 +238,26 @@ export interface TodoDisplayGroup {
   tasks: TodoTask[];
 }
 
+/** Safari 11 没有 Array.prototype.flatMap；任务分组需要一条不依赖新 API 的展开路径。 */
+export function flattenTodoGroups(groups: TodoDisplayGroup[]): TodoTask[] {
+  return groups.reduce<TodoTask[]>((tasks, group) => tasks.concat(group.tasks), []);
+}
+
 /** 展示分组不改变持久化状态；无日期和未来加急仍保留在今日。 */
 export function getTodoDisplayGroups(tasks: TodoTask[], filter: TodoFilter, searching: boolean, now = new Date(), words = DEFAULT_DUE_WORDS): TodoDisplayGroup[] {
   if (searching) {
     const completed = getCompletedTodoGroups(tasks, now);
     return [
-      { key: "pending", label: "未完成", tone: "today", tasks: tasks.filter(task => task.status === "pending") },
+      { key: "pending", label: "未开始", tone: "today", tasks: tasks.filter(task => task.status === "pending") },
       { key: "in_progress", label: "进行中", tone: "upcoming", tasks: tasks.filter(task => task.status === "in_progress") },
-      { key: "recent", label: "最近已完成", tone: "normal", tasks: completed.recent.flatMap(group => group.tasks) },
-      { key: "archived", label: "归档已完成", tone: "normal", tasks: completed.archived.flatMap(group => group.tasks) },
+      { key: "recent", label: "最近已完成", tone: "normal", tasks: flattenTodoGroups(completed.recent) },
+      { key: "archived", label: "历史已完成", tone: "normal", tasks: flattenTodoGroups(completed.archived) },
     ].filter(group => group.tasks.length);
   }
   if (filter !== "today") return [{ key: filter, label: "", tone: "normal", tasks }];
   const day = startOfLocalDay(now);
   const keyFor = (task: TodoTask) => {
+    if (task.urgentAt) return "urgent";
     const due = getActiveDueSortTime(task);
     if (!Number.isFinite(due)) return "unscheduled";
     if (due < day) return "overdue";
@@ -200,10 +265,10 @@ export function getTodoDisplayGroups(tasks: TodoTask[], filter: TodoFilter, sear
     return "urgent";
   };
   return [
-    { key: "overdue", label: "已逾期", tone: "overdue" },
-    { key: "progress", label: `${words.expiringToday} · 进行中`, tone: "upcoming" },
-    { key: "pending", label: `${words.expiringToday} · 未完成`, tone: "today" },
     { key: "urgent", label: "加急", tone: "overdue" },
+    { key: "overdue", label: "已逾期", tone: "overdue" },
+    { key: "progress", label: "进行中", tone: "upcoming" },
+    { key: "pending", label: "未开始", tone: "today" },
     { key: "unscheduled", label: words.unscheduled, tone: "normal" },
   ].map(group => ({ ...group, tasks: tasks.filter(task => keyFor(task) === group.key) })).filter(group => group.tasks.length);
 }
@@ -289,7 +354,8 @@ export function getTodoDeferOptions(now = new Date()): TodoDeferOption[] {
   ];
 }
 
-function startOfLocalDay(value: Date) {
+/** 本地零点的毫秒戳。搜索条件门要用同一套「按天」口径，所以在这里导出而不是另写一份。 */
+export function startOfLocalDay(value: Date) {
   return new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
 }
 
@@ -318,7 +384,7 @@ function getActiveDueSortTime(task: TodoTask) {
   return startOfLocalDay(due);
 }
 
-function addLocalDays(value: Date, days: number) {
+export function addLocalDays(value: Date, days: number) {
   const date = new Date(value.getFullYear(), value.getMonth(), value.getDate());
   date.setDate(date.getDate() + days);
   return date;
@@ -376,7 +442,8 @@ export function getTodoDueInfo(task: TodoTask, now = new Date(), words = DEFAULT
   }
 
   return {
-    tone: daysUntilDue === 1 ? "today" : daysUntilDue <= 3 ? "upcoming" : "normal",
+    // 明天不再和今天同色（2026-10-09 群反馈分不清）：今天黄，明天与三天内中性灰底，更远只写日期。
+    tone: daysUntilDue <= 3 ? "upcoming" : "normal",
     label: daysUntilDue === 1 ? words.tomorrow : `${due.getMonth() + 1}月${due.getDate()}日`,
   };
 }
@@ -385,7 +452,14 @@ export function formatTodoReceivedLabel(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  return `收 ${date.getMonth() + 1}月${date.getDate()}日`;
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+export function formatTodoArchivedLabel(value: string | null) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "已搁置";
+
+  return `于${date.getMonth() + 1}月${date.getDate()}日止`;
 }
 
 /** 表单显示值（YYYY-MM-DD）转 ISO；空串返回 null，允许保存无交付日期的任务。 */
@@ -409,6 +483,22 @@ export function toTodoDateInputValue(value: string | null) {
   if (Number.isNaN(date.getTime())) return "";
   const offset = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+}
+
+/** 时间戳转本地 datetime-local 值；空值或无效值返回空串。 */
+export function toTodoDateTimeInputValue(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+/** 本地 datetime-local 值转确定时刻；空值或无效值返回 null。 */
+export function toTodoIsoDateTime(value: string | undefined) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 export function toTodoDateOffsetInputValue(days: number) {
@@ -474,7 +564,19 @@ export function applyTodoRecognitionDraft(
     note: note ?? "",
     receivedAt: receivedAt ?? "",
     dueAt: recognized.dueAt === null ? "" : dueAt ?? "",
+    reminderAt: current.reminderAt,
     attachmentPaths,
+  };
+}
+
+/** 识别结果只有附件时，仅追加附件，不能把当前编辑中的字段重置为空。 */
+export function appendTodoRecognitionAttachments(
+  current: TodoDraftFields,
+  recognized: TodoRecognitionDraft,
+): TodoDraftFields {
+  return {
+    ...current,
+    attachmentPaths: mergeTodoAttachmentPaths(current.attachmentPaths, recognized.attachmentPaths),
   };
 }
 

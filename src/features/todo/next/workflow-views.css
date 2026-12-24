@@ -1,0 +1,40 @@
+.workflow-status-manager{width:100%;min-width:0}
+.pometodo-app .settings-page .settings-pane:has(>.workflow-status-manager){min-width:0;box-sizing:border-box}
+.workflow-stages{grid-template-columns:minmax(0,1fr);min-width:0}
+.pometodo-app .workflow-status-manager .managed-category{border:0}
+.pometodo-app .workflow-status-manager .workflow-stage-row:not(:last-child),.pometodo-app .workflow-status-manager .workflow-navigation .managed-category{border-bottom:1px solid var(--border)}
+.workflow-status-manager .workflow-stage-row{display:flex;align-items:center;gap:12px;min-width:0;min-height:46px;position:relative;padding:4px 0;background:transparent}
+.workflow-stage-name{display:flex;align-items:center;gap:8px;flex:1;min-width:0;grid-column:2}
+.pometodo-app.settings-root .workflow-status-manager .workflow-stage-name input{min-width:0;width:100%;max-width:100%;flex:1;box-sizing:border-box;border:1px solid transparent;background:transparent;box-shadow:none;font:inherit;font-size:14px;padding:6px 8px}
+.pometodo-app.settings-root .workflow-status-manager .workflow-stage-name input:hover,.pometodo-app.settings-root .workflow-status-manager .workflow-stage-name input:focus{border-color:var(--border);outline:none}
+.workflow-stage-actions{display:flex;gap:4px;align-items:center;flex:none;width:68px;justify-content:flex-end;position:relative}
+.pometodo-app .workflow-status-manager .workflow-stage-row .workflow-stage-actions button{width:32px;height:32px;min-width:32px;padding:0;display:flex;align-items:center;justify-content:center}
+.workflow-stage-actions button:disabled{opacity:.3;cursor:default}
+.workflow-add-row{padding:4px 0 0}
+.pometodo-app .workflow-status-manager .workflow-add-row{justify-content:center;padding:12px 0}
+.pometodo-app .workflow-status-manager .workflow-add-trigger{margin:0}
+.workflow-add-stage{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.workflow-add-stage input{min-width:100px;width:0;flex:1;padding:8px;font:inherit;font-size:13px}
+.workflow-add-stage button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:8px 10px;border:0;border-radius:7px;background:var(--group-surface);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.workflow-add-stage button:disabled,.workflow-add-trigger:disabled{opacity:.5;cursor:default}
+.pometodo-app .workflow-status-manager .workflow-stage-row .workflow-icon-trigger{width:28px;height:28px;margin-left:-4px;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer}
+.pometodo-app .workflow-status-manager .workflow-icon-trigger:hover{background:var(--hover-fill)}
+.pometodo-portal .workflow-icon-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;box-sizing:border-box;overflow-y:auto}
+.pometodo-portal .category-context-menu.workflow-icon-menu>button{min-width:0;min-height:38px;padding:0;justify-content:center}
+.pometodo-portal .workflow-icon-menu>button[aria-checked="true"]{background:var(--hover-fill);color:var(--text)}
+.pometodo-app .workflow-status-manager .workflow-stage-delete{opacity:1;pointer-events:auto}
+.workflow-error{font-size:12px;color:var(--danger);margin:12px 0}
+.workflow-navigation{margin-top:0;padding-bottom:4px}
+.workflow-auxiliary-divider{display:flex;align-items:center;gap:10px;margin:0;height:0;position:relative;color:var(--text-muted);font-size:11px;line-height:16px}
+.workflow-auxiliary-divider:before,.workflow-auxiliary-divider:after{content:"";height:1px;background:var(--border);flex:1}
+.pometodo-app.settings-root .settings-pane .workflow-status-manager .workflow-navigation .category-manager{padding:0;background:transparent;border:0}
+.workflow-navigation .managed-category{min-height:46px}
+.workflow-navigation .status-manager-fixed{display:none}
+.pometodo-app .workflow-status-manager .managed-category{display:grid;grid-template-columns:15px minmax(0,1fr) 68px;gap:11px}
+.workflow-status-manager .workflow-stage-actions{grid-column:3;width:100%}
+.workflow-auxiliary-name{display:flex;align-items:center;gap:4px;min-width:0;grid-column:2}
+.pometodo-app.settings-root .workflow-status-manager .workflow-auxiliary-name input{min-width:0;width:100%;flex:1;box-sizing:border-box}
+.workflow-auxiliary-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;grid-column:3}
+.workflow-auxiliary-actions .managed-reset{flex:none;white-space:nowrap}
+@media(max-width:600px){.workflow-status-manager .workflow-stage-row{gap:8px}.workflow-stage-name{gap:4px}}
+.workspace-overview.workflow-overview{padding:0 var(--content-gutter,23px) 24px;min-width:0}.workflow-stage-board{display:grid;gap:16px;align-items:start;min-width:0}.workflow-overview .overview-column{min-width:0}.workflow-overview .overview-column-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 10px;margin-bottom:10px}.workflow-overview .overview-column-head h2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;margin:0}.workflow-overview .overview-column-count{font-size:12px;color:var(--text-secondary)}.workflow-overview .overview-column-dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}.workflow-overview .overview-column-dot.is-completed{background:#639d83}.workflow-overview .overview-column-cards{display:flex;flex-direction:column;gap:12px;min-height:200px}.workflow-overview .overview-card-shell .task-card{margin:0}.workflow-overview .overview-column.is-drop-target{background:var(--status-accent-soft);border-radius:10px}.workflow-overview .overview-drag-handle{touch-action:none;cursor:grab}

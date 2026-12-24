@@ -7,9 +7,11 @@ export interface UpdateRelease {
 
 export interface UpdateCheck {
   currentVersion: string;
-  channel: "standalone" | "byok" | "store";
+  channel: "standalone" | "byok" | "store" | "community-preview";
   available: boolean;
   release: UpdateRelease | null;
+  /** Older Windows hosts omit this field. Mac opens a package for manual replacement. */
+  installationMode?: "automatic" | "manual";
 }
 
 export interface UpdateProgress {

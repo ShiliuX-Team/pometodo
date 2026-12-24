@@ -2,22 +2,22 @@
   "name": "pometodo-desktop",
   "private": true,
   "license": "GPL-3.0-only",
-  "version": "0.1.4",
+  "version": "0.2.18",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 1427 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "check:host": "tsc --project tsconfig.host.json --noEmit",
     "test": "vitest run",
     "test:host": "vitest run src/native",
     "test:core": "cargo test -p pometodo-core --locked",
     "tauri": "tauri",
-    "build:desktop": "tauri build --no-bundle",
-    "build:installer": "node scripts/build-installer.mjs"
+    "build:desktop": "tauri build --no-bundle"
   },
   "dependencies": {
     "@tauri-apps/api": "2.11.0",
+    "pinyin-pro": "3.29.4",
     "react": "19.2.6",
+    "react-countdown-circle-timer": "^3.2.1",
     "react-dom": "19.2.6"
   },
   "devDependencies": {

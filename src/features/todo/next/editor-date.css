@@ -1,0 +1,94 @@
+/* The approved r7 date/repeat interactions share the existing workspace tokens. */
+.pometodo-app .add-page .editor-task-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;}
+.pometodo-app .add-page .editor-task-heading .editor-steps-trigger {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;height:24px;min-height:24px;margin:0;padding:0 6px;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px;line-height:20px;cursor:pointer;}
+.pometodo-app .add-page .editor-task-heading .editor-steps-trigger:hover:not(:disabled) {background:var(--hover-fill);}
+/* Own the configured state together, including hover/focus. The legacy date
+   theme uses !important for selected chips, so this shared rule must outrank
+   that layer for the reminder rather than inheriting its stronger blue mix. */
+.pometodo-app .add-page .editor-task-heading .editor-steps-trigger.has-steps:not(:disabled),
+.pometodo-app .add-page .quick-date-control .quick-date-icon.is-reminder.is-selected:not(:disabled) {background:var(--accent-soft)!important;color:var(--accent)!important;border-color:transparent!important;border-radius:7px;}
+.task-steps-icon {display:block;flex:none;}
+.pometodo-app .add-page .quick-date-control {min-width:0;}
+.pometodo-app .add-page .quick-date-control>.quick-date-tools {min-width:0;flex:0 1 auto;}
+.editor-date-summary-row {display:flex;align-items:center;gap:4px;min-width:0;}
+.pometodo-app .add-page .quick-date-control .editor-date-summary,.pometodo-app .add-page .quick-date-control .quick-date-shortcuts .date-chip {display:inline-flex;align-items:center;min-width:0;max-width:100%;height:29px;padding:0 8px;border:0;border-radius:7px;background:var(--surface-soft);color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer;}
+.editor-date-summary>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pometodo-app .add-page .editor-date-summary:hover {background:var(--hover-fill);color:var(--text);}
+.pometodo-app .add-page .editor-reminder-controls {gap:4px;flex:none;margin-left:auto;}
+.editor-date-controls-container {container-type:inline-size;container-name:editor-date-controls;}
+.editor-reminder-compact {display:none;}
+.editor-date-controls-container[data-reminder-detail="compact"] .editor-reminder-summary,
+.editor-date-controls-container[data-reminder-detail="icon"] .editor-reminder-summary {display:none;}
+.editor-date-controls-container[data-reminder-detail="compact"] .editor-reminder-compact {display:inline;}
+@container editor-date-controls (max-width:400px) {
+  .pometodo-app .add-page .quick-date-shortcuts .date-chip.is-narrow-overflow {display:none!important;}
+}
+.pometodo-app .add-page .quick-date-shortcuts>.quick-date-icon {flex:none;}
+.pometodo-app .editor-inline-icon,.pometodo-portal .editor-inline-icon {display:inline-grid;place-items:center;flex:none;width:22px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer;}
+.pometodo-app .editor-inline-icon:hover,.pometodo-portal .editor-inline-icon:hover {background:var(--hover-fill);color:var(--text);}
+.pometodo-portal .editor-date-mask {z-index:1800;padding:16px;}
+.pometodo-portal .date-dialog.editor-date-dialog {display:block;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:14px;border:0;border-radius:14px;overflow:auto;color:var(--text);font-family:inherit;}
+.pometodo-portal .editor-date-dialog:focus {outline:none;}
+.editor-date-fields {min-width:0;margin:0;padding:0;border:0;}
+.editor-date-dialog .quick-date-dialog-head>div:first-child {flex:1;}
+.editor-date-dialog .quick-date-dialog-head>.editor-date-title-actions {flex:0 0 auto;gap:6px;}
+.pometodo-portal .editor-reminder-remove {flex:none;min-height:28px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;}
+.pometodo-portal .editor-reminder-remove:hover:not(:disabled),.pometodo-portal .editor-reminder-remove:focus-visible {background:var(--hover-fill);color:var(--text);}
+.pometodo-portal .editor-reminder-remove:focus-visible {outline:2px solid var(--focus)!important;outline-offset:2px;}
+.pometodo-portal .editor-reminder-remove:disabled {opacity:.45;cursor:default;}
+.editor-date-note-slot {margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.pometodo-portal .editor-date-note {margin:0;font-size:12px;line-height:1.6;text-align:center;color:var(--text-muted);overflow-wrap:anywhere;}
+.pometodo-portal .editor-date-note.is-error {color:var(--danger);}
+.pometodo-portal .editor-date-dialog.is-custom {width:min(280px,calc(100vw - 32px));}
+.editor-date-dialog .quick-date-dialog-head {margin-bottom:10px;}
+.pometodo-portal .date-dialog.editor-date-dialog .quick-date-dialog-overflow {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.pometodo-portal .date-dialog.editor-date-dialog .quick-date-dialog-overflow .date-chip {flex:none;width:auto;min-width:0;height:28px;padding:0 10px;white-space:nowrap;}
+.editor-date-dialog .quick-date-dialog-head>div {display:flex;align-items:center;gap:7px;min-width:0;}
+.editor-date-dialog h2 {margin:0;line-height:1.5;}
+.pometodo-portal .editor-date-dialog .mini-calendar {padding:7px;}
+.pometodo-portal .editor-date-dialog .mini-calendar-day:disabled {opacity:.35;cursor:default;}
+.pometodo-portal .editor-setting-row {display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;text-align:left;cursor:pointer;}
+.editor-setting-row>span:first-child {margin-right:auto;}
+.editor-setting-row>span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pometodo-portal .editor-setting-row:hover:not(:disabled) {background:var(--hover-fill);color:var(--text);}
+.editor-setting-row:disabled {opacity:.45;cursor:default;}
+.editor-time-entry {position:relative;margin-top:8px;}
+.editor-time-row {display:flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;color:var(--text-muted);font-size:13px;}
+.editor-time-row>label {margin-right:auto;}
+.editor-time-input {position:relative;display:flex;align-items:center;flex:none;width:104px;height:28px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+.editor-time-input:focus-within {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.editor-time-row .has-error {color:var(--danger);}
+.editor-time-input.has-error {border-color:var(--danger);box-shadow:0 0 0 1px var(--danger);}
+.pometodo-portal .editor-time-input>input {width:100%;height:26px;min-height:0;padding:0 27px 0 9px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:13px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0;}
+.pometodo-portal .editor-time-input>input:focus-visible {outline:none;box-shadow:none;}
+.editor-time-input>.editor-inline-icon {position:absolute;right:2px;width:22px;height:25px;}
+.editor-time-error {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.editor-repeat-area {position:relative;}
+.pometodo-portal .is-repeat-only .editor-repeat-menu {position:static;width:100%;max-height:none;padding:0;border:0;box-shadow:none;}
+.pometodo-portal .editor-repeat-first-date {margin-bottom:6px;padding-left:10px;}
+.pometodo-portal .editor-repeat-menu {position:absolute;right:0;bottom:calc(100% + 4px);z-index:20;width:min(240px,100%);max-height:250px;overflow:auto;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);box-shadow:var(--shadow-popover);}
+.pometodo-portal .editor-repeat-menu>button {display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-height:32px;padding:6px 10px;border:0;border-radius:6px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer;}
+.editor-repeat-menu>button>span:last-child {display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.editor-repeat-menu small {color:var(--text-muted);font-size:12px;}
+.editor-repeat-menu svg {color:var(--accent);}
+.pometodo-portal .editor-repeat-menu>button:hover,.pometodo-portal .editor-repeat-menu>button:focus-visible {background:var(--hover-fill);}
+.editor-menu-separator {height:1px;margin:4px 5px;background:var(--border);}
+.repeat-custom-form {display:grid;gap:12px;padding:4px 2px 0;}
+.repeat-custom-row {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:32px;color:var(--text-muted);font-size:13px;}
+.repeat-custom-row>.editor-select {min-width:134px;max-width:70%;}
+.pometodo-portal .repeat-frequency-trigger {display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:134px;min-height:31px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer;}
+.repeat-frequency-trigger>span {white-space:nowrap;}
+.repeat-frequency-editor {display:flex;align-items:center;gap:6px;min-width:0;min-height:31px;}
+.pometodo-portal .repeat-frequency-editor>input {width:44px;height:31px;min-height:0;padding:0 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;text-align:center;}
+.repeat-frequency-editor>.editor-select {width:70px;}
+.pometodo-portal .editor-select>.mini-select-trigger {height:31px;min-height:0;padding:0 9px;font-size:13px;}
+.pometodo-portal .editor-select.is-quiet>.mini-select-trigger {justify-content:flex-end;gap:8px;border-color:transparent;background:transparent;}
+.pometodo-portal .editor-select.is-quiet>.mini-select-trigger:hover {background:var(--hover-fill);}
+.pometodo-portal .editor-select-menu {z-index:1900;overflow-y:auto;}
+.repeat-secondary {display:grid;gap:2px;margin-top:2px;}
+.repeat-week-picker {display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.pometodo-portal .repeat-week-picker>button {width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer;}
+.pometodo-portal .repeat-week-picker>button:hover {background:var(--hover-fill);}
+.pometodo-portal .repeat-week-picker>button.is-chosen {background:var(--accent-soft);color:var(--accent);}
+.editor-repeat-error {margin:8px 2px 0;color:var(--danger);font-size:12px;line-height:1.6;}
+@media(max-width:350px){.pometodo-portal .date-dialog.editor-date-dialog {padding:12px;}.editor-time-row,.pometodo-portal .editor-setting-row {padding-left:5px;padding-right:5px;}}

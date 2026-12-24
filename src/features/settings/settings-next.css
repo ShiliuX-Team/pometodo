@@ -1,0 +1,1654 @@
+/**
+ * 设置页的产品特有控件样式：外框（页面、分组、行、开关、按钮）已由 4173 移植的
+ * workspace.css 提供，这里只用同一套设计令牌补齐正式功能独有的控件，
+ * 让它们与高保真原型属于同一种视觉语言。手工维护，不要写进生成的 workspace.css。
+ */
+
+/* ---- 页面骨架 ---- */
+.pometodo-app .settings-loading {
+  display: block;
+  padding: 48px 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---- 设置目录摘要：只显示程序已经拿到的真实状态 ---- */
+.pometodo-app .settings-nav-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.pometodo-app .settings-nav-copy > span,
+.pometodo-app .settings-nav-copy > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* 移植层把行内直接子 span 的 line-height 压成 1，中文字形会整体偏低半像素；
+     这里给回正常行高，让字与左边的图标在视觉上对齐。 */
+  line-height: 1.25;
+}
+
+.pometodo-app .settings-nav-copy > small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.pometodo-app .sidebar-navigation .sidebar-category.has-summary {
+  min-height: 48px;
+}
+
+/* 不带组标题的那一组（「关于」）：分组线原来全靠标题那几像素顶出来，标题一删两组就粘在一起。
+   这里放一块独立占位，不挂在那一行上——行上的 margin 会被移植层的 margin 规则影响。
+   取 30：有标题那组的纯空白是 25（标题上 10 ＋ 下 15），一行字另算；
+   作者看过 48（＝整个标题块高）说太开，与"和其它项一致"取同一档。 */
+/* 无标题分组之间的留白。必须 flex: none：导航栏是纵向 flex，这块占位是里面唯一能被压缩的项，
+   原来写 30px 却会随侧栏可用高度被挤成 5px 上下——内容矮的页（如智能整理）只剩一条缝，
+   内容高的页（如浮球）撑满 30px，于是「关于」上方的空隙随页面忽大忽小。固定成一个不随页面变化的值。 */
+.pometodo-app .sidebar-navigation .settings-nav-group-gap {
+  flex: none;
+  height: 12px;
+}
+
+.pometodo-app .narrow-groups .settings-nav-group-gap {
+  height: 30px;
+}
+
+/* 标题左边那张小沫脸：这一项是小沫独有的能力。与标题同一行，用着重蓝，不加底色也不加边框。 */
+.pometodo-app .settings-row strong .settings-row-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  vertical-align: -4px;
+  color: var(--accent);
+}
+
+/* 「关于」描述这一格就是回看入口：颜色跟着描述走，悬停才变蓝加下划线——
+   一上来就压一只蓝字，比这行该有的分量重。
+   按钮默认是 inline-flex，基线落在自己的底边，整只会比文字沉下去，所以还原成行内文字。 */
+.pometodo-app .settings-row .settings-release-letter-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.pometodo-app .settings-row .settings-release-letter-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 右上那只小箭头：跟着字号走（1em），比正文小一圈的箭头看着小气；
+   基线抬 0.12em，让它和汉字的视觉中线对齐而不是沉到底。 */
+.pometodo-app .settings-row .settings-release-letter-link svg {
+  display: inline;
+  width: 1em;
+  height: 1em;
+  margin-left: 4px;
+  vertical-align: -0.12em;
+}
+
+/* 关于页右下角那枚仓库图标：不带边框、不带底色，圆形命中区，颜色比其他图标再淡一档；
+   悬停才浮出一圈浅圆底。不写这条就会掉进按钮的默认样式（灰底＋描边＋方角），太重。 */
+.pometodo-app .settings-repo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.pometodo-app .settings-repo-link:hover {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+/* 快捷面板目录行：摘要放到行右侧，与设置行的值列同一口径，不压在标题下面。 */
+.pometodo-app .narrow-row-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pometodo-app .narrow-row-summary {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 选择器要压过 workspace.css 的 `.narrow-row>svg{margin-left:auto}`：
+   两边都 auto 会把空白摊到中间，小字就停在行中央而不是贴右。 */
+.pometodo-app .narrow-row .narrow-row-summary + svg,
+.pometodo-app .narrow-row .feedback-unread-dot + svg {
+  margin-left: 0;
+}
+
+.pometodo-app .narrow-row > .feedback-unread-dot {
+  margin-left: auto;
+}
+
+.pometodo-app .workspace.is-sidebar-collapsed .settings-nav-copy {
+  display: none;
+}
+
+/* 预设配色：复用设置行，仅一排色块；选中与键盘焦点不依赖颜色辨认。 */
+.pometodo-app.settings-root .settings-row .palette-choices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pometodo-app.settings-root .settings-row .palette-choices button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.pometodo-app.settings-root .settings-row .palette-choices button > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--palette-swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  color: var(--palette-ink, #242424);
+  font-size: 12px;
+  line-height: 1;
+}
+.pometodo-app.settings-root .settings-row .palette-choices button[aria-pressed="true"] { border-color: var(--text-secondary); }
+.pometodo-app.settings-root .settings-row .palette-choices button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pometodo-app.settings-root .settings-row .palette-choices button:hover:not(:disabled) { background: var(--hover-fill); }
+.pometodo-app.settings-root .settings-row .palette-choices button:disabled { opacity: .55; cursor: default; }
+
+/* ---- 按钮行 ---- */
+.pometodo-app .settings-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- 分段控件（Key 渠道等） ---- */
+
+.pometodo-app .settings-segment,
+.pometodo-app .settings-key-provider-segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface-quiet);
+}
+
+.pometodo-app .settings-segment button,
+.pometodo-app .settings-key-provider-segment button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  /* 按钮是定高的：字一折行就被切掉半截，宁可整组变窄也不许换行。 */
+  white-space: nowrap;
+}
+
+/* 稍后再提醒有 5 档，快捷窗口里一行放下：收窄左右留白，各档平分整行。 */
+.pometodo-app .settings-segment.snooze-segment { display: flex; }
+.pometodo-app .settings-segment.snooze-segment button { flex: 1 1 0; padding: 0 6px; }
+
+.pometodo-app .settings-segment button.is-selected,
+.pometodo-app .settings-key-provider-segment button.is-selected,
+.pometodo-app .settings-segment button[aria-pressed="true"],
+.pometodo-app .settings-key-provider-segment button[aria-pressed="true"] {
+  background: var(--interaction-selected, var(--panel-surface));
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+/* 「这家已经存过 Key」那颗勾：尺寸规则以前只写在 settings.css 的 .pometodo-settings 死前缀下，
+   从来没命中过，svg 于是按默认尺寸把整条控件撑歪（2026-09-23 在浏览器里实测）。
+   只补这一条尺寸与排布，不动 settings.css 那批从未生效的旧规则。 */
+.pometodo-app .settings-key-provider-segment button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.pometodo-app .settings-key-provider-segment svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+}
+
+/* 场景分段的滑动指示块必须绝对定位。这套规则原本只写在 settings.css 的
+   .pometodo-settings 前缀下，而页面上没有这个类，规则从未生效，
+   于是指示块被当成一个选项排在最前面，把整条控件撑宽、内容顶偏。
+   必须排在上面通用分段规则之后，否则选中底色会同时出现在按钮和指示块上。 */
+.pometodo-app .settings-segment.sliding-segment { position: relative; }
+.pometodo-app .settings-segment.sliding-segment button {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+}
+.pometodo-app .settings-segment.sliding-segment button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+.pometodo-app .sliding-segment-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 6px;
+  background: var(--interaction-selected, var(--panel-surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  transition: left var(--collapse-motion), width var(--collapse-motion);
+}
+
+/* ---- 单选（关闭按钮行为等） ---- */
+/* 关闭按钮行为：与 4173 一致，行内一个圆点加文字，不再堆成大卡片。 */
+.pometodo-app .settings-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.pometodo-app .settings-radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.pometodo-app .settings-radio-option:hover:not(:disabled) {
+  background: var(--card-hover-bg);
+}
+
+.pometodo-app .settings-radio-option.selected {
+  color: var(--text);
+}
+
+.pometodo-app .settings-radio-dot {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--panel-surface);
+}
+
+.pometodo-app .settings-radio-option.selected .settings-radio-dot {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3.5px var(--accent);
+}
+
+.pometodo-app .settings-radio-copy {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pometodo-app .settings-radio-title {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.pometodo-app .settings-radio-copy small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ---- 输入控件 ---- */
+.pometodo-app .settings-input,
+.pometodo-app .settings-input-key {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13.5px;
+}
+
+.pometodo-app .settings-input-center {
+  text-align: center;
+}
+
+.pometodo-app .settings-input-row,
+.pometodo-app .settings-inline-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pometodo-app .settings-inline-editor,
+.pometodo-app .settings-rename-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-quiet);
+}
+
+.pometodo-app .settings-inline-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pometodo-app .settings-field {
+  display: grid;
+  gap: 4px;
+}
+
+.pometodo-app .settings-field-days {
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.pometodo-app .settings-field-error {
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+/* ---- 胶囊（快捷日期选项） ---- */
+.pometodo-app .settings-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pometodo-app .settings-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-surface);
+  font-size: 13px;
+}
+
+.pometodo-app .settings-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.pometodo-app .settings-chip-label small {
+  color: var(--text-muted);
+}
+
+.pometodo-app .settings-chip-remove,
+.pometodo-app .settings-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.pometodo-app .settings-chip-remove:hover:not(:disabled),
+.pometodo-app .settings-icon-button:hover:not(:disabled) {
+  background: var(--card-hover-bg);
+  color: var(--text);
+}
+
+.pometodo-app .settings-chip-add {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .settings-chip-add:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- 来源（客户）列表 ---- */
+.pometodo-app .settings-customer-list,
+.pometodo-app .settings-preview-list,
+.pometodo-portal .settings-preview-list {
+  display: grid;
+  gap: 2px;
+}
+
+.pometodo-app .settings-customer-row,
+.pometodo-app .settings-preview-row,
+.pometodo-portal .settings-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+}
+
+.pometodo-app .settings-customer-row:hover,
+.pometodo-app .settings-preview-row:hover,
+.pometodo-portal .settings-preview-row:hover {
+  background: var(--card-hover-bg);
+}
+
+.pometodo-app .settings-customer-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.pometodo-app .settings-customer-count,
+.pometodo-app .settings-preview-label,
+.pometodo-portal .settings-preview-label {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pometodo-app .settings-preview-row,
+.pometodo-portal .settings-preview-row {
+  min-width: 0;
+  margin: 0;
+  align-items: flex-start;
+}
+
+.pometodo-app .settings-preview-row > :not(.settings-preview-label),
+.pometodo-portal .settings-preview-row > :not(.settings-preview-label) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pometodo-app .settings-preview-source,
+.pometodo-portal .settings-preview-source {
+  white-space: pre-wrap;
+}
+
+.pometodo-app .settings-customer-actions {
+  display: inline-flex;
+  gap: 4px;
+  opacity: 0;
+}
+
+.pometodo-app .settings-customer-row:hover .settings-customer-actions,
+.pometodo-app .settings-customer-row:focus-within .settings-customer-actions {
+  opacity: 1;
+}
+
+/* ---- 对话框（重命名、导入确认等） ----
+   两套作用域都要写：ConfirmDialog 现在挂到 body 的 `.pometodo-portal` 层
+   （挂在 `.pometodo-app` 里会被那层的 container 包含块限制，遮罩只盖住半屏）。 */
+.pometodo-app .settings-overlay,
+.pometodo-portal .settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px;
+  background: rgb(24 24 24 / 28%);
+}
+
+.pometodo-app .settings-dialog,
+.pometodo-portal .settings-dialog {
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(100%, 420px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+  box-shadow: var(--shadow-modal);
+}
+
+.pometodo-app .settings-dialog-heading,
+.pometodo-portal .settings-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pometodo-app .settings-dialog-title,
+.pometodo-portal .settings-dialog-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pometodo-app .settings-dialog-close,
+.pometodo-portal .settings-dialog-close {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* 弹窗右上角 × 的图标尺寸：设置页内的尺寸只写在 .pometodo-settings 作用域里，
+   挂到 body portal 后 svg 没有尺寸、× 看不见。这里给 portal 补上同一尺寸。 */
+.pometodo-portal .settings-dialog-close svg { width: 16px; height: 16px; }
+.pometodo-app .settings-dialog-close:hover,
+.pometodo-portal .settings-dialog-close:hover {
+  background: var(--card-hover-bg);
+  color: var(--text);
+}
+
+.pometodo-app .settings-dialog-message,
+.pometodo-portal .settings-dialog-message {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.pometodo-app .settings-dialog-actions,
+.pometodo-portal .settings-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.pometodo-app .primary-button.is-danger {
+  background: var(--danger);
+}
+
+/* ---- 每版一封信（升级后首启弹一次，关于页可随时再看） ----
+   底子照抄上面的对话框，只改三件事：更宽、正文能滚动、没有底部按钮行。
+   信只挂在 .pometodo-portal 层，所以只写这一套作用域。 */
+/* 遮罩单独一只，不借 .settings-overlay：那只用 grid 居中，卡片高度靠百分比封顶，
+   在矮窗口里百分比会退化成"按内容算"，信就变成偏下不居中。这里用 flex 居中＋视口高度封顶，
+   两个量都永远算得出来。 */
+.pometodo-portal .release-letter-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(24 24 24 / 28%);
+}
+
+.pometodo-portal .release-letter {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: min(620px, calc(100vh - 48px));
+  padding: 18px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+  box-shadow: var(--shadow-modal);
+}
+
+/* 标题和 X 排在同一行：X 单独浮在右上角就会压到那条 4px 滚动条，看着像没对齐。
+   命中区与描线沿用设置页对话框、窗口标题栏同一档（26×26 / 13px），不另造尺寸。 */
+.pometodo-portal .release-letter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pometodo-portal .release-letter-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: var(--text-task-weight);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.pometodo-portal .release-letter-heading .settings-dialog-close svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 空行分段，段距独立于行距；正文过长仍只在内容区滚动。 */
+.pometodo-portal .release-letter-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.pometodo-portal .release-letter-copy p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.pometodo-portal .release-letter-copy > * + * {
+  margin-top: 12px;
+}
+.pometodo-portal .release-letter-section-title {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.pometodo-portal .release-letter-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pometodo-portal .release-letter-list li {
+  position: relative;
+  padding-left: 13px;
+}
+.pometodo-portal .release-letter-list li + li {
+  margin-top: 3px;
+}
+.pometodo-portal .release-letter-list strong { color: var(--text); font-weight: 500; }
+.pometodo-portal .release-letter-list li::before {
+  position: absolute;
+  left: 0;
+  content: "·";
+}
+
+.pometodo-portal .release-letter-image {
+  margin: 12px auto 0;
+  white-space: normal;
+  text-align: center;
+}
+.pometodo-portal .release-letter-image img {
+  display: block;
+  width: min(100%, 210px);
+  height: auto;
+  box-sizing: border-box;
+  padding: 0 12px;
+  margin: 0 auto;
+  background: #fff;
+}
+.pometodo-portal .release-letter-image figcaption {
+  margin-top: 0;
+  white-space: pre-wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 2026-10-17分享卡：仅裁出原图(120,520)起810×810区域，含二维码四周白边。 */
+.pometodo-portal .release-letter-image.has-qr-crop { width: 100%; }
+.pometodo-portal .release-letter-qr-crop { position: relative; width: min(100%, clamp(128px, 22vh, 144px)); aspect-ratio: 1; overflow: hidden; margin: 0 auto; background: #fff; }
+.pometodo-portal .release-letter-qr-crop img { position: absolute; width: 130.27295%; max-width: none; padding: 0; left: -15.13648%; top: -64.76427%; }
+.pometodo-portal .release-letter-image.has-qr-crop figcaption { margin-top: 6px; line-height: 18px; white-space: nowrap; }
+
+/* ---- 窄窗设置页：设置项清单（分组卡片 + 行 + 右箭头），与 4173 一致 ---- */
+.pometodo-app .settings-index {
+  display: grid;
+  gap: 18px;
+  padding: 4px 18px 24px;
+}
+
+.pometodo-app .settings-index .settings-group {
+  padding: 4px;
+}
+
+.pometodo-app .settings-index .settings-group-caption {
+  padding: 6px 10px 4px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pometodo-app .settings-index-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.pometodo-app .settings-index-row:hover {
+  background: var(--card-hover-bg);
+}
+
+.pometodo-app .settings-index-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
+.pometodo-app .settings-index-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.pometodo-app .settings-index-arrow {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--text-faint);
+}
+
+/* ---- 窄窗设置项清单：分组标签在卡片外，卡片本身有轮廓线（与 4173 一致） ---- */
+.pometodo-app .settings-index-caption {
+  margin: 18px 4px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pometodo-app .settings-index-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+  overflow: hidden;
+}
+
+.pometodo-app .settings-index-card .settings-index-row + .settings-index-row {
+  border-top: 1px solid var(--border);
+}
+
+.pometodo-app .settings-index-card .settings-index-row {
+  border-radius: 0;
+}
+
+.pometodo-app .settings-index-row:hover {
+  background: var(--card-hover-bg);
+}
+
+/* 窄窗设置页顶部：只有「← 返回」，不显示页面标题。 */
+.pometodo-app .settings-narrow-head {
+  justify-content: flex-start;
+}
+
+.pometodo-app .settings-narrow-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.pometodo-app .settings-narrow-back:hover {
+  background: var(--card-hover-bg);
+  color: var(--text);
+}
+
+/* 清单自身的留白与分组间距。 */
+.pometodo-app .settings-index {
+  gap: 0;
+  padding: 4px 16px 24px;
+}
+
+/* 分类管理：常用分类清单。 */
+.pometodo-app .settings-category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.pometodo-app .settings-category-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* ---- 与 4173 逐像素对齐：下面三条覆盖先前自写的数值（原型值见 styles.css 的压缩段） ---- */
+
+/* 单选圆点：原型是 17px、2px 描边，选中时描边转强调色并在中心出一个 7px 实心点。 */
+.settings-radio-dot {
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  box-shadow: none;
+  margin-top: 0;
+}
+
+.settings-radio-dot.is-checked {
+  border-color: var(--accent);
+  background: transparent;
+}
+
+.settings-radio-dot.is-checked::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: auto;
+}
+
+/* 分段控件：原型是 3px 内边距 + 1px 边框 + 柔底色，按钮 32px 高、圆角 7px。 */
+.settings-segment {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.settings-segment button {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+/* 智能整理：官方服务保持主路径，自带 Key 只占用一个低权重的高级入口。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+.pometodo-app.settings-root .settings-section-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 日期标签行：天数是行右侧的小输入框，和分类行的图标列同一节奏；平时看不出边框，指上去才出现。 */
+.pometodo-app .quick-due-days { display: flex; flex: none; align-items: center; gap: 4px; }
+.pometodo-app .quick-due-days-input {
+  flex: none;
+  width: 46px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-align: center;
+}
+.pometodo-app .quick-due-days-input:hover,
+.pometodo-app .quick-due-days-input:focus { border-color: var(--border); background: var(--panel-surface); }
+.pometodo-app .quick-due-days-unit { color: var(--text-muted); font-size: 13px; }
+.pometodo-app .quick-due-remove { flex: none; }
+
+/* 外观页的透明度示意（与高保真同一套：斜纹底 + 两张假卡片 + 中间一块按不透明度着色的面板）。 */
+.pometodo-app .appearance-preview { margin: 2px 0 6px; padding: 14px 0 2px; }
+.pometodo-app .appearance-preview-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 158px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, #cfe0ea 0%, #e8dfd2 46%, #d7e3d5 100%);
+  overflow: hidden;
+}
+.pometodo-app .appearance-preview-stage:before,
+.pometodo-app .appearance-preview-stage:after {
+  position: absolute;
+  content: "";
+  border-radius: 8px;
+  background: #fff;
+}
+.pometodo-app .appearance-preview-stage:before { top: 22px; left: 20px; width: 118px; height: 74px; box-shadow: 0 6px 16px rgb(20 24 28 / 14%); }
+.pometodo-app .appearance-preview-stage:after { right: 24px; bottom: 20px; width: 96px; height: 56px; background: #f6f1e8; box-shadow: 0 6px 16px rgb(20 24 28 / 12%); }
+.pometodo-app .appearance-preview-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(100%, 268px);
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel-surface) calc(var(--panel-opacity, 1) * 100%), transparent);
+  box-shadow: 0 8px 22px rgb(16 24 40 / 12%);
+}
+.pometodo-app .appearance-preview-card.is-pinned { box-shadow: 0 0 0 1.5px var(--accent), 0 8px 22px rgb(16 24 40 / 12%); }
+.pometodo-app .appearance-preview-card strong { color: var(--text); font-size: 14px; font-weight: 600; }
+.pometodo-app .appearance-preview-card span { color: var(--text-muted); font-size: 12px; }
+.pometodo-app .appearance-preview p { margin: 8px 0 0; color: var(--text-muted); font-size: 12px; line-height: 18px; }
+
+/* 快捷面板形态：内容改成描边白卡（与高保真 .narrow-card 同口径），宽屏保持灰底板不变。 */
+.pometodo-app.settings-root .settings-page.is-narrow .settings-scroll .settings-pane {
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+}
+
+/* 提醒、日期与来源：整页同样是一张浅灰分组底板（与单组页一致），页内的分区靠分隔线分段，不再各自套白框。 */
+.pometodo-app.settings-root .settings-pane-composite,
+.pometodo-app.settings-root .settings-scroll.is-paged .settings-pane.settings-pane-composite {
+  display: grid;
+  align-self: start;
+  gap: 0;
+  padding: 6px 18px 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--group-surface);
+}
+
+.pometodo-app.settings-root .settings-subsection {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pometodo-app.settings-root .settings-subsection + .settings-subsection {
+  border-top: 1px solid var(--border);
+}
+
+.pometodo-app.settings-root .settings-subsection-title {
+  margin: 0 0 2px;
+  padding: 10px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.pometodo-app.settings-root .floating-skin-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.pometodo-app.settings-root .floating-skin-option { position: relative; overflow: visible; min-height: 92px; padding: 25px 14px 12px; display: flex; align-items: center; gap: 13px; border: 1px solid var(--separator); border-radius: 12px; background: var(--panel-bg); color: var(--text-primary); text-align: left; cursor: pointer; }
+.pometodo-app.settings-root .floating-skin-option:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 42%, var(--separator)); background: var(--bg-card-hover); }
+.pometodo-app.settings-root .floating-skin-option.selected { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
+.pometodo-app.settings-root .floating-skin-preview { position: relative; flex: 0 0 58px; width: 58px; height: 58px; display: grid; place-items: center; }
+.pometodo-app.settings-root .floating-skin-preview .pome-xiaoqi { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.pometodo-app.settings-root .floating-skin-preview .pome-xiaoqi > svg { width: 100%; height: 100%; overflow: visible; }
+.pometodo-app.settings-root .floating-skin-classic { position: relative; width: 54px; height: 54px; }
+.pometodo-app.settings-root .floating-skin-copy { min-width: 0; display: grid; gap: 4px; }
+.pometodo-app.settings-root .floating-skin-copy small { color: var(--text-secondary); font-size: 12px; line-height: 17px; }
+/* workspace.css 给设置行内 span 统一设了 14/20；名称角标提高选择器优先级，固定与简介同为 12/17。 */
+.pometodo-app.settings-root .floating-skin-option > .floating-skin-label {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 17px;
+  padding: 0 3px;
+  border: 1px solid var(--separator);
+  border-radius: 11px 0 6px 0;
+  background: var(--surface-quiet);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.pometodo-app.settings-root .floating-skin-option.selected > .floating-skin-label {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .pometodo-app.settings-root .floating-skin-option {
+    min-height: 116px;
+    padding: 24px 8px 8px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    text-align: center;
+  }
+  .pometodo-app.settings-root .floating-skin-copy {
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+/* 「经典／小沫」这一行本身就是卡片（自带边框、圆角、选中蓝框），别再给它上下各画一条分隔线——
+   三层线叠着就是"卡片套卡片"（作者 09-26 指出）。分隔线是每一行自己的 border-bottom，
+   所以两头都要收：本行那条，加上紧邻它前面那一行那条。其余行的线照旧，整页节奏不动。 */
+.pometodo-app.settings-root .settings-row.is-stacked { border-bottom: 0; }
+.pometodo-app.settings-root .settings-row:has(+ .settings-row.is-stacked) { border-bottom: 0; }
+/* 设置页的时间（夜间不弹通知的开始/结束、每日汇总时间）：小时 : 分钟 两段下拉，
+   与编辑页「设置提醒」同一个组件；三处宽度一致，右对齐。 */
+.pometodo-app.settings-root .time-select { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.pometodo-app.settings-root .time-select .mini-select { width: 72px; }
+.pometodo-app.settings-root .time-select-colon { color: var(--text-secondary); font-size: 14px; }
+.pometodo-app.settings-root .reminder-float-link { min-height: 38px; margin-top: -1px; padding: 8px 2px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 12px; }
+.pometodo-app.settings-root .secondary-button.compact { min-height: 28px; padding: 0 10px; font-size: 11.5px; white-space: nowrap; }
+/* 数量值不能继承设置行正文span的14px；与同页「放回原位」直接共用compact按钮。 */
+.pometodo-app.settings-root .settings-row .mini-select-trigger.compact > span { font: inherit; color: inherit; }
+.pometodo-portal .mini-select-menu.is-compact .mini-select-item { padding: 0 4px; gap: 4px; white-space: nowrap; }
+.pometodo-portal .mini-select-menu.is-compact .mini-select-item > svg { flex: none; }
+
+/* 外观分页：面板透明度滑条（主题三选复用现成的 .settings-segment 分段控件） */
+.pometodo-app.settings-root .appearance-opacity-control { display: flex; align-items: center; gap: 12px; }
+
+/* 面板透明度：整条控件做成一个和上方主题分段等高的胶囊，百分比放进胶囊右侧，
+   整块靠右对齐，跟主题那一行的右边缘齐。 */
+.pometodo-app.settings-root .settings-row .appearance-opacity-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface-quiet);
+}
+.pometodo-app.settings-root .appearance-opacity-value {
+  flex: none;
+  min-width: 40px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 滑块自己画：原生 range 的滑块圆心只能走到「轨道两端各让半个滑块」的位置，
+   看着就是左右都拉不到头；这里把轨道左右各缩进半个滑块，滑块就能顶到两端。
+   填充比例由组件写进 --fill（0-100）。滑块不加任何过渡，拖动时大小不变。 */
+.pometodo-app.settings-root .appearance-opacity-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pometodo-app.settings-root .appearance-opacity-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  margin: 0 7px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0 calc(var(--fill, 100) * 1%), var(--separator) calc(var(--fill, 100) * 1%) 100%);
+}
+.pometodo-app.settings-root .appearance-opacity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 1px solid var(--separator);
+  border-radius: 50%;
+  background: var(--panel-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+}
+.pometodo-app.settings-root .appearance-opacity-slider::-moz-range-track {
+  height: 4px;
+  margin: 0 7px;
+  border-radius: 999px;
+  background: var(--separator);
+}
+.pometodo-app.settings-root .appearance-opacity-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.pometodo-app.settings-root .appearance-opacity-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--separator);
+  border-radius: 50%;
+  background: var(--panel-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+}
+/* 键盘聚焦只在滑块上给一圈光晕，不给整条控件套盒子——否则拖动时看着像尺寸在变。 */
+.pometodo-app.settings-root .appearance-opacity-slider:focus {
+  outline: none;
+}
+.pometodo-app.settings-root .appearance-opacity-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--accent-bg), 0 1px 2px rgb(0 0 0 / 18%);
+}
+.pometodo-app.settings-root .appearance-opacity-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--accent-bg), 0 1px 2px rgb(0 0 0 / 18%);
+}
+
+/* 自带 Key 表单：服务商、输入框、保存/清除排一行，放不下才换行。 */
+.pometodo-app.settings-root .settings-key-form > .settings-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.pometodo-app.settings-root .settings-key-form .settings-input-row {
+  flex: 1 1 260px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.pometodo-app.settings-root .settings-key-form .settings-input-key {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pometodo-app.settings-root .settings-key-form .primary-button,
+.pometodo-app.settings-root .settings-key-form .secondary-button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* 快速整理：沿用 PomeType 的快捷键输入框交互，组合键直接显示在输入框内。 */
+.pometodo-app.settings-root .selection-shortcut-control {
+  display: flex;
+  width: min(280px, 100%);
+  align-items: center;
+  gap: 8px;
+}
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture {
+  appearance: none;
+  width: 220px;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-quiet);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture:hover,
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture:focus,
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture:focus-visible,
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture.recording {
+  border-color: var(--focus-ring);
+  background: var(--input-focus-bg);
+  color: var(--text-primary);
+}
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pometodo-app.settings-root .selection-shortcut-control .settings-shortcut-capture:disabled {
+  cursor: default;
+  opacity: .58;
+}
+.pometodo-app.settings-root .selection-shortcut-control .selection-shortcut-clear {
+  min-height: 28px;
+  padding: 0 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 自带 Key 那一行：这个位置永远只有同一句蓝色文字（收起时「自有API Key设置」，展开后「收起」），
+   不再摆大按钮。行几何沿用 .settings-row，只把按钮本身还原成一行文字。 */
+.pometodo-app.settings-root .settings-row.settings-byok-toggle {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--info);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.pometodo-app.settings-root .settings-row.settings-byok-toggle:hover:not(:disabled) {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pometodo-app.settings-root .settings-row.settings-byok-toggle:disabled { cursor: default; opacity: .55; }
+.pometodo-app.settings-root .settings-row.settings-byok-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 收起状态它是这一页的最后一行，跟其他页一样不留收尾分隔线。 */
+.pometodo-app.settings-root .settings-row.settings-byok-toggle:last-child { border-bottom: 0; }
+/* 展开后表单直接接在这一行下面，两者之间不再留那条横线；其他行之间的分隔线一律不动。 */
+.pometodo-app.settings-root .settings-row.settings-byok-toggle.is-open:has(+ .settings-key-form) {
+  border-bottom: 0;
+}
+
+/* 展开内容末尾的一行小字：当前谁在服务 + 兜底的次要文字动作，不做成大按钮、不抢位置。 */
+.pometodo-app.settings-root .settings-byok-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.pometodo-app.settings-root .settings-byok-note .text-button {
+  min-height: 24px;
+  padding: 0 2px;
+}
+
+/* 智能整理页（官方版）按 4173 原型「一事一卡」：主设置、购买、自带 Key 各成一块。
+   分页底板退成透明容器（workspace-extra 那条带 !important，这里用更具体的选择器盖过），
+   每块各自用分组卡的底色与圆角；快捷面板（窄窗）形态沿用描边白卡。 */
+.pometodo-app.settings-root .settings-scroll .settings-pane:has(> .smart-arrange-stack) {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.pometodo-app.settings-root .smart-arrange-stack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.pometodo-app.settings-root .smart-arrange-card {
+  min-width: 0;
+  padding: 4px 18px;
+  border-radius: var(--radius-card);
+  background: var(--group-surface);
+}
+.pometodo-app.settings-root .settings-page.is-narrow .smart-arrange-card {
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  background: var(--panel-surface);
+}
+/* 自带 Key 收起时只是整页最底一行蓝字，不再套卡；展开表单后才回到卡片底。 */
+.pometodo-app.settings-root .settings-scroll .smart-arrange-card.smart-arrange-byok:not(.is-open) {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* 单组详情页沿用 workspace.css 的 --group-surface 浅灰圆角底板（与高保真一致），这里只让卡片随内容高度收住。 */
+.pometodo-app.settings-root .settings-scroll .settings-pane:not(.settings-pane-composite) {
+  align-self: start;
+}
+
+/* 分类/日期标签列表套在设置底板里时不再叠第二层底色。必须匹配任意层级：
+   日期标签那块被分区容器包着，只写直接子元素会漏掉它，快捷面板下就露出一块灰底。 */
+.pometodo-app.settings-root .settings-scroll .settings-pane .category-manager {
+  padding: 2px 0 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 快捷面板白卡给新增操作留出底部呼吸空间；工作台和无新增操作的状态列表不变。 */
+.pometodo-app.settings-root .settings-page.is-narrow .settings-scroll .settings-pane .category-manager:has(> .manager-actions) {
+  padding-bottom: 12px;
+}
+
+.pometodo-app.settings-root .settings-directory-list,
+.pometodo-app.settings-root .settings-backup-block { gap: 0; }
+/* 路径不可换行时，允许这一格收缩，省略号才能在真实可用宽度内生效。 */
+.pometodo-app.settings-root .settings-scroll .settings-pane:has(.settings-backup-block) { min-width: 0; }
+.pometodo-app.settings-root .settings-backup-block .mini-select { width: 84px; }
+.pometodo-app.settings-root .settings-backup-block .settings-backup-frequency .mini-select { width: 120px; }
+.pometodo-app.settings-root .settings-backup-block > .settings-directory-list,
+.pometodo-app.settings-root .settings-auto-backup-group { border-bottom: 1px solid var(--border); }
+.pometodo-app.settings-root .settings-auto-backup-group .settings-row { border-bottom: 0; }
+.pometodo-app.settings-root .settings-directory-row,
+.pometodo-app.settings-root .settings-backup-row { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid var(--border); }
+.pometodo-app.settings-root .settings-directory-row:last-of-type,
+.pometodo-app.settings-root .settings-backup-row:last-of-type { border-bottom: 0; }
+.pometodo-app.settings-root .settings-directory-copy,
+.pometodo-app.settings-root .settings-backup-row > div:first-child { min-width: 0; display: grid; gap: 4px; }
+.pometodo-app.settings-root .settings-directory-copy strong,
+.pometodo-app.settings-root .settings-backup-row strong { color: var(--text); font-size: 14px; font-weight: 500; }
+.pometodo-app.settings-root .settings-directory-copy span { overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.pometodo-app.settings-root .settings-backup-row span { color: var(--text-muted); font-size: 12px; line-height: 18px; }
+.pometodo-app.settings-root .settings-backup-row > .secondary-button,
+.pometodo-app.settings-root .settings-directory-row > .secondary-button { flex: 0 0 auto; }
+
+/* 预览数字沿用球自身的前景，覆盖设置行通用文字规则；默认白字、浅色球深字。 */
+.pometodo-app.settings-root .settings-row .floating-skin-classic strong,
+.pometodo-app.settings-root .settings-row .floating-skin-classic small { color: var(--ball-ink, #fff); }
+
+/* 「关闭按钮行为」不再单独强制同一行（2026-10-06 作者：极窄快捷面板里两个选项挤压标题）。
+   与其他设置行走同一套规则：宽屏标题与选项同一行，窄屏选项换到下一行。 */
+
+/* 付款二维码：在行式布局里自己占一行，居中，不撑破底板。 */
+.pometodo-app.settings-root .official-account-card .official-offer-payment-shell { width: 100%; }
+.pometodo-app.settings-root .official-purchase-error { width: 100%; margin: 6px 0 0; text-align: center; }
+
+/* 这一页右侧的动作统一成一种安静的文字按钮：不再蓝链接和描边按钮混着用，
+   既不抢标题，几行的右边缘也齐。 */
+.pometodo-app.settings-root .settings-line-action {
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pometodo-app.settings-root .settings-line-action:hover:not(:disabled) { background: var(--surface-quiet); color: var(--text); }
+.pometodo-app.settings-root .settings-line-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pometodo-app.settings-root .settings-line-action:disabled { opacity: .5; cursor: default; }
+.pometodo-app.settings-root .appearance-scale-control { display: flex; align-items: center; gap: 8px; }
+.pometodo-app.settings-root .appearance-scale-control .mini-select { width: 88px; }
+/* 说明按可用宽度换行，避免长备份规则撑大 grid 的最小内容宽度。路径另行省略。 */
+.pometodo-app.settings-root .settings-backup-block .settings-row > div:first-child > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.pometodo-app.settings-root .settings-backup-block .settings-row > div:first-child:has(.settings-directory-path) {
+  min-width: 0;
+}
+.pometodo-app.settings-root .settings-backup-block .settings-row > div:first-child:has(.settings-directory-path) > span {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.pometodo-app.settings-root .settings-directory-path {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  direction: rtl;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pometodo-app.settings-root .settings-directory-list > .settings-row { border-bottom: 0; }
+.pometodo-app.settings-root .settings-directory-details { min-width: 0; padding-bottom: 10px; }
+.pometodo-app.settings-root .settings-directory-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  list-style: none;
+}
+.pometodo-app.settings-root .settings-directory-details > summary::-webkit-details-marker { display: none; }
+.pometodo-app.settings-root .settings-directory-details > summary svg { width: 12px; height: 12px; flex: none; }
+.pometodo-app.settings-root .settings-directory-details[open] > summary svg { transform: rotate(180deg); }
+.pometodo-app.settings-root .settings-directory-details .settings-row { min-height: 0; padding-block: 10px; border: 0; }
+
+/* 低频动作（换保存位置）压成一行小字链接，展开后才是原来的目录设置。 */
+.pometodo-app.settings-root .settings-aside {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.pometodo-app.settings-root .settings-aside-toggle {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.pometodo-app.settings-root .settings-aside-toggle:hover { color: var(--text-secondary); }
+.pometodo-app.settings-root .settings-aside-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pometodo-app.settings-root .settings-aside-body { padding-top: 4px; }
+
+/* 窄窗适配必须留在文件最后：这些规则和上面的基础规则选择器权重相同，
+   写在前面会被后面的基础规则直接盖掉（数据与备份的导出/导入行曾被居中就是这么来的）。
+   皮肤选项不在这里改列数：快捷面板和工作台一样保持一行两个。 */
+@media (max-width: 560px) {
+  /* 数据与备份详情页实际复用 .settings-row。给每一层明确可收缩宽度，
+     否则长目录路径与右侧按钮会按内容最小宽度撑开卡片，被窗口边缘裁掉。 */
+  .pometodo-app.settings-root .settings-page.is-narrow .settings-backup-block {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pometodo-app.settings-root .settings-page.is-narrow .settings-backup-block .settings-row {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pometodo-app.settings-root .settings-page.is-narrow .settings-backup-block .settings-row > div:first-child {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pometodo-app.settings-root .settings-page.is-narrow .settings-backup-block .settings-control {
+    align-self: stretch;
+    justify-content: flex-end;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pometodo-app.settings-root .settings-page.is-narrow .settings-backup-block .settings-button-row {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* 关于页的更新下载进度：占进行右侧控件那一格，与开关、按钮同一对齐。 */
+.pometodo-app.settings-root .settings-update-progress { display: grid; gap: 5px; justify-items: end; min-width: 148px; }
+.pometodo-app.settings-root .settings-update-progress-track { width: 148px; height: 5px; border-radius: 3px; background: var(--separator); overflow: hidden; }
+.pometodo-app.settings-root .settings-update-progress-track span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .2s ease-out; }
+.pometodo-app.settings-root .settings-update-progress-track span.indeterminate { width: 40% !important; animation: settings-update-slide 1.2s ease-in-out infinite; }
+.pometodo-app.settings-root .settings-update-progress-text { color: var(--text-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+@keyframes settings-update-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+
+/* 设置页右栏：外层 .workspace > .main-surface 是容器本身；里面的 main.settings-page 也带着 .main-surface 类，
+   于是又被「白色圆角容器」规则刷了一遍底色，并带着 8px 外边距、从标题栏留白下方才开始。
+   浅色下两层同为 --surface 看不出来；深色下外层是 #181817、里层是 --surface，顶部露出一条色带、里层左右也错开 8px。
+   里层只是内容，不该再画容器：透明即可。 */
+.pometodo-app.settings-root .main-surface .main-surface {
+  background: transparent !important;
+}
+
+/* 设置页侧栏：导航区在窗口矮时本来就能滚（overflow-y:auto），但底部有一道 22px 的渐隐遮罩
+   （workspace-extra.css 的 mask-image），量的是导航框而不是内容——滚到底时最后一项「关于」的版本号
+   仍落在渐隐里，看着像被裁掉。给导航底部留出同样 22px，滚到底时最后一项完整露出；
+   不滚时渐隐照旧提示「下面还有」。分组间距仍是 12px。 */
+.pometodo-app.settings-root .workspace .sidebar-inner .sidebar-navigation {
+  padding-bottom: 22px;
+}
+
+/* 智能整理页分组列表（2026-10-12 线框 A1–A5 / W-A1–W-A5，尺寸见 tokens.md）：
+   顶部大数字额度区不套卡；主设置、购买各一组灰底圆角卡；老用户最底下是「高级设置」。 */
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped { gap: 12px; }
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card { padding: 0 14px; }
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card .settings-row { min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
+.pometodo-app.settings-root .smart-arrange-main > .settings-row:first-child strong::before { content: "✦"; margin-right: 6px; color: var(--accent); font-size: 13px; }
+.pometodo-app.settings-root .smart-arrange-hero { min-width: 0; padding: 8px 4px 10px; }
+.pometodo-app.settings-root .smart-arrange-hero-label { display: block; color: var(--text-muted); font-size: 12.5px; line-height: 18px; }
+.pometodo-app.settings-root .smart-arrange-hero-number { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; }
+.pometodo-app.settings-root .smart-arrange-hero-number strong { color: var(--text); font-size: 34px; font-weight: 600; line-height: 40px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.pometodo-app.settings-root .smart-arrange-hero-number strong.official-remaining-low { color: var(--amber, #ce871b); }
+.pometodo-app.settings-root .smart-arrange-hero-number span { color: var(--text-secondary); font-size: 14px; }
+.pometodo-app.settings-root .smart-arrange-hero-bar { height: 4px; margin-top: 12px; overflow: hidden; border-radius: 2px; background: var(--border); }
+.pometodo-app.settings-root .smart-arrange-hero-bar span { display: block; height: 100%; border-radius: 2px; background: var(--text); }
+.pometodo-app.settings-root .smart-arrange-hero.is-low .smart-arrange-hero-bar span { background: var(--amber, #ce871b); }
+.pometodo-app.settings-root .smart-arrange-hero-note { margin: 10px 0 0; color: var(--text-muted); font-size: 12.5px; line-height: 18px; }
+.pometodo-app.settings-root .smart-arrange-hero-service { display: block; margin-top: 8px; color: var(--text); font-size: 22px; font-weight: 400; line-height: 30px; }
+/* 关闭智能整理（A2）：除开关那一行外整页变淡（.4）。 */
+.pometodo-app.settings-root .smart-arrange-stack.is-off > :not(.smart-arrange-main),
+.pometodo-app.settings-root .smart-arrange-stack.is-off .smart-arrange-main > .settings-row:not(:first-child) { opacity: .4; }
+/* 高级设置（A5，只给存过 Key 的老用户）：灰色小字可展开，上方多留空白（与上一组共 32px）。 */
+.pometodo-app.settings-root .smart-arrange-advanced { display: grid; gap: 10px; min-width: 0; margin-top: 20px; }
+.pometodo-app.settings-root .smart-arrange-advanced-toggle { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 0 4px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
+.pometodo-app.settings-root .smart-arrange-advanced-toggle svg { transition: transform .15s ease-out; transform: rotate(-90deg); }
+.pometodo-app.settings-root .smart-arrange-advanced-toggle[aria-expanded="true"] svg { transform: none; }
+.pometodo-app.settings-root .smart-arrange-advanced-toggle:hover:not(:disabled) { color: var(--text-secondary); }
+.pometodo-app.settings-root .smart-arrange-advanced-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pometodo-app.settings-root .smart-arrange-advanced .text-button.smart-arrange-use-official { justify-self: start; min-height: 0; padding: 0 4px; color: var(--accent); font-size: 14px; line-height: 20px; }
+
+/* 智能整理页分组列表：行一律横排（窄窗也不把开关、快捷键、价签挤到第二行，对照线框 A1–A5）；内容最宽 640。 */
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card .settings-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card .settings-row > div:first-child { flex: 1 1 auto; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card .settings-control { flex: none; width: auto; margin: 0; }
+.pometodo-app.settings-root .smart-arrange-main .selection-shortcut-control { width: auto; gap: 6px; }
+.pometodo-app.settings-root .smart-arrange-main .selection-shortcut-control .settings-shortcut-capture { width: 96px; height: 28px; flex: none; padding: 0 10px; font-size: 13px; }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-entry .official-purchase-title { color: var(--text); font-size: 14px; }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-entry .official-purchase-value { color: var(--text-muted); }
+.pometodo-app.settings-root .smart-arrange-main .settings-row > div:first-child > strong { font-size: 14px; font-weight: 400; }
+.pometodo-app.settings-root .smart-arrange-main .settings-row > div:first-child > span { color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
+.pometodo-app.settings-root .smart-arrange-advanced .smart-arrange-card.settings-key-form { padding: 12px 14px; }
+/* 购买组外壳：只为关闭时整块 inert；没有购买行时不占位。 */
+.pometodo-app.settings-root .smart-arrange-service { display: grid; gap: 12px; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-service:empty { display: none; }
+/* 关闭时变淡的部分一律不接指针（inert 之外再兜一层）；开关那一行不受影响。 */
+.pometodo-app.settings-root .smart-arrange-stack.is-off [inert] { pointer-events: none; user-select: none; }
+/* ===== 智能整理页 T1 返工（设计总监 10-12 清单）：沿用设置页原有样式与变量，不放大字。 ===== */
+.pometodo-app.settings-root .smart-arrange-status { font-variant-numeric: tabular-nums; }
+.pometodo-app.settings-root .smart-arrange-status.is-low { color: var(--amber-text); }
+.pometodo-app.settings-root .smart-arrange-main > .settings-row:first-child strong::before { content: none; }
+.pometodo-app.settings-root .smart-arrange-dependent { display: block; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-stack [hidden] { display: none !important; }
+.pometodo-app.settings-root .smart-arrange-stack.is-off .smart-arrange-main > .settings-row:first-child { border-bottom: 0; }
+.pometodo-app.settings-root .smart-arrange-dependent > .settings-row:last-child { border-bottom: 0; }
+.pometodo-app.settings-root .smart-arrange-main > .settings-row:first-child:has(+ .smart-arrange-dependent:not(:empty)) { border-bottom: 1px solid var(--border); }
+.pometodo-app.settings-root .smart-arrange-row-value { display: inline-flex; flex: none; align-items: center; gap: 2px; height: 28px; margin-right: -6px; padding: 0 4px 0 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.pometodo-app.settings-root .smart-arrange-row-value:hover:not(:disabled) { color: var(--text-secondary); background: var(--surface-quiet); }
+.pometodo-app.settings-root .smart-arrange-row-value:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pometodo-app.settings-root .smart-arrange-row-value.recording { color: var(--accent); }
+.pometodo-app.settings-root .smart-arrange-row-value:disabled { cursor: default; }
+.pometodo-app.settings-root .smart-arrange-key-form { display: grid; gap: 10px; min-width: 0; padding: 4px 0 14px; }
+.pometodo-app.settings-root .smart-arrange-key-form .settings-input-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-key-form .settings-input-row .settings-input { flex: 1 1 auto; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-key-form .settings-input-row button { flex: none; white-space: nowrap; }
+.pometodo-app.settings-root .smart-arrange-key-footer { display: flex; align-items: center; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-key-form .text-button.smart-arrange-key-clear,
+.pometodo-app.settings-root .smart-arrange-key-form .text-button.smart-arrange-use-official { justify-self: start; min-height: 0; padding: 0 4px; color: var(--text-muted); font-size: 12.5px; line-height: 18px; text-decoration: none; }
+.pometodo-app.settings-root .smart-arrange-key-form .text-button.smart-arrange-use-official { color: var(--accent); font-size: 13px; }
+/* 待付／快用完卡 */
+.pometodo-app.settings-root .official-purchase-card.is-low .official-purchase-copy strong { color: var(--amber-text); }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-copy strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-copy span { white-space: nowrap; overflow-wrap: normal; }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-cancel { display: block; min-height: 0; margin: -4px 0 0; padding: 0 0 12px; border: 0; background: transparent; color: var(--text-muted); font-size: 12.5px; line-height: 18px; text-decoration: none; cursor: pointer; }
+.pometodo-app.settings-root .official-purchase-card .official-purchase-cancel:hover:not(:disabled) { color: var(--text-secondary); }
+.pometodo-app.settings-root .smart-arrange-key-form .smart-arrange-key-input { width: 100%; min-width: 0; }
+.pometodo-app.settings-root .smart-arrange-key-footer { gap: 12px; }
+.pometodo-app.settings-root .smart-arrange-key-footer .smart-arrange-key-start { margin-right: auto; min-height: 0; padding: 0; color: var(--text-muted); font-size: 13px; line-height: 20px; text-decoration: none; }
+.pometodo-app.settings-root .smart-arrange-key-footer .smart-arrange-key-cancel { min-height: 0; padding: 0 4px; color: var(--text-muted); font-size: 13px; line-height: 20px; text-decoration: none; }
+.pometodo-app.settings-root .smart-arrange-key-footer .smart-arrange-key-start:hover:not(:disabled),
+.pometodo-app.settings-root .smart-arrange-key-footer .smart-arrange-key-cancel:hover:not(:disabled) { color: var(--text-secondary); }
+.pometodo-app.settings-root .smart-arrange-key-footer .smart-arrange-key-save { flex: none; white-space: nowrap; }
+
+/* T1r v4 S5 full-width：展开表单的分段与底栏铺满整行，「停用自有 Key」靠左，取消／保存靠右。 */
+.pometodo-app.settings-root .smart-arrange-key-editor { display: grid; gap: 10px; justify-items: stretch; width: 100%; }
+.pometodo-app.settings-root .smart-arrange-key-editor > .settings-key-provider-segment { display: flex; width: 100%; }
+.pometodo-app.settings-root .smart-arrange-key-editor > .settings-key-provider-segment > button { flex: 1 1 0; }
+.pometodo-app.settings-root .smart-arrange-key-editor > .smart-arrange-key-footer { width: 100%; justify-self: stretch; }
+
+/* T1r4 未绑定微信：一张卡一行，右侧主题色「去绑定 ›」，整行可点。 */
+.pometodo-app.settings-root .smart-arrange-bind .settings-row { position: relative; }
+.pometodo-app.settings-root .smart-arrange-bind .smart-arrange-bind-action { color: var(--accent); }
+.pometodo-app.settings-root .smart-arrange-bind .smart-arrange-bind-action:hover:not(:disabled) { color: var(--accent-hover, var(--accent)); }
+.pometodo-app.settings-root .smart-arrange-bind .smart-arrange-bind-action::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+
+/* T1r5：快用完／待付改为主卡里的一行（「续购次数」），夹在开关行与快捷键行之间；格子空时不占位。 */
+.pometodo-app.settings-root .smart-arrange-main > .settings-row:first-child:has(+ .smart-arrange-purchase-slot:not([hidden]):not(:empty)) { border-bottom: 1px solid var(--border); }
+.pometodo-app.settings-root .smart-arrange-purchase-slot:not(:empty):has(+ .smart-arrange-dependent:not(:empty)) { border-bottom: 1px solid var(--border); }
+.pometodo-app.settings-root .smart-arrange-stack.is-off .smart-arrange-purchase-slot { opacity: .4; }
+.pometodo-app.settings-root .official-purchase-inline .official-purchase-action { gap: 10px; }
+.pometodo-app.settings-root .official-purchase-inline .official-purchase-cancel { min-height: 0; padding: 0 2px; color: var(--text-muted); font-size: 12px; line-height: 18px; text-decoration: none; }
+.pometodo-app.settings-root .official-purchase-inline .official-purchase-cancel:hover:not(:disabled) { color: var(--text-secondary); }
+/* 账户与同步页的「绑定微信」行与智能整理页同款：窄窗也横排。 */
+.pometodo-app.settings-root .settings-page .settings-pane .official-account-card .smart-arrange-bind .settings-row { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.pometodo-app.settings-root .settings-page .settings-pane .official-account-card .smart-arrange-bind .settings-row > div:first-child { flex: 1 1 auto; width: auto; min-width: 0; }
+.pometodo-app.settings-root .settings-page .settings-pane .official-account-card .smart-arrange-bind .settings-control { flex: none; width: auto; margin: 0; }
+
+/* T1r6：智能整理页的「绑定微信」卡与账户与同步页逐像素同高——以账户页为准：
+   卡的内边距照搬设置页分组底板（窄窗 0 16、工作台 6 18 10），行高照搬设置页普通行（min 48、上下 10）。 */
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card.smart-arrange-bind { padding: 6px 18px 10px; }
+.pometodo-app.settings-root .settings-page.is-narrow .smart-arrange-stack.is-grouped .smart-arrange-card.smart-arrange-bind { padding: 0 16px; }
+.pometodo-app.settings-root .smart-arrange-stack.is-grouped .smart-arrange-card.smart-arrange-bind .settings-row { min-height: 48px; padding: 10px 2px; }

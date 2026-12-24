@@ -1,4 +1,6 @@
-use crate::local_extract::{LocalDocument, TextLine};
+use crate::local_extract::LocalDocument;
+#[cfg(target_os = "windows")]
+use crate::local_extract::TextLine;
 use std::path::Path;
 
 #[cfg(test)]

@@ -1,0 +1,6 @@
+{
+  "identifier": "main-interface-scale",
+  "description": "Only the main window can change its interface scale",
+  "windows": ["main"],
+  "permissions": ["core:webview:allow-set-webview-zoom", "core:window:allow-set-position"]
+}

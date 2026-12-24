@@ -245,7 +245,10 @@
 /* === Dialog === */
 .pometodo-todo .dialog-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -437,7 +440,10 @@
 /* === Attachment hover preview === */
 .pometodo-todo .thumb-hover-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -457,3 +463,19 @@
   object-fit: contain;
 }
 
+/* macOS 10.13 的旧 WebKit 对模糊合成很慢；对话框保持同样的层次感，但不阻塞首帧绘制。 */
+:root[data-platform="macos"] .pometodo-todo .dialog-overlay,
+:root[data-platform="macos"] .pometodo-todo .dialog-content,
+:root[data-platform="macos"] .pometodo-todo .thumb-hover-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-platform="macos"] .pometodo-todo .dialog-content {
+  animation: pometodoFadeIn 0.12s ease-out;
+}
+
+@supports not (gap: 1px) {
+  .pometodo-todo .page-empty-compact > * + * { margin-top: 10px; }
+  .pometodo-todo .dialog-actions > * + * { margin-left: 8px; }
+}

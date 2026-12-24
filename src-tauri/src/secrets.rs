@@ -1,6 +1,9 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "macos")]
+mod macos;
+
 pub struct KeyStore {
     root: PathBuf,
 }
@@ -17,9 +20,6 @@ impl KeyStore {
             "deepseek"
                 | "qwen"
                 | "glm"
-                | "official-session"
-                | "official-order"
-                | "official-extraction"
         ) {
             return Err("不支持的 AI 服务商".into());
         }
@@ -36,18 +36,15 @@ impl KeyStore {
         let destination = self.path(provider)?;
         let key = key.trim();
         if key.is_empty()
-            || key.len()
-                > if provider == "official-extraction" {
-                    131_072
-                } else {
-                    8192
-                }
+            || key.len() > 8192
             || key.chars().any(char::is_control)
             || key.chars().all(|c| c == '•' || c == '*')
         {
             return Err("请输入有效的 API Key".into());
         }
-        let encrypted = crypt(provider, key.as_bytes(), true)?;
+        #[cfg(target_os = "macos")]
+        std::fs::create_dir_all(&self.root).map_err(|_| "无法创建密钥保存目录")?;
+        let encrypted = self.crypt(provider, key.as_bytes(), true)?;
         std::fs::create_dir_all(&self.root).map_err(|_| "无法创建密钥保存目录")?;
         static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let sequence = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -58,11 +55,14 @@ impl KeyStore {
         let temporary = self
             .root
             .join(format!(".{provider}-{timestamp}-{sequence}.tmp"));
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&temporary)
-            .map_err(|_| "密钥文件无法写入")?;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(target_os = "macos")]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(&temporary).map_err(|_| "密钥文件无法写入")?;
         let written = file
             .write_all(b"POMEKEY1")
             .and_then(|_| file.write_all(&encrypted))
@@ -81,18 +81,14 @@ impl KeyStore {
             Err(_) => return Err("无法读取本机密钥，请重新保存".into()),
         };
         let mut bytes = Vec::new();
-        let limit = if provider == "official-extraction" {
-            196_608
-        } else {
-            65_536
-        };
+        let limit = 65_536;
         file.take(limit + 1)
             .read_to_end(&mut bytes)
             .map_err(|_| "密钥读取失败")?;
         if bytes.len() > limit as usize || !bytes.starts_with(b"POMEKEY1") {
             return Err("密钥文件损坏，请重新保存".into());
         }
-        let decrypted = crypt(provider, &bytes[8..], false)?;
+        let decrypted = self.crypt(provider, &bytes[8..], false)?;
         String::from_utf8(decrypted)
             .map(Some)
             .map_err(|_| "密钥内容无效，请重新保存".into())
@@ -103,6 +99,13 @@ impl KeyStore {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(_) => Err("密钥未能清除，请检查保存目录".into()),
         }
+    }
+
+    fn crypt(&self, provider: &str, bytes: &[u8], encrypt: bool) -> Result<Vec<u8>, String> {
+        #[cfg(target_os = "macos")]
+        return macos::crypt(&self.root, provider, bytes, encrypt);
+        #[cfg(not(target_os = "macos"))]
+        crypt(provider, bytes, encrypt)
     }
 }
 
@@ -168,12 +171,12 @@ fn crypt(provider: &str, bytes: &[u8], encrypt: bool) -> Result<Vec<u8>, String>
     Ok(data)
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn crypt(_provider: &str, _bytes: &[u8], _encrypt: bool) -> Result<Vec<u8>, String> {
     Err("此版本仅支持 Windows 本机密钥加密".into())
 }
 
-#[cfg(all(test, target_os = "windows"))]
+#[cfg(all(test, any(target_os = "windows", target_os = "macos")))]
 mod tests {
     use super::*;
 
@@ -212,5 +215,110 @@ mod tests {
         let store = KeyStore::new(dir.path());
         assert!(store.read("glm").is_err());
         assert_eq!(std::fs::read(&path).unwrap(), b"broken-secret-file");
+    }
+
+    #[test]
+    fn community_rejects_non_byok_secret_slots_before_read_or_write() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = KeyStore::new(dir.path());
+        for suffix in ["session", "order", "extraction"] {
+            let provider = format!("official-{suffix}");
+            let path = dir.path().join(format!("{provider}.key"));
+            std::fs::write(&path, b"synthetic-placeholder").unwrap();
+            assert!(store.configured(&provider).is_err());
+            assert!(store.read(&provider).is_err());
+            assert!(store.save(&provider, "synthetic-only").is_err());
+            assert!(store.clear(&provider).is_err());
+            assert_eq!(std::fs::read(&path).unwrap(), b"synthetic-placeholder");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn mac_ciphertext_rejects_tampering_and_other_profiles_or_providers() {
+        let first = tempfile::tempdir().unwrap();
+        let store = KeyStore::new(first.path());
+        store.save("deepseek", "fake-mac-secret").unwrap();
+        let ciphertext = std::fs::read(first.path().join("deepseek.key")).unwrap();
+        std::fs::write(first.path().join("qwen.key"), &ciphertext).unwrap();
+        assert!(store.read("qwen").is_err());
+        let second = tempfile::tempdir().unwrap();
+        std::fs::write(second.path().join("deepseek.key"), &ciphertext).unwrap();
+        let other = KeyStore::new(second.path());
+        assert!(other.read("deepseek").is_err());
+        assert!(other.read("deepseek").is_err());
+        let mut damaged = ciphertext.clone();
+        *damaged.last_mut().unwrap() ^= 1;
+        std::fs::write(first.path().join("deepseek.key"), &damaged).unwrap();
+        assert!(store.read("deepseek").is_err());
+        assert_eq!(
+            std::fs::read(first.path().join("deepseek.key")).unwrap(),
+            damaged
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn mac_nonce_replacement_and_byok_maximum_survive_reopen() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = KeyStore::new(dir.path());
+        store.save("glm", "fake-identical-key").unwrap();
+        let before = std::fs::read(dir.path().join("glm.key")).unwrap();
+        store.save("glm", "fake-identical-key").unwrap();
+        assert_ne!(std::fs::read(dir.path().join("glm.key")).unwrap(), before);
+        let record = "x".repeat(8192);
+        store.save("qwen", &record).unwrap();
+        drop(store);
+        assert_eq!(
+            KeyStore::new(dir.path())
+                .read("qwen")
+                .unwrap(),
+            Some(record)
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn mac_concurrent_first_saves_share_a_stable_master_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let providers = ["deepseek", "qwen", "glm"];
+        let barrier = std::sync::Barrier::new(providers.len());
+        std::thread::scope(|scope| {
+            for provider in providers {
+                let barrier = &barrier;
+                let root = dir.path();
+                scope.spawn(move || {
+                    barrier.wait();
+                    KeyStore::new(root)
+                        .save(provider, &format!("fake-{provider}"))
+                        .unwrap();
+                });
+            }
+        });
+        for provider in providers {
+            assert_eq!(
+                KeyStore::new(dir.path()).read(provider).unwrap(),
+                Some(format!("fake-{provider}"))
+            );
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn mac_failed_write_keeps_previous_ciphertext_and_value() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let store = KeyStore::new(dir.path());
+        store.save("glm", "fake-previous-key").unwrap();
+        let before = std::fs::read(dir.path().join("glm.key")).unwrap();
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o500)).unwrap();
+        let result = store.save("glm", "fake-replacement-key");
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(result.is_err());
+        assert_eq!(std::fs::read(dir.path().join("glm.key")).unwrap(), before);
+        assert_eq!(
+            store.read("glm").unwrap().as_deref(),
+            Some("fake-previous-key")
+        );
     }
 }
