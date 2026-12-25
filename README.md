@@ -1,40 +1,38 @@
-# PomeTodo
+# PomeTodo · 轻量待办与 AI 整理助手
 
-Windows 上的轻量待办工具：记录任务、日期、备注和截图，用 AI 把粘贴内容整理成待办草稿。
+把截图、聊天内容和零散想法，快速整理成可执行的待办。PomeTodo 面向日常工作、学习与生活，支持本地任务管理、浮球快捷记录和 AI 辅助整理。
 
-公开源码方便你按自己的习惯修改界面、添加功能，做一款适合自己的待办工具。
+[官网与正式版下载](https://www.shiliux.com/pometodo) · [新版社区源码预览](https://github.com/ShiliuX-Team/pometodo/releases/tag/community-preview-20261225) · [问题反馈](https://github.com/ShiliuX-Team/pometodo/issues)
 
-[安装包发布页](https://github.com/ShiliuX-Team/pometodo/releases) · [ShiliuX 官网](https://www.shiliux.com/) · [开发指南](docs/DEVELOPMENT.md) · [项目状态](docs/STATUS.md)
+## 新版社区源码已开放
 
-## 能做什么
+2026 年 12 月 25 日发布独立的 **社区源码预览版**，基于新版桌面客户端。
 
-- 本地记录、搜索和归档待办，保存截图附件，导出与恢复备份。
-- 用文字或截图进行 AI 整理，核对草稿后再保存。
-- 支持工作、生活、学习场景，以及浮球快捷入口。
+| 我想做什么 | 去哪里 |
+| --- | --- |
+| 普通用户，直接安装使用 | [官网正式版](https://www.shiliux.com/pometodo) |
+| 开发者，查看新版源码 | [社区预览分支](https://github.com/ShiliuX-Team/pometodo/tree/community-preview-20261225) |
+| 下载新版源码 ZIP | [社区源码预览版发布页](https://github.com/ShiliuX-Team/pometodo/releases/tag/community-preview-20261225) |
+| 查阅原有经典版源码 | 本页 main 分支 |
 
-**本仓库的软件免登录，没有官方账户模块。** 本地待办可直接使用；AI 整理填写自己的 API Key，支持 DeepSeek、千问和智谱。需要官方账户与 AI 服务，可使用 ShiliuX 官网提供的安装包；官网版也支持自带 Key。
+> 社区预览目前仅提供源码，不是可直接安装的 EXE。独立安装包正在验收。经典版和官网正式版、微信小程序及已有付费服务不受此次源码发布影响。
 
-## 下载或修改
+## 新版社区预览包含
 
-只想使用软件，请在发布页查找 Windows 安装包；是否已提供及当前版本见[项目状态](docs/STATUS.md)。GitHub 的“Download ZIP”下载的是源码，解压后不能直接当作软件运行。
+- 新版工作台：待办、分类、自定义状态、看板、日历、记录与任务步骤。
+- 快速记录：截图、文字、文件附件及浮球快捷入口。
+- 专注计时、小沫提醒逻辑、重复任务及本地备份。
+- AI 辅助整理：可自带 API Key（DeepSeek、千问、智谱），核对草稿后保存。
+- Windows 10 / 11 x64 为当前验证平台；其他平台尚未完成验证。
 
-想修改源码，先准备 Node.js 22、pnpm 11、Rust 和 Windows 构建工具，具体见[开发环境](docs/DEVELOPMENT.md#开发环境)，然后在项目根目录运行：
+## 开发与参与
 
-```powershell
-corepack pnpm install --frozen-lockfile
-corepack pnpm tauri dev
-```
+请切换到[社区预览分支](https://github.com/ShiliuX-Team/pometodo/tree/community-preview-20261225)，阅读新版 README 的构建说明。项目采用 Tauri、React、TypeScript 与 Rust。欢迎在 [Issues](https://github.com/ShiliuX-Team/pometodo/issues) 提交脱敏的建议、问题和复现步骤。
 
-调试版使用独立数据目录。常用修改入口与检查命令见[开发指南](docs/DEVELOPMENT.md)。
+本页 main 仍保留早期经典版源码与[经典版开发指南](docs/DEVELOPMENT.md)。新版社区预览使用独立本地数据，不包含官网账号、网关、付费服务、微信同步、原版小沫动画和未确认授权的素材。使用 AI 时，内容将发送给你自行选择的服务商。
 
-## 数据与范围
+## 开源许可
 
-任务和附件保存在本机。使用 AI 时，文字或处理后的截图会发送给你选择的服务商，费用由自己的服务商账户承担；图片直传失败时回退 Windows OCR 文字识别。客户端启动时检查更新。详情见[数据与网络](docs/DEVELOPMENT.md#数据与网络)。
+采用 [GPL-3.0-only](LICENSE)，允许在许可规定下使用、修改和再分发。新版第三方许可及分发范围见[社区版版权说明](https://github.com/ShiliuX-Team/pometodo/blob/community-preview-20261225/docs/NOTICE.md)。安全问题请按[安全反馈说明](.github/SECURITY.md)私下报告，请勿上传真实用户资料、密钥或任务附件。
 
-当前公开源码不含官方账户实现、网关后台、服务密钥或真实用户资料。早期公开版本及其许可保留在历史记录中。手机版与跨设备同步尚未交付。
-
-## 许可与参与
-
-采用 [GPL-3.0-only](LICENSE)，允许使用、修改和商业分发；分发受 GPL 覆盖的程序时，须按许可证提供对应源码并保留必要声明。第三方许可和品牌范围见[版权说明](docs/NOTICE.md)。
-
-你可以只在自己电脑上修改使用，也可以按[参与指南](.github/CONTRIBUTING.md)提交改进。安全问题请按[安全反馈说明](.github/SECURITY.md)私下报告。
+官网版与微信小程序请通过[官方网站](https://www.shiliux.com/pometodo)获取与反馈。
